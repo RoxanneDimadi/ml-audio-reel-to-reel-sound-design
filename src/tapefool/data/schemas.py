@@ -14,6 +14,9 @@ AaltoClipSchema = pa.DataFrameSchema(
         # Hash of the clean input audio: the grouping unit for splits, CV folds and bootstrap,
         # so the same source passage reused across pairs or tape speeds never straddles splits.
         "content_group": pa.Column(str),
+        # content_group plus the index of its contiguous ``audio.group_block_seconds`` block: the
+        # unit for GroupKFold and the block bootstrap, since one recording yields many clips.
+        "cv_group": pa.Column(str),
         "subset": pa.Column(str),
         "source": pa.Column(str, pa.Check.isin(["akai_input", "akai", "chowtape"])),
         "split": pa.Column(str, pa.Check.isin(SPLITS)),

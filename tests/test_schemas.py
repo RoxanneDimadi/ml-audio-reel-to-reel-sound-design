@@ -15,6 +15,7 @@ def aalto_rows(split_for_pair: dict[str, str]) -> pd.DataFrame:
         for source, label in (("akai_input", 0), ("akai", 1)):
             rows.append(
                 dict(clip_id=f"{pair}/{source}/0", pair_id=pair, content_group=f"g_{pair}",
+                     cv_group=f"g_{pair}/b0",
                      subset="MiniPulse100_AKAI_7.5IPS",
                      source=source, split=split, label=label, tape_speed_ips=7.5,
                      tape_config="7.5IPS_Maxell", start_s=0.0, path=f"x/{pair}_{source}.wav")
@@ -76,3 +77,19 @@ def test_no_random_train_test_split_in_pipeline(repo_root) -> None:
         str(p) for p in (repo_root / "src").rglob("*.py") if "train_test_split" in p.read_text()
     ]
     assert offenders == []
+
+
+@pytest.mark.parametrize(
+    ("name", "speed", "config"),
+    [
+        ("ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH", 3.75, "3.75IPS_SCOTCH"),
+        ("ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL", 7.5, "7.5IPS_MAXELL"),
+        ("X_AKAI_7.5IPS_Maxell", 7.5, "7.5IPS_MAXELL"),
+        ("ReelToReel_Dataset_MiniPulse100_CHOWTAPE", None, "CHOWTAPE"),
+    ],
+)
+def test_tape_speed_and_config_parsing(name, speed, config) -> None:
+    from tapefool.data.layout import parse_tape_config, parse_tape_speed
+
+    assert parse_tape_speed(name) == speed
+    assert parse_tape_config(name) == config

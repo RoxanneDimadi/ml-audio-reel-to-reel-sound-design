@@ -1,0 +1,120 @@
+# mise configuration: `mise install` pins the tools, `mise run <task>` runs a pipeline stage.
+# Equivalent to the plain uv commands in setup/README.md; use whichever you prefer.
+# Extra arguments are appended to the stage, e.g. `mise run all --config configs/smoke.yaml`.
+
+[tools]
+python = "3.11"
+uv = "0.13"
+
+[settings]
+# Use uv's project environment (.venv, from uv.lock) for every task and activated shell.
+python.uv_venv_auto = "create|source"
+
+# .env is NOT loaded here on purpose: mise's `_.file` would let .env override variables you
+# export in your shell. The tapefool CLI loads .env itself with the project's precedence
+# (shell > .env > YAML defaults).
+
+[tasks.setup]
+description = "Install packages from uv.lock, create .env, install git hooks, check the environment"
+run = [
+  "uv sync",
+  "uv run python -c \"import os, shutil; os.path.exists('.env') or shutil.copy('.env.example', '.env')\"",
+  "uv run pre-commit install",
+  "uv run python setup/check_env.py",
+]
+
+[tasks.test]
+description = "Run the test suite"
+run = "uv run pytest"
+
+[tasks.lint]
+description = "Lint and format-check with ruff"
+run = ["uv run ruff check .", "uv run ruff format --check ."]
+
+[tasks.smoke]
+description = "Fast end-to-end run with configs/smoke.yaml"
+run = "uv run tapefool all --config configs/smoke.yaml"
+
+[tasks.mlflow]
+description = "Browse tracked runs in the MLflow UI"
+run = "uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db"
+
+[tasks.all]
+description = "Run every pipeline stage in order"
+run = "uv run tapefool all"
+
+[tasks.env-check]
+description = "[P0 Environment] Check Python, packages, device, embedders, folders and disk space"
+run = "uv run tapefool env-check"
+
+[tasks.fetch-models]
+description = "[P0 Environment] Download pretrained weights (PANNs CNN14, LAION CLAP music) to cache/models"
+run = "uv run tapefool fetch-models"
+
+[tasks.download]
+description = "[P2 Data acquisition] Download the Aalto and MUSDB18-HQ archives, verify md5, extract"
+run = "uv run tapefool download"
+
+[tasks.inspect]
+description = "[P2 Data understanding] Profile both datasets; write outputs/data_report.{md,json}"
+run = "uv run tapefool inspect"
+
+[tasks.data-quality]
+description = "[P2 Data understanding] Duplicates, leakage groups, missing/unpaired files, formats, bad values, class balance"
+run = "uv run tapefool data-quality"
+
+[tasks.preprocess-aalto]
+description = "[P3 Data preparation] Pair, align, resample, segment, loudness-normalize and validate Aalto clips"
+run = "uv run tapefool preprocess-aalto"
+
+[tasks.prepare-musdb]
+description = "[P3 Data preparation] Pick seeded MUSDB18 excerpts and validate the manifest"
+run = "uv run tapefool prepare-musdb"
+
+[tasks.embed]
+description = "[P4 Modeling] Extract and cache embeddings for every clip and embedder"
+run = "uv run tapefool embed"
+
+[tasks.train-detectors]
+description = "[P4 Modeling] Train logistic-regression detectors; select on validation; write selection.json"
+run = "uv run tapefool train-detectors"
+
+[tasks.eval-baseline]
+description = "[P5 Evaluation] One-time Aalto test evaluation with CIs and significance tests (RQ1)"
+run = "uv run tapefool eval-baseline"
+
+[tasks.random-chains]
+description = "[P6 Experimentation] Random effect chains on MUSDB18 train, XGBoost surrogate and SHAP (RQ2)"
+run = "uv run tapefool random-chains"
+
+[tasks.optuna-search]
+description = "[P6 Experimentation] Optuna TPE search for the chain that maximizes mean P(tape) (RQ2)"
+run = "uv run tapefool optuna-search"
+
+[tasks.ablation]
+description = "[P6 Experimentation] Remove each effect from the best chain and measure the drop (RQ2)"
+run = "uv run tapefool ablation"
+
+[tasks.plugin-info]
+description = "[P6 Experimentation] List each plugin preset's parameter names and ranges (outputs/plugins/)"
+run = "uv run tapefool plugin-info"
+
+[tasks.plugin-search]
+description = "[P6 Experimentation] Optional: Optuna over a plugin's own parameters on MUSDB18 train songs (RQ2)"
+run = "uv run tapefool plugin-search"
+
+[tasks.fool-test]
+description = "[P6 Experimentation] Best chain and every plugin preset, once, on MUSDB18 test songs; fool rate, transfer"
+run = "uv run tapefool fool-test"
+
+[tasks.listening-kit]
+description = "[P7 Human evaluation] Build loudness-matched stimuli, key.csv and listening_test.html (RQ3)"
+run = "uv run tapefool listening-kit"
+
+[tasks.listening-analyze]
+description = "[P7 Human evaluation] Analyze listening-test responses (RQ3)"
+run = "uv run tapefool listening-analyze"
+
+[tasks.report]
+description = "[P8 Reporting] Assemble outputs/REPORT.md"
+run = "uv run tapefool report"

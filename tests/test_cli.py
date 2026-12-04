@@ -116,3 +116,11 @@ def test_env_check_survives_embedder_crash(
     checks = envcheck.check_embedders(cfg, load_models=True)
     assert len(checks) == len(cfg["embedders"])
     assert all("use_tensor" in c.detail for c in checks)
+
+
+def test_mise_tasks_cover_every_stage(repo_root: Path) -> None:
+    import tomllib
+
+    tasks = tomllib.loads((repo_root / "mise.toml").read_text())["tasks"]
+    for name in STAGE_BY_NAME:
+        assert tasks[name]["run"] == f"uv run tapefool {name}", name

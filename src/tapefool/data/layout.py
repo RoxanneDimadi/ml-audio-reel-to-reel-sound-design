@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 PAIR_RE = re.compile(r"^(input|target)_(\d+)_?\.wav$", re.IGNORECASE)
-SPEED_RE = re.compile(r"(\d+(?:\.\d+)?)\s*IPS", re.IGNORECASE)
+# Matches "7.5IPS", "7.5 IPS" and the dataset's actual "IPS[7.5]" form.
+SPEED_RE = re.compile(r"IPS\[\s*(\d+(?:\.\d+)?)\s*\]|(\d+(?:\.\d+)?)\s*IPS", re.IGNORECASE)
 SPLIT_ALIASES = {
     "train": "train",
     "val": "val",
@@ -43,7 +44,18 @@ def subset_kind(name: str, globs: dict[str, str], exclude: list[str]) -> str | N
 
 def parse_tape_speed(subset: str) -> float | None:
     m = SPEED_RE.search(subset)
-    return float(m.group(1)) if m else None
+    if not m:
+        return None
+    return float(m.group(1) or m.group(2))
+
+
+def parse_tape_config(subset: str) -> str:
+    """'ReelToReel_..._AKAI_IPS[3.75]_SCOTCH' -> '3.75IPS_SCOTCH' (speed plus tape brand)."""
+    speed = parse_tape_speed(subset)
+    tail = subset.rsplit("_", 1)[-1] if "_" in subset else subset
+    brand = "" if SPEED_RE.fullmatch(tail) else tail.upper()
+    parts = [f"{speed:g}IPS" if speed is not None else "", brand]
+    return "_".join(p for p in parts if p) or subset
 
 
 def normalize_split(folder: str) -> str:

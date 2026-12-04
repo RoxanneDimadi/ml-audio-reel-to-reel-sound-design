@@ -94,6 +94,21 @@ uv run --env-file .env tapefool all --config configs/smoke.yaml   # fast end-to-
 
 Every stage runs as `uv run --env-file .env tapefool <stage>`; `uv run tapefool list` prints them all.
 
+### Or with mise
+
+If you use [mise](https://mise.jdx.dev), `mise.toml` pins Python 3.11 and uv, uses uv's `.venv`, and has a task for every stage:
+
+```bash
+mise install          # Python 3.11 + uv
+mise run setup        # uv sync, create .env, git hooks, environment check
+mise run download     # any stage: mise run <stage>
+mise run all --config configs/smoke.yaml   # extra arguments go to the stage
+mise run test         # also: lint, smoke, mlflow
+mise tasks            # list every task
+```
+
+The tapefool CLI reads `.env` itself, so variables you export in your shell still win over `.env`.
+
 | Phase | Stages | Artifact |
 |---|---|---|
 | P0 Environment | `env-check`, `fetch-models` | pass/fail table; `cache/models/weights.json` |

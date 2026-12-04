@@ -25,7 +25,7 @@ No model is trained until `tapefool data-quality` passes. It checks, on the raw 
 - **group leakage**: any `content_group` (Aalto) or song (MUSDB18) present in more than one split is a blocking failure;
 - **class balance** by subset, tape speed and split (clips and minutes per class), reported before any score.
 
-**Splits.** There is no random `train_test_split` anywhere (a test enforces this). Splits are the dataset's own Train/Val/Test folders. Within the training split, cross-validation uses `GroupKFold` grouped by `content_group`, so clips cut from the same passage (the time-series case: adjacent 5 s windows of one recording) and the same passage at another tape speed never sit on both sides of a fold. Bootstrap CIs resample `content_group` (Aalto) or `song` (MUSDB18).
+**Splits.** There is no random `train_test_split` anywhere (a test enforces this). Splits are the dataset's own Train/Val/Test folders. The Akai data turned out to be **8 long recording pairs** (per tape speed: 2 train, 1 val, 1 test; 15 to 30 minutes each, about 4.3 hours in all; see `outputs/data_report.md`), so a whole recording is too coarse a unit for folds or intervals. Each recording is cut into contiguous 60 s blocks (`audio.group_block_seconds`); `cv_group` = recording + block. Cross-validation uses `GroupKFold` on `cv_group`, so adjacent 5 s clips of one stretch (the time-series case) never sit on both sides of a fold, and bootstrap CIs use a block bootstrap over `cv_group` (Aalto) or `song` (MUSDB18). Splits themselves never share a recording (`content_group` leakage test). Because the test split is only one recording per tape speed, results are reported per tape speed and the report says plainly that they come from two test recordings.
 
 **Baselines beside every score.** Every detector metric table also reports: a stratified-random dummy and a prior (always-majority) dummy, which show what chance looks like given the class balance, and the average log-mel logistic regression. A pretrained detector is only called "better" if it beats `mel_baseline` (DeLong, family F1).
 
@@ -33,10 +33,10 @@ No model is trained until `tapefool data-quality` passes. It checks, on the raw 
 
 | Test | Data | Unit of resampling |
 |---|---|---|
-| Detector training, C tuning | Aalto `train` split, Akai inputs (0) and Akai targets (1), `ReelToReel_Dataset_MiniPulse100_AKAI_*` subsets | `content_group` (GroupKFold) |
+| Detector training, C tuning | Aalto `train` split, Akai inputs (0) and Akai targets (1), `ReelToReel_Dataset_MiniPulse100_AKAI_*` subsets | `cv_group` (GroupKFold) |
 | Model selection, threshold, calibration | Aalto `val` split | — |
-| RQ1 headline metrics | Aalto `test` split, Akai inputs and targets; evaluated **once** | `content_group` |
-| Emulation check (H1d) | Aalto `test` CHOWTape targets vs. Akai targets | `content_group` |
+| RQ1 headline metrics | Aalto `test` split, Akai inputs and targets; evaluated **once** | `cv_group` |
+| Emulation check (H1d) | Aalto `test` CHOWTape targets vs. Akai targets | `cv_group` |
 | Negative-only check (H1c) | Unprocessed MUSDB18 excerpts, `train` and `test` reported separately | `song` |
 | Random chains, Optuna, ablation (H2a) | MUSDB18 `train` songs only | `song` |
 | Fool test, transfer (H2b, H2c) | MUSDB18 `test` songs only; touched **once** | `song` |
@@ -62,7 +62,7 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
   - F1: pairwise detector comparisons on the Aalto test split (DeLong for `roc_auc`, McNemar for classifications).
   - F2: fool-test comparisons, {chain, CHOWTape plugin} × {primary, second} vs. unprocessed (McNemar and Wilcoxon).
   - F3: per-listener tests (exact binomial vs. 0.5 per condition, exact McNemar listener vs. detector).
-- **Confidence intervals:** bootstrap 95% percentile intervals (2,000 iterations) resampling the independent unit (`content_group` or `song`); Wilson intervals for single proportions.
+- **Confidence intervals:** bootstrap 95% percentile intervals (2,000 iterations) resampling blocks (`cv_group`) or songs; Wilson intervals for single proportions.
 - **Effect sizes:** reported for every test (AUC difference, `delta_fpr`, rank-biserial r, odds ratios).
 
 ## 6. Hypothesis tests
