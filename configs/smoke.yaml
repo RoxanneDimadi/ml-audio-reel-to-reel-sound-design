@@ -21,4 +21,3 @@ eval:
   bootstrap_iters: 50
 listening:
   clips_per_condition: 2
-  n_synthetic_participants: 3

@@ -1,6 +1,7 @@
 """P7 listening-analyze.
 
-Wilson CIs, binomial tests, Cohen's kappa, mixed-effects logistic regression.
+Per-listener tape rates per condition, each listener's agreement with the detector and
+with the other listener (Cohen's kappa). Descriptive only: two listeners.
 Not written yet; see the build order in README.md.
 """
 

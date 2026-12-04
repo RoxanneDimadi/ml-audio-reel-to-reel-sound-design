@@ -12,7 +12,7 @@ Positive class = **tape**. Metric names refer to [`METRICS.md`](METRICS.md).
 |---|---|---|
 | RQ1 Detection | How accurately can a frozen pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | **H1a** The primary detector reaches `balanced_accuracy` ≥ 0.90 on the Aalto test split. **H1b** It beats the `mel_baseline` detector on `roc_auc` (DeLong). **H1c** Its `fpr` on unprocessed MUSDB18 test excerpts is < 0.10. **H1d** Its `tpr` on CHOWTape test clips is lower than its `tpr` on Akai test clips. |
 | RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and does the best chain generalize to unseen songs and a second detector? | **H2a** In the random-chain study, low-pass/high-shelf rolloff and saturation have the two largest mean \|SHAP\| values; reverb ranks in the bottom half. **H2b** On the 50 MUSDB18 test songs, the best chain raises the primary detector's `fpr` (fool rate) from < 0.10 to > 0.70. **H2c** The second detector's `fpr` also rises significantly (partial transfer), but less than the primary's. |
-| RQ3 Perception | Do listeners hear the optimized chain as tape as often as the detector does? | **H3a** Listeners label `optuna_chain` clips as tape significantly less often than the primary detector does. **H3b** The listener-vs-detector gap is smaller for `chowtape_plugin` than for `optuna_chain`. |
+| RQ3 Perception (small listening check) | Do listeners hear the optimized chain as tape as often as the detector does? | **H3a** Listeners label `optuna_chain` clips as tape less often than the primary detector does. **H3b** The listener-vs-detector gap is smaller for `chowtape_plugin` than for `optuna_chain`. With two listeners, both are checked descriptively, not as significance tests about people in general. |
 
 ## 2. Data quality gate and grouping (before any modeling)
 
@@ -40,7 +40,7 @@ No model is trained until `tapefool data-quality` passes. It checks, on the raw 
 | Negative-only check (H1c) | Unprocessed MUSDB18 excerpts, `train` and `test` reported separately | `song` |
 | Random chains, Optuna, ablation (H2a) | MUSDB18 `train` songs only | `song` |
 | Fool test, transfer (H2b, H2c) | MUSDB18 `test` songs only; touched **once** | `song` |
-| Listening test (RQ3) | MUSDB18 `test` (clean, chain, CHOWTape plugin); Aalto `test` (Akai input and target) | `participant` (random effect), clip |
+| Listening check (RQ3) | MUSDB18 `test` (clean, chain, CHOWTape plugin); Aalto `test` (Akai input and target); two listeners (Roxy and a friend) | clip, reported per listener |
 
 MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB18 material, so adding MUSDB18 as "clean" would teach the detector "MUSDB18 = clean."
 
@@ -50,7 +50,7 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
 |---|---|---|
 | RQ1 | `balanced_accuracy` on the Aalto test split (at the validation threshold); model comparison by `roc_auc` | `tpr`, `fpr`, `tnr`, `precision`, `npv`, `f1`, `mcc`, `cohen_kappa`, `pr_auc`, `eer`, `tpr_at_fpr_{1,5,10}`, `log_loss`, `brier`, `ece`; breakdown by `tape_speed_ips` and `tape_config` |
 | RQ2 | `delta_fpr` (fool rate after − before) on MUSDB18 test excerpts, primary detector | `fpr` with Wilson CI, mean/median P(tape), paired P(tape) shift, second-detector `fpr`; surrogate `r2`, `rmse`, `mae`; mean \|SHAP\| per effect; ablation drops |
-| RQ3 | Listener "tape" response rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-condition rates with Wilson CIs; listener accuracy on Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa listener vs. detector; mixed-effects odds ratios |
+| RQ3 | Each listener's "tape" rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-listener, per-condition rates with Wilson CIs over clips; each listener's accuracy on the Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa for each listener vs. the detector and between the two listeners |
 
 ## 5. Decision rules
 
@@ -61,7 +61,7 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
 - **Multiple comparisons:** Holm-Bonferroni within each family:
   - F1: pairwise detector comparisons on the Aalto test split (DeLong for `roc_auc`, McNemar for classifications).
   - F2: fool-test comparisons, {chain, CHOWTape plugin} × {primary, second} vs. unprocessed (McNemar and Wilcoxon).
-  - F3: listening-test per-condition binomial tests vs. 0.5.
+  - F3: exploratory per-listener tests (exact binomial vs. 0.5 per condition, exact McNemar listener vs. detector), labeled exploratory because n = 2 listeners.
 - **Confidence intervals:** bootstrap 95% percentile intervals (2,000 iterations) resampling the independent unit (`content_group` or `song`); Wilson intervals for single proportions.
 - **Effect sizes:** reported for every test (AUC difference, `delta_fpr`, rank-biserial r, odds ratios).
 
@@ -76,8 +76,8 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
 | H2a | Mean \|SHAP\| ranking from the surrogate (only if surrogate CV `r2` > mean baseline) | Rolloff and saturation ranked 1–2; reverb in the bottom half |
 | H2b | McNemar (unprocessed vs. chain classifications) and Wilcoxon signed-rank on paired P(tape) (family F2) | Holm-adjusted p < 0.05, `fpr` before < 0.10, after > 0.70 |
 | H2c | Same tests on the second detector | Second-detector `fpr` rises significantly; its `delta_fpr` < primary's |
-| H3a | Mixed-effects logistic regression on combined listener and detector answers for `optuna_chain` clips, or paired comparison per clip | Listener tape rate significantly below the detector's |
-| H3b | Gap (detector rate − listener rate) for chowtape vs. optuna_chain, bootstrap by participant | CI of the gap difference excludes 0 |
+| H3a | Descriptive, per listener: tape rate on `optuna_chain` clips vs. the detector's tape rate on the same clips (Wilson CIs over clips; exact McNemar per listener as an exploratory check) | Both listeners' tape rates fall below the detector's |
+| H3b | Descriptive, per listener: gap (detector rate − listener rate) for `chowtape_plugin` vs. `optuna_chain` | Both listeners show a smaller gap for CHOWTape |
 
 ## 7. What counts as "generalizes"
 
@@ -89,7 +89,7 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
 
 - If the primary detector's `fpr` on unprocessed MUSDB18 is > 0.50, or P(tape) is near zero for every song, this is flagged at the top of the report. The effects search is only meaningful if clean songs score low but not uniformly zero. This is reported, not fixed by training on MUSDB18.
 - If AFx-Rep cannot load, RQ1 compares PANNs, CLAP and the mel baseline only.
-- If fewer than 15 listeners take part, RQ3 is reported as a pilot, with intervals and without the mixed-effects model if it fails to converge.
+- RQ3 has **two listeners** (Roxy and a friend). This is a small listening check, not a listener study: results are reported per listener, are descriptive, and do not generalize to listeners in general. Roxy knows the conditions and the study's goal, so her answers may be biased even though clips are blinded and shuffled. No mixed-effects model is fitted (a random effect cannot be estimated from two listeners).
 
 ## 9. Ground truth (Muller et al., CHI 2019)
 
