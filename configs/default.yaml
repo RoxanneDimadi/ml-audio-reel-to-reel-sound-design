@@ -1,0 +1,141 @@
+# Default configuration for the tape-fool pipeline.
+# Every path, sample rate, threshold, range, seed, trial count and model name lives here or in .env.
+# Precedence: shell environment > .env > these YAML defaults.
+# ${VAR} is required; ${VAR:-default} falls back to the default when VAR is unset or empty.
+
+seed: 512
+device: ${TORCH_DEVICE:-auto}
+
+paths:
+  data: ${DATA_DIR:-data}
+  cache: ${CACHE_DIR:-cache}
+  outputs: ${OUTPUTS_DIR:-outputs}
+  listening_kit: listening_kit
+
+tracking:
+  mlflow_uri: ${MLFLOW_TRACKING_URI:-sqlite:///mlruns/mlflow.db}
+  experiment: tape_fool
+  artifact_root: mlruns/artifacts   # MLflow 3 put the plain file store in maintenance mode; see DECISIONS.md
+
+aalto:
+  record_id: 8085482
+  url_template: "https://zenodo.org/records/{record_id}/files/{file}?download=1"
+  raw_subdir: raw/aalto
+  archives:
+    akai: {file: neural-tape-audio_AKAI.tar, md5: 71d03a5339f3276223ec293effe0e161}
+    chowtape: {file: neural-tape-audio_CHOWTAPE.tar, md5: c7f13311ede24e0f1e9ff75e129d8c99}
+  train_subset_glob: "ReelToReel_Dataset_MiniPulse100_AKAI_*"
+  chowtape_subset_glob: "ReelToReel_Dataset_MiniPulse100_CHOWTAPE*"
+  exclude_globs: ["*TRAJECTORIES*", "*192kHz*"]
+  silence_subset_glob: "Silence_AKAI_*"
+  max_pairs_per_split: null        # null = all pairs
+  align: {max_lag_ms: 50, min_corr: 0.5, n_plots: 5}
+
+musdb:
+  record_id: 3338373
+  url_template: "https://zenodo.org/records/{record_id}/files/{file}?download=1"
+  archive: {file: musdb18hq.zip, md5: null}   # md5 read from the Zenodo record at download time
+  root: ${DATA_DIR:-data}/raw/musdb18hq
+  max_songs_train: 100
+  max_songs_test: 50
+  excerpts_per_song: 4
+  min_excerpt_rms_dbfs: -35
+  stems: [drums, bass, other, vocals]
+
+download:
+  chunk_bytes: 8388608
+  max_total_gb: 50
+
+audio:
+  base_sr: 44100
+  clip_seconds: 5.0
+  hop_seconds: 5.0
+  channels: mono
+  silence_rms_dbfs: -50
+
+loudness:
+  target_lufs: -23.0
+  max_peak_dbfs: -1.0
+
+embed:
+  batch_size: 16
+  panns_pad_mode: repeat           # repeat | zero  (PANNs was trained on 10 s clips)
+
+embedders:
+  - {name: mel_baseline, n_mels: 128, sr: 44100, n_fft: 2048, hop_length: 512, include_std: true}
+  - {name: panns_cnn14, sr: 32000, target_seconds: 10.0, checkpoint: "${CACHE_DIR:-cache}/models/Cnn14_mAP=0.431.pth", checkpoint_url: "https://zenodo.org/records/3987831/files/Cnn14_mAP%3D0.431.pth?download=1"}
+  - {name: clap_music, sr: 48000, checkpoint: "${CLAP_CHECKPOINT_PATH:-cache/models/music_audioset_epoch_15_esc_90.14.pt}", checkpoint_url: "https://huggingface.co/lukewys/laion_clap/resolve/main/music_audioset_epoch_15_esc_90.14.pt", amodel: HTSAT-base}
+  - {name: afxrep, sr: 48000, optional: true}
+
+detector:
+  classifier: logistic_regression
+  C_grid: [0.001, 0.01, 0.1, 1, 10, 100]
+  cv_folds: 5
+  cv_scoring: neg_log_loss
+  class_weight: balanced
+  max_iter: 5000
+  select_metric: roc_auc            # on Aalto validation
+  threshold_rule: youden_j          # youden_j | eer | fixed
+  fixed_threshold: 0.5
+  calibration: none                 # none | platt | isotonic (fit on val only, if ECE is poor)
+  ece_poor_above: 0.05
+  zero_shot_clap:
+    enabled: true
+    prompts_tape: ["a song recorded on analog reel-to-reel tape", "warm vintage analog tape recording"]
+    prompts_clean: ["a clean modern digital recording", "pristine digital studio audio"]
+
+eval:
+  bootstrap_iters: 2000
+  ci: 0.95
+  alpha: 0.05
+  multiple_comparison: holm
+  fpr_operating_points: [0.01, 0.05, 0.10]
+  ece_bins: 15
+  mcnemar_exact_below: 25
+  musdb_fpr_flag_above: 0.5
+
+chain:
+  apply_mode: mix                   # mix | stems_then_bus
+  effects:
+    lowpass:     {cutoff_hz: [4000, 20000], log: true}
+    high_shelf:  {freq_hz: [4000, 12000], gain_db: [-12, 0], q: [0.5, 1.0]}
+    low_bump:    {freq_hz: [40, 150], gain_db: [0, 6], q: [0.5, 2.0]}
+    compressor:  {threshold_db: [-30, 0], ratio: [1, 6], attack_ms: [1, 50], release_ms: [50, 500]}
+    saturation:  {drive_db: [0, 24], asymmetry: [0.0, 0.3], mix: [0.0, 1.0]}
+    reverb:      {room_size: [0.0, 0.5], damping: [0.2, 0.9], wet_level: [0.0, 0.3]}
+    chorus:      {rate_hz: [0.1, 3.0], depth: [0.0, 0.3], mix: [0.0, 0.3]}
+    wow_flutter: {wow_rate_hz: [0.3, 2.0], wow_depth_ms: [0.0, 0.5], flutter_rate_hz: [5, 20], flutter_depth_ms: [0.0, 0.1]}
+    hiss:        {level_dbfs: [-80, -50], tilt_db_per_oct: [-3, 3]}
+  log_scale_params: [cutoff_hz, freq_hz, rate_hz, wow_rate_hz, flutter_rate_hz, attack_ms, release_ms]
+  order: [low_bump, high_shelf, lowpass, saturation, compressor, wow_flutter, chorus, reverb, hiss]
+  demo_seconds: 5.0
+
+random_chains:
+  n_chains: 2000
+  excerpts_per_chain: 8
+  p_effect_on: 0.5
+  surrogate: xgboost
+  surrogate_cv_folds: 5
+  surrogate_params: {n_estimators: 400, max_depth: 4, learning_rate: 0.05, subsample: 0.8}
+
+search:
+  n_trials: 300
+  sampler: tpe
+  excerpts_per_trial: 24
+  objective: mean_p_tape
+  storage: sqlite:///${OUTPUTS_DIR:-outputs}/optuna.db
+  study_name: tape_chain_v1
+
+fooltest:
+  use_second_detector: true
+  chowtape_plugin_path: ${CHOWTAPE_VST3_PATH:-}
+  chowtape_plugin_params: {}
+
+listening:
+  conditions: [clean_musdb, optuna_chain, chowtape_plugin, akai_target, akai_input]
+  clips_per_condition: 8
+  clip_seconds: 8.0
+  fade_ms: 50
+  consent_text_path: listening/consent.md
+  responses_dir: listening_responses
+  n_synthetic_participants: 12

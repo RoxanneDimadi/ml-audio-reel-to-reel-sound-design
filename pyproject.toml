@@ -1,0 +1,69 @@
+[project]
+name = "tapefool"
+version = "0.1.0"
+description = "Can studio effects fool a tape detector? Detecting and mimicking the reel-to-reel tape sound (DATA 512 final project)."
+readme = "README.md"
+requires-python = ">=3.10,<3.12"
+authors = [{ name = "Roxy" }]
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "pyarrow",
+    "pyyaml",
+    "python-dotenv",
+    "pydantic>=2",
+    "rich",
+    "tqdm",
+    "soundfile",
+    "librosa",
+    "pyloudnorm",
+    "resampy",
+    "torch",
+    "torchaudio",
+    "torchvision",  # undeclared runtime dependency of laion-clap
+    "scikit-learn",
+    "xgboost",
+    "shap",
+    "statsmodels",
+    "optuna",
+    "pedalboard",
+    "panns-inference",
+    "laion-clap",
+    "mlflow",
+    "pandera",
+    "matplotlib",
+    "seaborn",
+]
+
+[project.optional-dependencies]
+afxrep = ["st-ito @ git+https://github.com/csteinmetz1/st-ito"]
+
+[project.scripts]
+tapefool = "tapefool.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "ruff", "pre-commit"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tapefool"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

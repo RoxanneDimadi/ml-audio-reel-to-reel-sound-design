@@ -1,0 +1,38 @@
+# Model card (draft)
+
+**Status:** skeleton written in build step 1. Training details and validation metrics are filled in step 5 (`train-detectors`); test metrics with CIs in step 6 (`eval-baseline`).
+
+## Model details
+
+- **Type:** frozen pretrained audio embedding + L2-regularized logistic regression (`StandardScaler` → `LogisticRegression`, class-balanced).
+- **Candidate embeddings:** average log-mel baseline (128 bands, mean + std); PANNs CNN14 (2048-d); LAION CLAP music checkpoint (512-d); AFx-Rep from ST-ITO (1024-d), if it loads. Plus zero-shot CLAP with text prompts (evaluation only).
+- **Selection:** primary detector = best validation ROC AUC; second detector = best remaining pretrained embedder.
+- **Threshold:** Youden's J on validation, then frozen.
+
+## Intended use
+
+Research on what makes audio read as "tape" to a model: measuring detection accuracy (RQ1) and serving as a black-box score for searching studio-effect chains (RQ2).
+
+## Out-of-scope uses
+
+- **Forensic authentication** of recordings, or any claim that a recording is or is not "authentic analog."
+- Gatekeeping or labeling commercial releases.
+- Any audio outside the conditions below without new evaluation.
+
+## Training data
+
+Aalto Magnetic Tape Recorder Dataset v1.1.0, Akai subsets, train split only. MUSDB18 is never used for training. See [DATA_CARD.md](DATA_CARD.md).
+
+## Metrics
+
+*(to fill)*: validation and test metrics from [METRICS.md](METRICS.md) with bootstrap 95% CIs; breakdown by tape speed; CHOWTape recall vs. Akai recall; FPR on unprocessed MUSDB18.
+
+## Limitations
+
+- Trained on one consumer tape machine and short passages; full songs are out of distribution.
+- Optimizing effects against the detector can find blind spots that people do not hear (Carlini & Wagner, 2018); the listening test (RQ3) checks this.
+- Loudness is normalized, so level cues are removed by design.
+
+## Ethical considerations
+
+The detector and the optimized chain could be misused to fake or gatekeep "analog" claims. Failure modes are reported alongside every result.

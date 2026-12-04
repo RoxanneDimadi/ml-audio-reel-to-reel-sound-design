@@ -1,0 +1,24 @@
+# Decisions and deviations
+
+Every place where the implementation differs from the build spec, or where the spec left a choice open, with the reason. Changes made after test data has been seen are marked **DEVIATION (post-test)**.
+
+| # | Date | Phase | Decision | Reason |
+|---|---|---|---|---|
+| 1 | 2026-12-04 | P0 | Repository is `ml-audio-reel-to-reel-sound-design`; package and CLI stay `tapefool`. | Repo name chosen by Roxy; the spec names the package `tapefool`. |
+| 2 | 2026-12-04 | P0 | Python 3.11 works with `laion-clap` 1.1.5, torch 2.15 and numpy 2.4; no fallback to 3.10 needed so far. | `uv sync` and `import laion_clap` succeed on 3.11. CLAP loading on real weights is verified in step 5. |
+| 3 | 2026-12-04 | P0 | Added `torchvision` to the core dependencies. | `laion_clap` imports `torchvision.ops` but does not declare it. |
+| 4 | 2026-12-04 | P0 | MLflow default URI is `sqlite:///mlruns/mlflow.db` with artifacts in `mlruns/artifacts`, not `file:./mlruns`. | MLflow 3.18 (resolved by uv) refuses the plain file store unless `MLFLOW_ALLOW_FILE_STORE=true`. SQLite keeps everything local in `mlruns/`. |
+| 5 | 2026-12-04 | P0 | Added a `fetch-models` stage that downloads PANNs CNN14 and the CLAP music checkpoint to `cache/models/`, and pass explicit checkpoint paths to both loaders. | `panns_inference` shells out to `wget` (absent on Windows and stock macOS) and leaves a 0-byte file on failure. Our downloader is pure Python, resumable, and records SHA-256 in `cache/models/weights.json`. |
+| 6 | 2026-12-04 | P0 | `env-check` reports a pretrained model whose weights are not downloaded yet as WARN (with the command to fix it), and any other load failure as FAIL (WARN if the embedder is `optional`). | Lets a fresh clone pass setup before the large downloads, while still naming the reason. |
+| 7 | 2026-12-04 | P0 | MUSDB18-HQ archive md5 is read from the Zenodo record at download time (`musdb.archive.md5: null` in config). | The spec gives md5s for the Aalto archives only. To verify in step 3. |
+| 8 | 2026-12-04 | P4 | PANNs input-length handling: 5-second clips are **repeated** to 10 s (`embed.panns_pad_mode: repeat`). | PANNs was trained on 10 s clips; repeating keeps the signal statistics stationary, while zero-padding adds silence the model may read as a cue. Logged per run. |
+| 9 | 2026-12-04 | P3 | Manifest `source` values are `akai_input` (label 0), `akai` (label 1) and `chowtape` (label 1). | The spec lists `akai|chowtape`; the clean inputs need their own source value so the schema can enforce label 0 exactly for clean clips. |
+| 10 | 2026-12-04 | P0 | The config hash excludes `paths`, `tracking` and `device`. | The same experiment on another machine (different folders or GPU) should get the same hash and reuse caches. |
+
+## Open questions to resolve (spec section 12)
+
+- Aalto folder casing, sample rates, mono vs. stereo, and how tape configuration appears in subset names (step 3, `inspect`).
+- Whether AFx-Rep weights download automatically via `load_param_model`, and the exact `get_param_embeds` signature (step 5). The current wrapper in `embed/afxrep.py` is unverified.
+- CLAP input-length handling for 5-second clips (step 5).
+- CHOWTape VST3 parameter names in the installed version (step 7).
+- Whether the primary detector's FPR on unprocessed MUSDB18 is above 50%, or P(tape) is near zero for every song (step 6); flag prominently if so.

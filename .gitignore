@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Machine-specific settings (never commit)
+.env
+
+# Data, caches, outputs, weights and audio (never commit)
+data/*
+cache/*
+outputs/*
+mlruns/*
+listening_kit/*
+listening_responses/
+!data/.gitkeep
+!cache/.gitkeep
+!outputs/.gitkeep
+!mlruns/.gitkeep
+!listening_kit/.gitkeep
+*.wav
+*.flac
+*.mp3
+*.tar
+*.zip
+*.pt
+*.pth
+*.ckpt
+*.db
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# Claude Code personal settings
+.claude/settings.local.json
