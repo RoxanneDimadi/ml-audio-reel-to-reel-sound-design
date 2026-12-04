@@ -45,5 +45,6 @@ uv run --env-file .env python setup/check_env.py || {
   exit 1
 }
 
-echo "==> 6/6 Done. Next step:"
+echo "==> 6/6 Done. Next steps:"
+echo "  uv run --env-file .env tapefool fetch-models   # PANNs + CLAP weights (~2.6 GB), then re-run setup/check_env.py"
 echo "  uv run --env-file .env tapefool download"

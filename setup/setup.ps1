@@ -35,5 +35,6 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Write-Host "==> 6/6 Done. Next step:"
+Write-Host "==> 6/6 Done. Next steps:"
+Write-Host "  uv run --env-file .env tapefool fetch-models   # PANNs + CLAP weights (~2.6 GB), then re-run setup/check_env.py"
 Write-Host "  uv run --env-file .env tapefool download"
