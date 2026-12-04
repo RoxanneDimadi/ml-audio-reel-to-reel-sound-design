@@ -31,6 +31,7 @@ dependencies = [
     "pedalboard",
     "panns-inference",
     "laion-clap",
+    "transformers<5",  # laion-clap 1.1.5 was built against transformers 4.x
     "mlflow",
     "pandera",
     "matplotlib",

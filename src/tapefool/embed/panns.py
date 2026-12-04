@@ -15,6 +15,11 @@ import numpy as np
 from tapefool.embed.base import Embedder, WeightsMissing
 
 
+def panns_labels_path() -> Path:
+    """panns_inference reads this fixed path at import time (and shells out to wget if absent)."""
+    return Path.home() / "panns_data" / "class_labels_indices.csv"
+
+
 def fit_length(batch: np.ndarray, n: int, mode: str) -> np.ndarray:
     """Repeat or zero-pad (then crop) along the last axis to exactly ``n`` samples."""
     t = batch.shape[-1]
@@ -38,6 +43,11 @@ class PannsCnn14(Embedder):
         if not ckpt.is_file() or ckpt.stat().st_size < 3e8:
             raise WeightsMissing(
                 f"PANNs CNN14 weights not found at '{ckpt}'. Run `tapefool fetch-models`."
+            )
+        labels = panns_labels_path()
+        if not labels.is_file() or labels.stat().st_size == 0:
+            raise WeightsMissing(
+                f"PANNs label file not found at '{labels}'. Run `tapefool fetch-models`."
             )
         from panns_inference import AudioTagging
 

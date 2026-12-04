@@ -72,3 +72,32 @@ def test_mlflow_run_logs(clean_env: Path, repo_root: Path) -> None:
     assert got.data.metrics == {"roc_auc": 0.9}
     assert got.data.tags["config_hash"] == cfg.hash
     assert got.data.params["detector.C"] == "1.0"
+
+
+def test_clap_weight_loader_handles_prefix_and_position_ids(tmp_path: Path) -> None:
+    import types
+
+    import torch
+
+    from tapefool.embed.clap import load_clap_weights
+
+    net = torch.nn.Linear(3, 2)
+    state = {f"module.{k}": torch.ones_like(v) for k, v in net.state_dict().items()}
+    state["module.text_branch.embeddings.position_ids"] = torch.arange(5)
+    ckpt = tmp_path / "clap.pt"
+    torch.save({"epoch": 15, "state_dict": state, "args": types.SimpleNamespace(a=1)}, ckpt)
+    wrapper = types.SimpleNamespace(model=net)
+    load_clap_weights(wrapper, ckpt)
+    assert torch.all(net.weight == 1)
+
+    bad = {"module.other.weight": torch.ones(1)}
+    torch.save({"state_dict": bad}, ckpt)
+    with pytest.raises(RuntimeError, match="does not match"):
+        load_clap_weights(wrapper, ckpt)
+
+
+def test_fetch_models_targets_include_panns_labels(clean_env: Path, repo_root: Path) -> None:
+    from tapefool.models import weight_targets
+
+    names = [n for n, _, _ in weight_targets(load_config(repo_root / "configs/default.yaml"))]
+    assert names == ["panns_cnn14", "panns_cnn14_labels", "clap_music"]

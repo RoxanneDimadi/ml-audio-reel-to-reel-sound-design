@@ -18,19 +18,25 @@ log = logging.getLogger(__name__)
 
 
 def weight_targets(cfg: Config) -> list[tuple[str, str, Path]]:
-    """(embedder name, url, destination) for every embedder with downloadable weights."""
+    """(name, url, destination) for every embedder file that must be downloaded."""
+    from tapefool.embed.panns import panns_labels_path
+
     out = []
     for spec in cfg["embedders"]:
         url, dest = spec.get("checkpoint_url"), spec.get("checkpoint")
         if url and dest:
             out.append((spec["name"], url, Path(dest)))
+        if spec.get("labels_csv_url"):
+            out.append((f"{spec['name']}_labels", spec["labels_csv_url"], panns_labels_path()))
     return out
 
 
 def run(cfg: Config) -> None:
     records = {}
     for name, url, dest in weight_targets(cfg):
-        if dest.exists() and dest.stat().st_size > 0:
+        if dest.exists() and dest.stat().st_size == 0:
+            dest.unlink()  # empty leftover from a failed wget inside panns_inference
+        if dest.exists():
             log.info("%s: already present at %s", name, dest)
         else:
             log.info("%s: downloading %s", name, url)

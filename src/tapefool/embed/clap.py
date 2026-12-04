@@ -19,6 +19,33 @@ def int16_roundtrip(x: np.ndarray) -> np.ndarray:
     return ((x * 32767.0).astype(np.int16) / 32767.0).astype(np.float32)
 
 
+IGNORABLE_KEYS = ("position_ids",)
+
+
+def load_clap_weights(module: object, ckpt: Path) -> None:
+    """Load a LAION CLAP checkpoint without ``CLAP_Module.load_ckpt``.
+
+    ``load_ckpt`` takes no ``verbose`` argument in 1.1.5, calls ``torch.load`` with the
+    ``weights_only=True`` default of torch >= 2.6 (which rejects these checkpoints), and loads
+    strictly, which fails on the ``position_ids`` buffer newer transformers no longer store.
+    The checkpoint is the published LAION file whose SHA-256 ``fetch-models`` records.
+    """
+    import torch
+
+    raw = torch.load(str(ckpt), map_location="cpu", weights_only=False)  # noqa: S614
+    state = raw.get("state_dict", raw) if isinstance(raw, dict) else raw
+    state = {k.removeprefix("module."): v for k, v in state.items()}
+    state = {k: v for k, v in state.items() if not k.endswith(IGNORABLE_KEYS)}
+    result = module.model.load_state_dict(state, strict=False)  # type: ignore[attr-defined]
+    missing = [k for k in result.missing_keys if not k.endswith(IGNORABLE_KEYS)]
+    unexpected = list(result.unexpected_keys)
+    if missing or unexpected:
+        raise RuntimeError(
+            f"CLAP checkpoint does not match the model: {len(missing)} missing keys "
+            f"(e.g. {missing[:3]}), {len(unexpected)} unexpected keys (e.g. {unexpected[:3]})"
+        )
+
+
 class ClapMusic(Embedder):
     name = "clap_music"
     dim = 512
@@ -37,7 +64,7 @@ class ClapMusic(Embedder):
         self.model = laion_clap.CLAP_Module(
             enable_fusion=False, amodel=spec.get("amodel", "HTSAT-base"), device=device
         )
-        self.model.load_ckpt(str(ckpt), verbose=False)
+        load_clap_weights(self.model, ckpt)
 
     def _embed(self, batch: np.ndarray) -> np.ndarray:
         return np.asarray(
