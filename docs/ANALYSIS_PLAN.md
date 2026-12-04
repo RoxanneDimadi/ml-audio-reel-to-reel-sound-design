@@ -10,7 +10,7 @@ Positive class = **tape**. Metric names refer to [`METRICS.md`](METRICS.md).
 
 | ID | Question | Hypotheses |
 |---|---|---|
-| RQ1 Detection | How accurately can a frozen pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | **H1a** The primary detector reaches `balanced_accuracy` ≥ 0.90 on the Aalto test split. **H1b** It beats the `mel_baseline` detector on `roc_auc` (DeLong). **H1c** Its `fpr` on unprocessed MUSDB18 test excerpts is < 0.10. **H1d** Its `tpr` on CHOWTape test clips is lower than its `tpr` on Akai test clips. |
+| RQ1 Detection | How accurately can a frozen pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | **H1a** The primary detector reaches `balanced_accuracy` ≥ 0.90 on the Aalto test split. **H1b** It beats the `mel_baseline` detector on `roc_auc` (DeLong). **H1c** Its `fpr` on unprocessed MUSDB18 test excerpts is < 0.10. **H1d** Its `tpr` on CHOWTape test clips is lower than its `tpr` on Akai test clips, for each of the two CHOWTape emulations (plain and wow/flutter), reported separately. |
 | RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and does the best chain generalize to unseen songs and a second detector? | **H2a** In the random-chain study, low-pass/high-shelf rolloff and saturation have the two largest mean \|SHAP\| values; reverb ranks in the bottom half. **H2b** On the 50 MUSDB18 test songs, the best chain raises the primary detector's `fpr` (fool rate) from < 0.10 to > 0.70. **H2c** The second detector's `fpr` also rises significantly (partial transfer), but less than the primary's. |
 | RQ3 Perception | Does it sound the same to the human ear? | **H3a** Listeners label `optuna_chain` clips as tape less often than the primary detector does. **H3b** The listener-vs-detector gap is smaller for `chowtape_plugin` than for `optuna_chain`. |
 
@@ -36,7 +36,7 @@ No model is trained until `tapefool data-quality` passes. It checks, on the raw 
 | Detector training, C tuning | Aalto `train` split, Akai inputs (0) and Akai targets (1), `ReelToReel_Dataset_MiniPulse100_AKAI_*` subsets | `cv_group` (GroupKFold) |
 | Model selection, threshold, calibration | Aalto `val` split | — |
 | RQ1 headline metrics | Aalto `test` split, Akai inputs and targets; evaluated **once** | `cv_group` |
-| Emulation check (H1d) | Aalto `test` CHOWTape targets vs. Akai targets | `cv_group` |
+| Emulation check (H1d) | Aalto `test` targets of each CHOWTape emulation (`chowtape`, `chowtape_wowflutter`) vs. Akai targets | `cv_group` |
 | Negative-only check (H1c) | Unprocessed MUSDB18 excerpts, `train` and `test` reported separately | `song` |
 | Random chains, Optuna, ablation (H2a) | MUSDB18 `train` songs only | `song` |
 | Fool test, transfer (H2b, H2c) | MUSDB18 `test` songs only; touched **once** | `song` |
@@ -72,7 +72,7 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
 | H1a | Bootstrap CI of `balanced_accuracy` | Point estimate ≥ 0.90 |
 | H1b | DeLong test, primary vs. `mel_baseline` (family F1) | Holm-adjusted p < 0.05 and primary AUC higher |
 | H1c | Wilson CI of `fpr` on unprocessed MUSDB18 test excerpts | Upper CI bound < 0.10 |
-| H1d | Two-proportion comparison of `tpr` (CHOWTape vs. Akai), paired block bootstrap by `cv_group` (the CHOWTape and Akai versions of a block are resampled together) | CI of the difference excludes 0 and CHOWTape lower |
+| H1d | For each emulation separately (Holm across the two): two-proportion comparison of `tpr` (CHOWTape vs. Akai), paired block bootstrap by `cv_group` (the CHOWTape and Akai versions of a block are resampled together) | CI of the difference excludes 0 and CHOWTape lower |
 | H2a | Mean \|SHAP\| ranking from the surrogate (only if surrogate CV `r2` > mean baseline) | Rolloff and saturation ranked 1–2; reverb in the bottom half |
 | H2b | McNemar (unprocessed vs. chain classifications) and Wilcoxon signed-rank on paired P(tape) (family F2) | Holm-adjusted p < 0.05, `fpr` before < 0.10, after > 0.70 |
 | H2c | Same tests on the second detector | Second-detector `fpr` rises significantly; its `delta_fpr` < primary's |

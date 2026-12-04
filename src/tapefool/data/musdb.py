@@ -1,14 +1,131 @@
-"""P3 prepare-musdb.
+"""P3 prepare-musdb: seeded, non-overlapping MUSDB18 excerpts with matching stem windows.
 
-Seeded non-overlapping excerpts above the RMS floor, with matching stem windows.
-Not written yet; see the build order in README.md.
+For each song (``musdb.max_songs_train`` / ``max_songs_test``, a seeded sample when capped):
+
+- the mixture is cut into a grid of non-overlapping ``audio.clip_seconds`` windows;
+- windows whose mono mixture RMS is below ``musdb.min_excerpt_rms_dbfs`` are dropped (no silent
+  intros or fade-outs);
+- ``musdb.excerpts_per_song`` windows are picked with a generator seeded by the global seed and the
+  song name, so the choice does not depend on which other songs are present.
+
+No audio is written: later stages read the window from the original files (MUSDB18 is never
+copied or uploaded). The manifest is validated (no song in both splits) and written to
+``data/manifests/musdb_excerpts.parquet``, with a summary in ``outputs/prepare_musdb.md``.
+MUSDB18 is never used to train a detector.
 """
 
 from __future__ import annotations
 
+import json
+import logging
+import zlib
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import soundfile as sf
+from tqdm import tqdm
+
 from tapefool.config import Config
-from tapefool.stages import not_implemented
+from tapefool.data.layout import find_musdb_songs
+from tapefool.data.schemas import validate_musdb
+from tapefool.io_audio import rms_dbfs, to_mono
+from tapefool.provenance import write_run_info
+
+log = logging.getLogger(__name__)
+
+MANIFEST = "manifests/musdb_excerpts.parquet"
+
+
+class MusdbError(RuntimeError):
+    """MUSDB18 excerpts could not be prepared."""
+
+
+def song_rng(seed: int, song: str) -> np.random.Generator:
+    return np.random.default_rng([seed, zlib.crc32(song.encode("utf-8"))])
+
+
+def pick_songs(dirs: list[Path], cap: int | None, seed: int, split: str) -> list[Path]:
+    if not cap or cap >= len(dirs):
+        return dirs
+    rng = np.random.default_rng([seed, zlib.crc32(split.encode())])
+    idx = sorted(rng.choice(len(dirs), size=cap, replace=False))
+    return [dirs[i] for i in idx]
+
+
+def window_levels(path: Path, clip_s: float) -> tuple[list[float], int]:
+    """RMS (dBFS) of each non-overlapping ``clip_s`` window of the mono mixture."""
+    levels = []
+    with sf.SoundFile(str(path)) as f:
+        n = int(round(clip_s * f.samplerate))
+        while True:
+            x = f.read(n, dtype="float32", always_2d=True)
+            if len(x) < n:
+                break
+            levels.append(rms_dbfs(to_mono(np.nan_to_num(x.T))))
+        return levels, f.samplerate
+
+
+def excerpts_for_song(song_dir: Path, split: str, cfg: Config) -> tuple[list[dict[str, Any]], int]:
+    m = cfg["musdb"]
+    clip_s = float(cfg.get_path("audio.clip_seconds"))
+    levels, _ = window_levels(song_dir / "mixture.wav", clip_s)
+    ok = [i for i, lv in enumerate(levels) if lv >= float(m["min_excerpt_rms_dbfs"])]
+    k = min(int(m["excerpts_per_song"]), len(ok))
+    rng = song_rng(int(cfg["seed"]), song_dir.name)
+    chosen = sorted(rng.choice(ok, size=k, replace=False).tolist()) if k else []
+    stems = {s: str(song_dir / f"{s}.wav") for s in m["stems"]}
+    rows = [
+        {"excerpt_id": f"{split}/{song_dir.name}/{int(i * clip_s * 1000):09d}",
+         "song": song_dir.name, "split": split, "start_s": float(i * clip_s),
+         "mixture_path": str(song_dir / "mixture.wav"),
+         "stem_paths": json.dumps(stems, sort_keys=True)}
+        for i in chosen
+    ]  # fmt: skip
+    return rows, len(ok)
 
 
 def run(cfg: Config) -> None:
-    raise not_implemented("prepare-musdb", "step 4 (P3)")
+    m = cfg["musdb"]
+    songs = find_musdb_songs(Path(m["root"]))
+    if not any(songs.values()):
+        raise MusdbError(f"No MUSDB18 songs under {m['root']}. Run `tapefool download` first.")
+    seed = int(cfg["seed"])
+    caps = {"train": m.get("max_songs_train"), "test": m.get("max_songs_test")}
+    rows: list[dict[str, Any]] = []
+    short: list[str] = []
+    for split, dirs in songs.items():
+        for d in tqdm(pick_songs(dirs, caps[split], seed, split), desc=f"musdb {split}"):
+            r, n_ok = excerpts_for_song(d, split, cfg)
+            if len(r) < int(m["excerpts_per_song"]):
+                short.append(f"{split}/{d.name} ({n_ok} loud-enough windows)")
+            rows += r
+    df = validate_musdb(pd.DataFrame(rows))
+    manifest = cfg.path("data") / MANIFEST
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(manifest, index=False)
+
+    tab = df.groupby("split").agg(songs=("song", "nunique"), excerpts=("excerpt_id", "size"))
+    lines = ["# MUSDB18 excerpts", "", "| Split | Songs | Excerpts |", "|---|---|---|"]
+    lines += [f"| {s} | {r.songs} | {r.excerpts} |" for s, r in tab.iterrows()]
+    clip_s = cfg.get_path("audio.clip_seconds")
+    lines += [
+        "",
+        f"{m['excerpts_per_song']} non-overlapping {clip_s} s excerpts per song, "
+        f"mixture RMS ≥ {m['min_excerpt_rms_dbfs']} dBFS, seed {seed}.",
+        "No song appears in both splits. MUSDB18 is never used to train a detector.",
+        "",
+    ]
+    if short:
+        lines += ["Songs with fewer excerpts than requested:", ""] + [f"- {s}" for s in short]
+    md = "\n".join(lines) + "\n"
+    out = cfg.path("outputs")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "prepare_musdb.md").write_text(md)
+    write_run_info(out / "prepare_musdb_run", cfg, "prepare-musdb",
+                   {"excerpts": len(df), "songs": int(df["song"].nunique())})  # fmt: skip
+    print(md)
+
+
+__all__ = ["MusdbError", "pick_songs", "run", "song_rng"]

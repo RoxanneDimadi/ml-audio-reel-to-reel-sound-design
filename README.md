@@ -67,7 +67,7 @@ Each piece of this project has precedent, but no study found detects tape on mus
 |---|---|
 | Akai pairs, train and validation folders | Train the detector (clean input = not tape, Akai output = tape) and select it |
 | Akai pairs, test folder | Grade the detector once on clips it never saw |
-| CHOWTape outputs | Check whether a popular tape emulation passes as real tape |
+| CHOWTape outputs, test folder | Check whether a popular tape emulation passes as real tape; the plain and wow/flutter versions are reported separately |
 | MUSDB18 train songs (100) | Optuna and random-chain effects search |
 | MUSDB18 test songs (50) | Fool test (best chain applied once) and listening-test songs |
 
@@ -140,7 +140,7 @@ Data findings from `inspect` and `data-quality` (class balance, duplicates, leak
 | 1 | Environment and scaffold | done |
 | 2 | Analysis plan and metrics definitions | done |
 | 3 | Download, inspect, data quality | code done; data downloading |
-| 4 | Preprocessing (align, segment, normalize, manifests) | |
+| 4 | Preprocessing (align, segment, normalize, manifests) | code done; run on the real data |
 | 5 | Embeddings + detectors | |
 | 6 | Test evaluation (RQ1) | |
 | 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | effects module and metrics/stats code done; stages pending |

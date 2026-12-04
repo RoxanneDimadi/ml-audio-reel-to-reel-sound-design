@@ -29,7 +29,9 @@ Because there are so few recordings, each one is cut into contiguous 60-second b
 
 ## Preprocessing
 
-*(to fill in step 4)*: alignment by cross-correlation (max lag 50 ms, min correlation 0.5), resample to 44.1 kHz, mono, 5 s clips with 5 s hop, drop windows with input RMS < −50 dBFS (both versions together), loudness-normalize to −23 LUFS with a −1 dBFS peak guard. Splits are the dataset's own Train/Val/Test folders; both versions of a pair stay in one split (tested automatically).
+`preprocess-aalto` (step 4): each target's fixed lag is measured by cross-correlation at 7 points in the recording (max lag 50 ms, min correlation 0.5; median used, drift reported); audio is made mono at 44.1 kHz; 5 s clips with 5 s hop; windows whose clean input is below −50 dBFS are dropped in both versions; every clip is loudness-normalized to −23 LUFS with a −1 dBFS peak guard. Clipped source files are kept (they are listed in `outputs/data_quality.md`), since clipping in the clean input reaches both versions. Splits are the dataset's own folders; both versions of a pair stay in one split (tested automatically). CHOWTape: only the test folder's targets are cut, one source per emulation (`chowtape`, `chowtape_wowflutter`).
+
+`prepare-musdb`: 4 seeded, non-overlapping 5 s excerpts per song where the mixture RMS is at least −35 dBFS; no audio is copied, the manifest points into the original files.
 
 ## Known gaps
 

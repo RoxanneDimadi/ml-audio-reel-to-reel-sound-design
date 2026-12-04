@@ -26,11 +26,16 @@ aalto:
     chowtape: {file: neural-tape-audio_CHOWTAPE.tar, md5: c7f13311ede24e0f1e9ff75e129d8c99}
   train_subset_glob: "ReelToReel_Dataset_MiniPulse100_AKAI_*"
   chowtape_subset_glob: "ReelToReel_Dataset_MiniPulse100_CHOWTAPE*"
+  # The CHOWTape archive has two emulations of the same inputs; each is its own source and is
+  # reported separately in the emulation check (H1d). Matched by subset-name suffix.
+  chowtape_variants: {chowtape: "*_CHOWTAPE", chowtape_wowflutter: "*_CHOWTAPE_WOWFLUTTER"}
+  chowtape_splits: [test]          # CHOWTape is evaluation-only, so only these splits are cut
   exclude_globs: ["*TRAJECTORIES*", "*192kHz*"]
   silence_subset_glob: "Silence_AKAI_*"
   max_pairs_per_split: null        # null = all pairs
   max_minutes_per_recording: null  # null = whole recording; configs/test_run.yaml caps it
-  align: {max_lag_ms: 50, min_corr: 0.5, n_plots: 5}
+  # Lag between input and target, measured at n_probes evenly spaced windows; the median is used.
+  align: {max_lag_ms: 50, min_corr: 0.5, n_probes: 7, probe_seconds: 10.0, max_spread_ms: 2.0}
 
 musdb:
   record_id: 3338373

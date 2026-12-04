@@ -6,6 +6,8 @@ import pandas as pd
 import pandera.pandas as pa
 
 SPLITS = ["train", "val", "test"]
+# akai_input = clean (label 0); the rest are tape (label 1). CHOWTape sources are evaluation-only.
+SOURCES = ["akai_input", "akai", "chowtape", "chowtape_wowflutter"]
 
 AaltoClipSchema = pa.DataFrameSchema(
     {
@@ -16,9 +18,10 @@ AaltoClipSchema = pa.DataFrameSchema(
         "content_group": pa.Column(str),
         # content_group plus the index of its contiguous ``audio.group_block_seconds`` block: the
         # unit for GroupKFold and the block bootstrap, since one recording yields many clips.
+        # A block of a passage has the same cv_group in every version (clean, Akai, CHOWTape).
         "cv_group": pa.Column(str),
         "subset": pa.Column(str),
-        "source": pa.Column(str, pa.Check.isin(["akai_input", "akai", "chowtape"])),
+        "source": pa.Column(str, pa.Check.isin(SOURCES)),
         "split": pa.Column(str, pa.Check.isin(SPLITS)),
         "label": pa.Column(int, pa.Check.isin([0, 1])),
         "tape_speed_ips": pa.Column(float, pa.Check.isin([3.75, 7.5]), nullable=True),
