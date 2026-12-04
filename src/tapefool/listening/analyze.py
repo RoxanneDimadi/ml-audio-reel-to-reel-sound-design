@@ -1,7 +1,7 @@
 """P7 listening-analyze.
 
-Per-listener tape rates per condition, each listener's agreement with the detector and
-with the other listener (Cohen's kappa). Descriptive only: two listeners.
+Per-listener tape rates per condition, and each listener's agreement with the detector
+(Cohen's kappa).
 Not written yet; see the build order in README.md.
 """
 

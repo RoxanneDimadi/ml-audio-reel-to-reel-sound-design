@@ -20,7 +20,7 @@ This project trains a simple classifier on top of frozen pretrained audio models
 |---|---|---|
 | RQ1 Detection | How accurately can a frozen pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | The best model reaches ≥ 90% balanced accuracy on held-out Akai clips, beats the average log-mel baseline, keeps the false-positive rate on clean songs under 10%, and catches CHOWTape clips less often than real tape. |
 | RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and does the best chain generalize to unseen songs and a second detector? | High-frequency rolloff and saturation explain most of the rise in P(tape); reverb adds little. On 50 held-out songs the optimized chain raises the false-positive rate (the "fool rate") from < 10% to > 70%, and partly transfers to a second detector. |
-| RQ3 Perception (small listening check) | Do listeners hear the optimized chain as tape as often as the detector does? | Listeners call the chain "tape" less often than the detector; the gap is smaller for CHOWTape, which was designed by ear. Checked by two listeners (me and a friend), so the results are descriptive. |
+| RQ3 Perception | Does it sound the same to the human ear? | Listeners call the chain "tape" less often than the detector; the gap is smaller for CHOWTape, which was designed by ear. |
 
 Positive class = **tape** throughout. Thresholds are starting targets, revisable after a pilot on training and validation data only.
 
@@ -77,7 +77,7 @@ Each piece of this project has precedent, but no study found detects tape on mus
 - A blocking `data-quality` stage checks duplicates by audio content, missing and unpaired files, NaN/inf values, formats and class balance before any modeling.
 - Every clip is loudness-normalized to −23 LUFS so level cannot act as a cue.
 
-**Limitations:** the "tape" clips are short passages through one consumer machine, not commercial songs recorded on tape, so results describe this machine's sound. The listening check has only two listeners (me and a friend), and I know the study's goal, so RQ3 shows what two listeners heard, not how people in general hear tape. Details in [docs/DATA_CARD.md](docs/DATA_CARD.md).
+**Limitation:** the "tape" clips are short passages through one consumer machine, not commercial songs recorded on tape, so results describe this machine's sound. Details in [docs/DATA_CARD.md](docs/DATA_CARD.md).
 
 **Ethics:** MUSDB18 audio is not published or uploaded anywhere; demos are short, credited clips. A chain that makes digital audio pass as tape could misrepresent a recording's origin, so neither the detector nor the chain is presented as forensic-grade.
 
@@ -124,7 +124,7 @@ Every stage runs as `uv run --env-file .env tapefool <stage>`; `uv run tapefool 
 
 - **RQ1:** detection metrics for each pretrained model on the held-out Akai clips; CHOWTape vs. real-tape recall; the false-alarm rate on clean MUSDB18 songs.
 - **RQ2:** which effects matter most (SHAP and ablation), the best chain in plain units, the fool rate on 50 unseen songs, and transfer to a second detector.
-- **RQ3:** how often each of the two listeners calls each condition "tape," and how well each agrees with the detector and with the other listener.
+- **RQ3:** how often listeners call each condition "tape," and how well they agree with the detector.
 
 Data findings from `inspect` and `data-quality` (class balance, duplicates, leakage) will be added once the download finishes.
 

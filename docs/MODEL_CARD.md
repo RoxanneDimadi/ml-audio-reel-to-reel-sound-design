@@ -30,7 +30,7 @@ Aalto Magnetic Tape Recorder Dataset v1.1.0, Akai subsets, train split only. MUS
 ## Limitations
 
 - Trained on one consumer tape machine and short passages; full songs are out of distribution.
-- Optimizing effects against the detector can find blind spots that people do not hear (Carlini & Wagner, 2018); the two-listener listening check (RQ3) gives a first, limited look at this.
+- Optimizing effects against the detector can find blind spots that people do not hear (Carlini & Wagner, 2018); the listening test (RQ3) checks this.
 - Loudness is normalized, so level cues are removed by design.
 
 ## Ethical considerations

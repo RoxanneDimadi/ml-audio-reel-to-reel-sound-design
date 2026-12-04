@@ -145,5 +145,3 @@ listening:
   clip_seconds: 8.0
   fade_ms: 50
   responses_dir: listening_responses
-  # Two listeners: Roxy and a friend (a small listening check, not a listener study).
-  listeners: [roxy, friend]
