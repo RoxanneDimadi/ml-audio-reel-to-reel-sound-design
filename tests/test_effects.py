@@ -9,7 +9,7 @@ import pytest
 from tapefool.config import load_config
 from tapefool.effects import custom
 from tapefool.effects.chain import apply_chain, demo_chains, run_effects, write_effect_demos
-from tapefool.effects.plugin import PluginUnavailable, load_chowtape
+from tapefool.effects.plugin import PluginUnavailable, load_chowtape  # noqa: F401
 from tapefool.effects.space import (
     all_off,
     flatten,

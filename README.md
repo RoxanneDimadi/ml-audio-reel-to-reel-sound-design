@@ -102,9 +102,13 @@ Every stage runs as `uv run --env-file .env tapefool <stage>`; `uv run tapefool 
 | P3 Data preparation | `preprocess-aalto`, `prepare-musdb` | validated manifests, leakage tests |
 | P4 Modeling | `embed`, `train-detectors` | `outputs/models/selection.json`, [docs/MODEL_CARD.md](docs/MODEL_CARD.md) |
 | P5 Evaluation (RQ1) | `eval-baseline` | `outputs/rq1/` |
-| P6 Experimentation (RQ2) | `random-chains`, `optuna-search`, `ablation`, `fool-test` | `outputs/rq2/` |
+| P6 Experimentation (RQ2) | `random-chains`, `optuna-search`, `ablation`, `plugin-info`, `plugin-search` (optional), `fool-test` | `outputs/rq2/`, `outputs/plugins/` |
 | P7 Human evaluation (RQ3) | `listening-kit`, `listening-analyze` | `listening_kit/`, `outputs/rq3/` |
 | P8 Reporting | `report`, `all` | `outputs/REPORT.md` |
+
+### Plugin presets
+
+Any VST3/AU plugin can be scored as its own condition. Add named presets under `plugins.presets` in `configs/default.yaml` (plugin path plus parameter values, e.g. your by-ear CHOW Tape settings), run `tapefool plugin-info` to list each plugin's exact parameter names and ranges, and `fool-test` scores every preset on the held-out songs beside unprocessed audio and the Optuna chain, with both detectors. Optionally, `plugin-search` lets Optuna tune the plugin's own knobs on training songs only, and the tuned preset is scored the same way.
 
 ## Reproducibility
 
@@ -123,7 +127,7 @@ Every stage runs as `uv run --env-file .env tapefool <stage>`; `uv run tapefool 
 **Results are pending.** No model has been trained or evaluated yet. This section will report, with 95% bootstrap confidence intervals and the baselines beside every score:
 
 - **RQ1:** detection metrics for each pretrained model on the held-out Akai clips; CHOWTape vs. real-tape recall; the false-alarm rate on clean MUSDB18 songs.
-- **RQ2:** which effects matter most (SHAP and ablation), the best chain in plain units, the fool rate on 50 unseen songs, and transfer to a second detector.
+- **RQ2:** which effects matter most (SHAP and ablation), the best chain in plain units, the fool rate on 50 unseen songs, and transfer to a second detector, beside each plugin preset (for example CHOW Tape at default, by-ear and tuned settings).
 - **RQ3:** how often listeners call each condition "tape," and how well they agree with the detector.
 
 Data findings from `inspect` and `data-quality` (class balance, duplicates, leakage) will be added once the download finishes.

@@ -1,7 +1,8 @@
 """P6 fool-test.
 
 Best chain once on MUSDB18 test; fool rate (fpr), McNemar, Wilcoxon, transfer.
-Not written yet; see the build order in README.md.
+Conditions: unprocessed, the Optuna chain, every available plugin preset (plugins.presets),
+and the tuned plugin preset if plugin-search ran. Not written yet; see the build order in README.md.
 """
 
 from __future__ import annotations

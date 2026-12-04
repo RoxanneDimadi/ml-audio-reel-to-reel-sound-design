@@ -136,11 +136,33 @@ search:
 
 fooltest:
   use_second_detector: true
-  chowtape_plugin_path: ${CHOWTAPE_VST3_PATH:-}
-  chowtape_plugin_params: {}
+  # Every preset in plugins.presets whose path is set is scored here too, beside
+  # unprocessed audio and the Optuna chain, on the same MUSDB18 test excerpts.
+
+plugins:
+  # Named plugin presets (VST3/AU loaded with pedalboard). Add your own by-ear settings as new
+  # entries; `tapefool plugin-info` lists each plugin's exact parameter names and ranges.
+  # A preset with an empty path is skipped and reported as unavailable.
+  presets:
+    - name: chowtape_default
+      path: ${CHOWTAPE_VST3_PATH:-}
+      params: {}                    # empty = the plugin's own defaults
+    # - name: chowtape_by_ear
+    #   path: ${CHOWTAPE_VST3_PATH:-}
+    #   params: {<parameter name>: <value>, ...}
+  # Optional: let Optuna tune a plugin's own parameters (MUSDB18 train songs only), then score
+  # the tuned preset on the test songs in fool-test as preset "<name>_tuned".
+  search:
+    enabled: false
+    preset: chowtape_default        # which preset's plugin and fixed params to start from
+    tune_params: []                 # parameter names to tune; empty = every numeric/bool/choice
+    n_trials: 100
+    excerpts_per_trial: 24
+    study_name: plugin_search_v1
 
 listening:
   conditions: [clean_musdb, optuna_chain, chowtape_plugin, akai_target, akai_input]
+  plugin_preset: chowtape_default   # which preset fills the chowtape_plugin condition
   clips_per_condition: 8
   clip_seconds: 8.0
   fade_ms: 50

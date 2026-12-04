@@ -19,5 +19,10 @@ search:
   study_name: tape_chain_smoke
 eval:
   bootstrap_iters: 50
+plugins:
+  search:
+    n_trials: 3
+    excerpts_per_trial: 3
+    study_name: plugin_search_smoke
 listening:
   clips_per_condition: 2

@@ -14,7 +14,7 @@ def test_default_config_loads_with_defaults(clean_env: Path, repo_root: Path) ->
     assert cfg.get_path("paths.data") == "data"
     assert cfg.get_path("tracking.mlflow_uri") == "sqlite:///mlruns/mlflow.db"
     assert cfg.get_path("search.storage") == "sqlite:///outputs/optuna.db"
-    assert cfg.get_path("fooltest.chowtape_plugin_path") == ""
+    assert cfg.get_path("plugins.presets")[0]["path"] == ""
     assert len(cfg.hash) == 12
 
 
