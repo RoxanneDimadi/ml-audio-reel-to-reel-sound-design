@@ -1,3 +1,4 @@
+# One-shot setup with uv only (the main route is mise; see setup/README.md).
 # One-shot setup for Windows PowerShell. Usage: .\setup\setup.ps1 [-WithAfxrep]
 param([switch]$WithAfxrep)
 $ErrorActionPreference = "Stop"

@@ -83,31 +83,17 @@ Each piece of this project has precedent, but no study found detects tape on mus
 
 ## Setup
 
-Start with the step-by-step guide in **[setup/README.md](setup/README.md)** (what uv, `.venv`, `uv.lock` and `.env` are, GPU notes, common errors). In short:
+The project runs through [mise](https://mise.jdx.dev): `mise.toml` pins Python 3.11 and uv, and every pipeline stage is a task. The step-by-step guide, with expected output and common errors, is **[setup/README.md](setup/README.md)**. In short:
 
 ```bash
-./setup/setup.sh                       # or .\setup\setup.ps1 on Windows
-uv run --env-file .env tapefool fetch-models       # PANNs + CLAP weights (~2.7 GB)
-uv run --env-file .env tapefool download           # ~44 GB of datasets, resumable, md5-checked
-uv run --env-file .env tapefool all --config configs/smoke.yaml   # fast end-to-end smoke test
+mise trust && mise install        # Python 3.11 + uv
+mise run setup                    # install packages, create .env, git hooks, environment check
+mise run fetch-models             # PANNs + CLAP weights (~2.7 GB)
+mise run download                 # ~44 GB of datasets, resumable, md5-checked
+mise run smoke                    # fast end-to-end run with configs/smoke.yaml
 ```
 
-Every stage runs as `uv run --env-file .env tapefool <stage>`; `uv run tapefool list` prints them all.
-
-### Or with mise
-
-If you use [mise](https://mise.jdx.dev), `mise.toml` pins Python 3.11 and uv, uses uv's `.venv`, and has a task for every stage:
-
-```bash
-mise install          # Python 3.11 + uv
-mise run setup        # uv sync, create .env, git hooks, environment check
-mise run download     # any stage: mise run <stage>
-mise run all --config configs/smoke.yaml   # extra arguments go to the stage
-mise run test         # also: lint, smoke, mlflow
-mise tasks            # list every task
-```
-
-The tapefool CLI reads `.env` itself, so variables you export in your shell still win over `.env`.
+Every stage is `mise run <stage>` (for example `mise run data-quality`), and extra arguments go to the stage: `mise run all --config configs/smoke.yaml`. `mise tasks` lists them all; `mise run test`, `mise run lint` and `mise run mlflow` are there too.
 
 | Phase | Stages | Artifact |
 |---|---|---|
@@ -123,16 +109,16 @@ The tapefool CLI reads `.env` itself, so variables you export in your shell stil
 
 ### Plugin presets
 
-Any VST3/AU plugin can be scored as its own condition. Add named presets under `plugins.presets` in `configs/default.yaml` (plugin path plus parameter values, e.g. your by-ear CHOW Tape settings), run `tapefool plugin-info` to list each plugin's exact parameter names and ranges, and `fool-test` scores every preset on the held-out songs beside unprocessed audio and the Optuna chain, with both detectors. Optionally, `plugin-search` lets Optuna tune the plugin's own knobs on training songs only, and the tuned preset is scored the same way.
+Any VST3/AU plugin can be scored as its own condition. Add named presets under `plugins.presets` in `configs/default.yaml` (plugin path plus parameter values, e.g. your by-ear CHOW Tape settings), run `mise run plugin-info` to list each plugin's exact parameter names and ranges, and `fool-test` scores every preset on the held-out songs beside unprocessed audio and the Optuna chain, with both detectors. Optionally, `plugin-search` lets Optuna tune the plugin's own knobs on training songs only, and the tuned preset is scored the same way.
 
 ## Reproducibility
 
-- **Pinned environment:** `uv.lock` pins every package; `.python-version` pins Python 3.11.
+- **Pinned environment:** `mise.toml` pins Python 3.11 and uv; `uv.lock` pins every package.
 - **Config-driven:** every path, sample rate, threshold, range, seed and trial count lives in [configs/default.yaml](configs/default.yaml) or `.env`; nothing is hardcoded. Precedence: shell > `.env` > YAML. [configs/smoke.yaml](configs/smoke.yaml) shrinks everything for a fast end-to-end run.
 - **Pre-registered analysis:** hypotheses, metrics, decision rules, alpha = 0.05 with Holm-Bonferroni correction, and exactly which data each test uses are fixed in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md) before the test split is touched. Any later change is logged in [DECISIONS.md](DECISIONS.md).
 - **Verified data:** archives are md5-checked against Zenodo; `data/MANIFEST.json` records versions.
 - **Determinism:** one global seed (512) and seeded generators for every random choice.
-- **Tracking:** MLflow (local SQLite store in `mlruns/`) logs params, metrics, config hash and git commit for every run. Browse with `uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db`.
+- **Tracking:** MLflow (local SQLite store in `mlruns/`) logs params, metrics, config hash and git commit for every run. Browse with `mise run mlflow`.
 - **Provenance:** every output folder has `run_info.json` (config hash, git commit, time, seed, package versions, device).
 - **Quality gates:** pandera schemas for every manifest, automated leakage tests, ruff and pytest on every commit via pre-commit.
 - **Not committed:** audio, datasets, model weights and `.env`.

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# One-shot setup with uv only (the main route is mise; see setup/README.md).
 # One-shot setup for macOS and Linux. Usage: ./setup/setup.sh [--with-afxrep]
 set -euo pipefail
 cd "$(dirname "$0")/.."

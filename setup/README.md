@@ -1,47 +1,101 @@
 # Setup guide
 
-This guide takes you from a fresh clone to a working environment, step by step. The one-shot scripts (`setup.sh`, `setup.ps1`) do the same steps; read this if a script fails or you want to know what each step does.
+This guide takes you from a fresh clone to a working environment, step by step, with the output to expect at each step.
 
 ## Four terms in one sentence each
 
-- **uv** is a fast Python package and project manager; it installs Python, creates the virtual environment and installs packages.
-- **`.venv/`** is the project's private virtual environment that uv creates and manages; you never activate it by hand, because `uv run …` uses it automatically.
-- **`uv.lock`** pins the exact version of every package so everyone gets the same environment; it is committed, and `uv sync` follows it.
-- **`.env`** holds settings for *your* machine (data folder, device, model paths); it is not a virtual environment, it is never committed, and `.env.example` is its template.
+- **mise** installs the exact tool versions this project needs (Python 3.11 and uv) and runs each pipeline stage as a task (`mise run <stage>`).
+- **uv** is the Python package manager mise uses underneath: it creates `.venv/` and installs the packages pinned in `uv.lock`.
+- **`.venv/`** is the project's private virtual environment; you never activate it by hand, because every `mise run` task uses it.
+- **`.env`** holds settings for *your* machine (data folder, device, model paths); it is never committed, and `.env.example` is its template.
 
-## Step 1: Install uv
+## Step 1: Install mise
 
-Check whether you already have it:
+- Windows (PowerShell): `winget install jdx.mise`
+- macOS: `brew install mise`
+- Linux / macOS without Homebrew: `curl https://mise.run | sh`
+
+Then **open a new terminal** and check:
 
 ```bash
-uv --version
+mise --version
 ```
 
-Expected output: `uv 0.x.y`. If the command is not found, install it:
+Expected: `2026.x.y ...`.
 
-- macOS / Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-- Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
-
-Then **open a new terminal** so `uv` is on your PATH.
-
-## Step 2: Install Python and the packages
+## Step 2: Install Python and uv
 
 From the repository root:
 
 ```bash
-uv python install        # installs the version in .python-version (3.11)
-uv sync                  # creates .venv/ and installs everything in uv.lock
+mise trust          # allow this folder's mise.toml (once)
+mise install        # installs Python 3.11 and uv as pinned in mise.toml
 ```
 
-Expected: a list of installed packages ending without errors. The first sync downloads PyTorch and takes a few minutes.
+Expected: mise reports `python@3.11...` and `uv@0.13...` installed (or already installed).
 
-Optional AFx-Rep embedder: `uv sync --extra afxrep` (installs ST-ITO from GitHub).
+## Step 3: Set up the project
 
-### GPU notes
+```bash
+mise run setup
+```
 
-- **Linux:** the PyPI `torch` wheels already include CUDA. Set `TORCH_DEVICE=cuda` (or leave `auto`).
+This runs four steps:
+1. installs every package from `uv.lock` into `.venv/` (the first time downloads PyTorch and takes a few minutes);
+2. copies `.env.example` to `.env` if you don't have one yet;
+3. installs the git hooks (ruff and pytest run on every commit);
+4. runs the environment check and prints a table.
+
+Expected: the table ends with `All required checks passed.` Rows for PANNs and CLAP say WARN "weights not found" until step 5; that is fine.
+
+Optional AFx-Rep embedder: `mise exec -- uv sync --extra afxrep` (installs ST-ITO from GitHub).
+
+## Step 4: Review your `.env`
+
+Open `.env` and check these values:
+
+| Variable | What it is | Default |
+|---|---|---|
+| `DATA_DIR` | Where the ~44 GB of datasets go (about 90 GB with extraction). Point it at a big disk. | `data` |
+| `CACHE_DIR` | Embeddings and model weights (a few GB) | `cache` |
+| `OUTPUTS_DIR` | Results, figures, report | `outputs` |
+| `TORCH_DEVICE` | `auto`, `cpu`, `cuda` or `mps` | `auto` |
+| `CLAP_CHECKPOINT_PATH` | Where the LAION CLAP music checkpoint is saved | `./cache/models/…` |
+| `CHOWTAPE_VST3_PATH` | Path to the CHOW Tape Model VST3, if installed; blank skips it | blank |
+
+The CLI reads `.env` itself. Variables you export in your shell take precedence over `.env`, and `.env` over `configs/default.yaml`.
+
+## Step 5: Download model weights and re-check
+
+```bash
+mise run fetch-models     # PANNs CNN14 (~330 MB), its label file, CLAP music (~2.3 GB)
+mise run env-check
+```
+
+Expected: every row PASS except optional ones (AFx-Rep not installed, blank `CHOWTAPE_VST3_PATH`), which say WARN with the reason.
+
+## Step 6: Run the pipeline
+
+```bash
+mise run download         # datasets: resumes after drops, checks md5, unpacks
+mise run inspect          # data report
+mise run data-quality     # blocking quality gate before any modeling
+mise tasks                # every stage, in order
+```
+
+Smoke test (small sizes, about 15 minutes on CPU once all stages exist):
+
+```bash
+mise run smoke
+```
+
+Extra arguments go to the stage, e.g. `mise run all --config configs/smoke.yaml`.
+
+## GPU notes
+
+- **Linux:** the PyPI `torch` wheels include CUDA. Leave `TORCH_DEVICE=auto` or set `cuda`.
 - **macOS (Apple silicon):** PyTorch uses MPS; `auto` picks it.
-- **Windows:** PyPI `torch` is CPU-only. For an NVIDIA GPU, add this to `pyproject.toml`, then run `uv lock && uv sync`:
+- **Windows:** PyPI `torch` is CPU-only. For an NVIDIA GPU, add this to `pyproject.toml`, then run `mise exec -- uv lock` and `mise run setup`:
 
   ```toml
   [tool.uv.sources]
@@ -56,67 +110,20 @@ Optional AFx-Rep embedder: `uv sync --extra afxrep` (installs ST-ITO from GitHub
 
 A GPU only speeds up embedding; everything works on CPU, and the defaults are CPU-safe.
 
-## Step 3: Create your `.env`
+## Without mise
 
-```bash
-cp .env.example .env     # Windows: Copy-Item .env.example .env
-```
-
-Review these values:
-
-| Variable | What it is | Default |
-|---|---|---|
-| `DATA_DIR` | Where the ~44 GB of datasets go. Point it at a big disk. | `data` |
-| `CACHE_DIR` | Embeddings and model weights (a few GB) | `cache` |
-| `OUTPUTS_DIR` | Results, figures, report | `outputs` |
-| `TORCH_DEVICE` | `auto`, `cpu`, `cuda` or `mps` | `auto` |
-| `CLAP_CHECKPOINT_PATH` | Where the LAION CLAP music checkpoint is saved | `./cache/models/…` |
-| `CHOWTAPE_VST3_PATH` | Path to the CHOW Tape Model VST3, if installed; blank skips the plugin test | blank |
-
-Two ways to load `.env`, both supported:
-
-- `uv run --env-file .env tapefool <stage>` (uv loads the file; variables already exported in your shell win).
-- `uv run tapefool <stage>` also works, because the CLI calls `load_dotenv()` at startup without overriding your shell.
-
-## Step 4: Install the pre-commit hooks
-
-```bash
-uv run pre-commit install
-```
-
-Expected: `pre-commit installed at .git/hooks/pre-commit`. From now on, ruff and pytest run on every commit.
-
-## Step 5: Download model weights and check the environment
-
-```bash
-uv run --env-file .env tapefool fetch-models        # PANNs CNN14 (~330 MB) + CLAP music (~2.3 GB)
-uv run --env-file .env python setup/check_env.py
-```
-
-Expected: a table with one row per check. `PASS` is good, `WARN` is fine to continue (for example AFx-Rep not installed, or a blank `CHOWTAPE_VST3_PATH`), `FAIL` needs fixing. Each embedder is loaded and run on a 1-second dummy clip; one that cannot load says why. Add `--no-models` for a fast check that skips the pretrained models.
-
-## Step 6: Run the pipeline
-
-```bash
-uv run --env-file .env tapefool download     # next step: fetch and verify the datasets
-uv run tapefool list                         # every stage, with its phase
-```
-
-Smoke test (small sizes, about 15 minutes on CPU once all stages exist):
-
-```bash
-uv run --env-file .env tapefool all --config configs/smoke.yaml
-```
+`setup/setup.sh` (macOS/Linux) and `setup/setup.ps1` (Windows) do steps 2 to 3 with uv alone, and every task is `uv run tapefool <stage>` underneath (see `mise.toml`).
 
 ## Common errors
 
 | Symptom | Fix |
 |---|---|
-| `uv: command not found` right after installing | Open a new terminal (the installer updates PATH for new shells only). |
-| `laion-clap` fails to install or import on Python 3.11 | Set `.python-version` to `3.10`, run `uv python install && uv sync`, and note it in `DECISIONS.md`. |
-| `No module named 'torchvision'` from laion_clap | Run `uv sync`; torchvision is listed because laion-clap needs it but does not declare it. |
+| `mise: command not found` right after installing | Open a new terminal. On Windows, make sure winget finished and the shell was restarted. |
+| `mise.toml is not trusted` | Run `mise trust` in the repository folder. |
+| `laion-clap` fails to install or import on Python 3.11 | Set `python = "3.10"` in `mise.toml` and `.python-version`, run `mise install && mise run setup`, and log it in `DECISIONS.md`. |
 | CUDA not detected (`Torch device: cpu`) | Linux: check `nvidia-smi` and your driver. Windows: add the CUDA index above. Or set `TORCH_DEVICE=cpu`; everything still works. |
-| PANNs or CLAP "weights not found" | Run `tapefool fetch-models`. If the download was interrupted, run it again; it resumes. |
+| PANNs or CLAP "weights not found" | Run `mise run fetch-models`. An interrupted download resumes when you run it again. |
 | `Config value … needs environment variable` | A `${VAR}` in the YAML has no value; add it to `.env`. |
 | `Stage '…' is missing inputs` | Run the stage the message names first. |
-| Low free disk warning | Point `DATA_DIR` at a disk with about 50 GB free, or start with the Akai archive and fewer MUSDB18 songs (`musdb.max_songs_*`). |
+| Download slow or dropping | It reconnects and resumes on its own; if it stops after 50 tries, run `mise run download` again. |
+| Low free disk warning | Point `DATA_DIR` at a disk with about 90 GB free, or set `download.datasets: [aalto_akai]` in the config to start with the Akai archive only. |
