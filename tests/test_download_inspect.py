@@ -217,3 +217,20 @@ def test_short_final_file_from_old_version_is_resumed(
     (arch / "akai.tar").write_bytes(akai[:1000])  # truncated file under the final name
     dl.run(cfg)
     assert (arch / "akai.tar").read_bytes() == akai
+
+
+def test_zenodo_unreachable_stops_instead_of_guessing(
+    clean_env: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tapefool.config import ConfigError
+
+    monkeypatch.setattr("time.sleep", lambda s: None)
+
+    def down(api, rid):
+        raise OSError("getaddrinfo failed")
+
+    monkeypatch.setattr(dl, "zenodo_files", down)
+    cfg = load_config(repo_root / "configs/default.yaml", env_file=None)
+    cfg["download"]["datasets"] = ["aalto_akai"]
+    with pytest.raises(ConfigError, match="after 5 tries"):
+        dl.run(cfg)

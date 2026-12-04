@@ -44,7 +44,6 @@ def verify_md5(path: str | Path, expected: str | None) -> str:
     if expected and actual.lower() != expected.lower():
         raise ChecksumError(
             f"md5 mismatch for {path}: expected {expected}, got {actual}. "
-            "The file has the full size, so it is corrupt rather than incomplete. "
             "Rename or remove it and run the download again; do not continue with it."
         )
     return actual

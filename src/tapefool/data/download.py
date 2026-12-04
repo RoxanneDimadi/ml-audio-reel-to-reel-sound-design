@@ -12,6 +12,7 @@ import json
 import logging
 import shutil
 import tarfile
+import time
 import urllib.request
 import zipfile
 from dataclasses import asdict, dataclass
@@ -83,16 +84,21 @@ def fill_from_zenodo(cfg: Config, archives: list[Archive]) -> None:
     api = cfg.get_path("download.zenodo_api")
     cache: dict[int, dict[str, dict[str, Any]]] = {}
     for a in archives:
-        try:
-            files = cache.setdefault(a.record_id, zenodo_files(api, a.record_id))
-        except OSError as exc:
-            if a.md5 is None:
-                raise ConfigError(
-                    f"Could not read the Zenodo record {a.record_id} to get the md5 of {a.file}: "
-                    f"{exc}"
-                ) from exc
-            log.warning("Zenodo API unreachable (%s); skipping size lookup", exc)
-            continue
+        if a.record_id not in cache:
+            for attempt in range(1, 6):
+                try:
+                    cache[a.record_id] = zenodo_files(api, a.record_id)
+                    break
+                except OSError as exc:
+                    if attempt == 5:
+                        # Sizes are needed to tell a cut-off file from a finished one: stop.
+                        raise ConfigError(
+                            f"Could not reach the Zenodo API for record {a.record_id} after 5 "
+                            f"tries ({exc}). Check the connection and run the download again."
+                        ) from exc
+                    log.warning("Zenodo API unreachable (%s); retrying in %d s", exc, 5 * attempt)
+                    time.sleep(5 * attempt)
+        files = cache[a.record_id]
         meta = files.get(a.file)
         if meta is None:
             raise ConfigError(f"{a.file} is not listed in Zenodo record {a.record_id}")
