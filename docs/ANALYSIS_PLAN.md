@@ -1,6 +1,6 @@
 # Analysis plan (P1 problem framing)
 
-**Status:** fixed before any test-set evaluation. Written 2026-12-04, before any data was downloaded. Any change after the Aalto test split or the MUSDB18 test songs have been scored is logged in [`DECISIONS.md`](../DECISIONS.md) as a **DEVIATION (post-test)** with a reason.
+**Status:** fixed before any test-set evaluation. Written 2026-12-04, before any detector was trained or any test data was scored; section 2 was updated the same day from `inspect` and `data-quality` on the real Akai files (no labels or scores used). Any change after the Aalto test split or the MUSDB18 test songs have been scored is logged in [`DECISIONS.md`](../DECISIONS.md) as a **DEVIATION (post-test)** with a reason.
 
 The numeric thresholds in the hypotheses are starting targets from the proposal. They may be revised after a pilot run **on training and validation data only**; any revision is logged before the test split is touched.
 
@@ -72,7 +72,7 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
 | H1a | Bootstrap CI of `balanced_accuracy` | Point estimate ≥ 0.90 |
 | H1b | DeLong test, primary vs. `mel_baseline` (family F1) | Holm-adjusted p < 0.05 and primary AUC higher |
 | H1c | Wilson CI of `fpr` on unprocessed MUSDB18 test excerpts | Upper CI bound < 0.10 |
-| H1d | Two-proportion comparison of `tpr` (CHOWTape vs. Akai), paired bootstrap by `pair_id` | CI of the difference excludes 0 and CHOWTape lower |
+| H1d | Two-proportion comparison of `tpr` (CHOWTape vs. Akai), paired block bootstrap by `cv_group` (the CHOWTape and Akai versions of a block are resampled together) | CI of the difference excludes 0 and CHOWTape lower |
 | H2a | Mean \|SHAP\| ranking from the surrogate (only if surrogate CV `r2` > mean baseline) | Rolloff and saturation ranked 1–2; reverb in the bottom half |
 | H2b | McNemar (unprocessed vs. chain classifications) and Wilcoxon signed-rank on paired P(tape) (family F2) | Holm-adjusted p < 0.05, `fpr` before < 0.10, after > 0.70 |
 | H2c | Same tests on the second detector | Second-detector `fpr` rises significantly; its `delta_fpr` < primary's |

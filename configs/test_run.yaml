@@ -1,8 +1,10 @@
-# Fast end-to-end smoke test. Values here override configs/default.yaml (deep merge; lists replace).
+# Test run: a fast end-to-end run of every stage on a small slice of the data (`mise run test-run`). Values here override configs/default.yaml (deep merge; lists replace).
 extends: default.yaml
 
 aalto:
-  max_pairs_per_split: 20
+  # The Akai data is 2 long recordings per split, so cap the minutes taken from each one.
+  max_pairs_per_split: 1
+  max_minutes_per_recording: 2
 musdb:
   max_songs_train: 3
   max_songs_test: 3
@@ -16,13 +18,13 @@ random_chains:
 search:
   n_trials: 5
   excerpts_per_trial: 3
-  study_name: tape_chain_smoke
+  study_name: tape_chain_test_run
 eval:
   bootstrap_iters: 50
 plugins:
   search:
     n_trials: 3
     excerpts_per_trial: 3
-    study_name: plugin_search_smoke
+    study_name: plugin_search_test_run
 listening:
   clips_per_condition: 2

@@ -1,6 +1,6 @@
 # mise configuration: `mise install` pins the tools, `mise run <task>` runs a pipeline stage.
-# Equivalent to the plain uv commands in setup/README.md; use whichever you prefer.
-# Extra arguments are appended to the stage, e.g. `mise run all --config configs/smoke.yaml`.
+# Each task runs `uv run tapefool <stage>` underneath; setup/README.md "Without mise" shows that route.
+# Extra arguments are appended to the stage, e.g. `mise run all --config configs/test_run.yaml`.
 
 [tools]
 python = "3.11"
@@ -31,9 +31,9 @@ run = "uv run pytest"
 description = "Lint and format-check with ruff"
 run = ["uv run ruff check .", "uv run ruff format --check ."]
 
-[tasks.smoke]
-description = "Fast end-to-end run with configs/smoke.yaml"
-run = "uv run tapefool all --config configs/smoke.yaml"
+[tasks.test-run]
+description = "Fast end-to-end run of every stage on a small slice of the data (configs/test_run.yaml)"
+run = "uv run tapefool all --config configs/test_run.yaml"
 
 [tasks.mlflow]
 description = "Browse tracked runs in the MLflow UI"

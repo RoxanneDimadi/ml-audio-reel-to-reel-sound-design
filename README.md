@@ -73,7 +73,7 @@ Each piece of this project has precedent, but no study found detects tape on mus
 
 **Rules that protect the results:**
 - MUSDB18 is **never** used to train a detector; otherwise it would learn "MUSDB18 = clean."
-- Splits are the dataset's own folders. There is no random `train_test_split`; cross-validation uses `GroupKFold` grouped by the clean source audio, so the same passage (even at another tape speed) never sits on both sides.
+- Splits are the dataset's own folders. There is no random `train_test_split`; the Akai data is 8 long recordings, so each is cut into contiguous 60-second blocks, and cross-validation (`GroupKFold`) and bootstrap intervals resample whole blocks, never single clips. Train, validation and test never share a recording.
 - A blocking `data-quality` stage checks duplicates by audio content, missing and unpaired files, NaN/inf values, formats and class balance before any modeling.
 - Every clip is loudness-normalized to −23 LUFS so level cannot act as a cue.
 
@@ -90,10 +90,10 @@ mise trust && mise install        # Python 3.11 + uv
 mise run setup                    # install packages, create .env, git hooks, environment check
 mise run fetch-models             # PANNs + CLAP weights (~2.7 GB)
 mise run download                 # ~44 GB of datasets, resumable, md5-checked
-mise run smoke                    # fast end-to-end run with configs/smoke.yaml
+mise run test-run                 # fast end-to-end run with configs/test_run.yaml
 ```
 
-Every stage is `mise run <stage>` (for example `mise run data-quality`), and extra arguments go to the stage: `mise run all --config configs/smoke.yaml`. `mise tasks` lists them all; `mise run test`, `mise run lint` and `mise run mlflow` are there too.
+Every stage is `mise run <stage>` (for example `mise run data-quality`), and extra arguments go to the stage: `mise run all --config configs/test_run.yaml`. `mise tasks` lists them all; `mise run test` (unit tests), `mise run lint` and `mise run mlflow` are there too.
 
 | Phase | Stages | Artifact |
 |---|---|---|
@@ -114,7 +114,7 @@ Any VST3/AU plugin can be scored as its own condition. Add named presets under `
 ## Reproducibility
 
 - **Pinned environment:** `mise.toml` pins Python 3.11 and uv; `uv.lock` pins every package.
-- **Config-driven:** every path, sample rate, threshold, range, seed and trial count lives in [configs/default.yaml](configs/default.yaml) or `.env`; nothing is hardcoded. Precedence: shell > `.env` > YAML. [configs/smoke.yaml](configs/smoke.yaml) shrinks everything for a fast end-to-end run.
+- **Config-driven:** every path, sample rate, threshold, range, seed and trial count lives in [configs/default.yaml](configs/default.yaml) or `.env`; nothing is hardcoded. Precedence: shell > `.env` > YAML. [configs/test_run.yaml](configs/test_run.yaml) shrinks everything for a fast end-to-end test run.
 - **Pre-registered analysis:** hypotheses, metrics, decision rules, alpha = 0.05 with Holm-Bonferroni correction, and exactly which data each test uses are fixed in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md) before the test split is touched. Any later change is logged in [DECISIONS.md](DECISIONS.md).
 - **Verified data:** archives are md5-checked against Zenodo; `data/MANIFEST.json` records versions.
 - **Determinism:** one global seed (512) and seeded generators for every random choice.
@@ -145,7 +145,7 @@ Data findings from `inspect` and `data-quality` (class balance, duplicates, leak
 | 6 | Test evaluation (RQ1) | |
 | 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | effects module and metrics/stats code done; stages pending |
 | 8 | Listening kit + analysis (RQ3) | |
-| 9 | Report + smoke run | |
+| 9 | Report + test run | |
 
 ## References
 

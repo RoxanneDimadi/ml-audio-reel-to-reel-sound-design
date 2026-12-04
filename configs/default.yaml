@@ -29,6 +29,7 @@ aalto:
   exclude_globs: ["*TRAJECTORIES*", "*192kHz*"]
   silence_subset_glob: "Silence_AKAI_*"
   max_pairs_per_split: null        # null = all pairs
+  max_minutes_per_recording: null  # null = whole recording; configs/test_run.yaml caps it
   align: {max_lag_ms: 50, min_corr: 0.5, n_plots: 5}
 
 musdb:
@@ -77,7 +78,7 @@ embedders:
 
 detector:
   classifier: logistic_regression
-  group_col: cv_group               # GroupKFold unit: content_group + 60 s block
+  group_col: cv_group               # GroupKFold unit: recording + contiguous 60 s block
   # Reported beside every detector score: chance-level dummies and the average log-mel model.
   baselines: [dummy_stratified, dummy_prior, mel_baseline]
   C_grid: [0.001, 0.01, 0.1, 1, 10, 100]
@@ -90,6 +91,8 @@ detector:
   fixed_threshold: 0.5
   calibration: none                 # none | platt | isotonic (fit on val only, if ECE is poor)
   ece_poor_above: 0.05
+  # Zero-shot CLAP: scores clips by comparing CLAP audio embeddings with these text prompts,
+  # with no training. Reported beside the detectors as a reference point only.
   zero_shot_clap:
     enabled: true
     prompts_tape: ["a song recorded on analog reel-to-reel tape", "warm vintage analog tape recording"]

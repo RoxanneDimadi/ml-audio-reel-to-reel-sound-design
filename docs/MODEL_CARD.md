@@ -5,7 +5,7 @@
 ## Model details
 
 - **Type:** frozen pretrained audio embedding + L2-regularized logistic regression (`StandardScaler` → `LogisticRegression`, class-balanced).
-- **Candidate embeddings:** average log-mel baseline (128 bands, mean + std); PANNs CNN14 (2048-d); LAION CLAP music checkpoint (512-d); AFx-Rep from ST-ITO (1024-d), if it loads. Plus zero-shot CLAP with text prompts (evaluation only).
+- **Candidate embeddings:** average log-mel baseline (128 bands, mean + std); PANNs CNN14 (2048-d); LAION CLAP music checkpoint (512-d); AFx-Rep from ST-ITO (1024-d), if it loads. Plus zero-shot CLAP (no training: compares each clip with text prompts such as "a song recorded on analog reel-to-reel tape"), reported as a reference point only and never used as the primary or second detector.
 - **Selection:** primary detector = best validation ROC AUC; second detector = best remaining pretrained embedder.
 - **Threshold:** Youden's J on validation, then frozen.
 

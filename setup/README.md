@@ -83,13 +83,13 @@ mise run data-quality     # blocking quality gate before any modeling
 mise tasks                # every stage, in order
 ```
 
-Smoke test (small sizes, about 15 minutes on CPU once all stages exist):
+Test run (every stage on a small slice: 1 recording per split capped at 2 minutes, 3 + 3 songs, a few trials; about 15 minutes on CPU once all stages exist):
 
 ```bash
-mise run smoke
+mise run test-run
 ```
 
-Extra arguments go to the stage, e.g. `mise run all --config configs/smoke.yaml`.
+`mise run test` is different: it runs the unit tests. Extra arguments go to the stage, e.g. `mise run all --config configs/test_run.yaml`.
 
 ## GPU notes
 
