@@ -173,9 +173,15 @@ def fetch_archive(a: Archive, archive_dir: Path, chunk_bytes: int) -> dict[str, 
     if _marker(a).exists():
         log.info("%s: already verified and extracted", a.file)
     else:
+        part = path.with_name(path.name + ".part")
+        if path.exists() and a.size and path.stat().st_size < a.size and not part.exists():
+            # A short file left by an older version of this downloader: resume it, don't trust it
+            log.warning("%s: only %d of %d bytes; resuming it as %s",
+                        a.file, path.stat().st_size, a.size, part.name)  # fmt: skip
+            path.rename(part)
         if not path.exists():
             log.info("%s: downloading %s", a.file, a.url)
-        download(a.url, path, chunk_bytes)
+        download(a.url, path, chunk_bytes, expected_size=a.size)
         if not ok_marker.exists():
             log.info("%s: verifying md5", a.file)
             verify_md5(path, a.md5)

@@ -101,3 +101,18 @@ def test_fetch_models_targets_include_panns_labels(clean_env: Path, repo_root: P
 
     names = [n for n, _, _ in weight_targets(load_config(repo_root / "configs/default.yaml"))]
     assert names == ["panns_cnn14", "panns_cnn14_labels", "clap_music"]
+
+
+def test_env_check_survives_embedder_crash(
+    clean_env: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tapefool import envcheck
+
+    def boom(spec, device="cpu", **kw):
+        raise TypeError("unexpected keyword argument 'use_tensor'")
+
+    monkeypatch.setattr("tapefool.embed.base.build_embedder", boom)
+    cfg = load_config(repo_root / "configs/default.yaml", env_file=None)
+    checks = envcheck.check_embedders(cfg, load_models=True)
+    assert len(checks) == len(cfg["embedders"])
+    assert all("use_tensor" in c.detail for c in checks)

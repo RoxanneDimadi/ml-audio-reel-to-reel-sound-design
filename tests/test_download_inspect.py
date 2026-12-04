@@ -144,3 +144,76 @@ def test_disk_check_refuses_over_cap(tmp_path: Path) -> None:
     a = dl.Archive("x", 1, "x.tar", None, "u", tmp_path / "x", size=int(60e9))
     with pytest.raises(dl.DiskSpaceError, match="max_total_gb"):
         dl.check_disk(tmp_path, [a], max_total_gb=50)
+
+
+class _FlakyHandler(SimpleHTTPRequestHandler):
+    """Serves PAYLOAD with Range support; the first response is cut short mid-body."""
+
+    payload = b""
+    calls = 0
+
+    def log_message(self, *a, **k):  # noqa: D401
+        pass
+
+    def do_GET(self):  # noqa: N802
+        cls = type(self)
+        cls.calls += 1
+        start = 0
+        rng = self.headers.get("Range")
+        if rng:
+            start = int(rng.split("=")[1].split("-")[0])
+            self.send_response(206)
+        else:
+            self.send_response(200)
+        body = cls.payload[start:]
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if cls.calls == 1:
+            self.wfile.write(body[: len(body) // 3])  # drop the connection early
+            self.wfile.flush()
+            self.connection.close()
+            return
+        self.wfile.write(body)
+
+
+def test_truncated_connection_is_resumed_not_accepted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _no_proxy(monkeypatch)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    payload = bytes(range(256)) * 4000
+    _FlakyHandler.payload, _FlakyHandler.calls = payload, 0
+    server = HTTPServer(("127.0.0.1", 0), _FlakyHandler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        dest = tmp_path / "f.tar"
+        download(f"http://127.0.0.1:{server.server_port}/f.tar", dest, chunk_bytes=4096)
+    finally:
+        server.shutdown()
+    assert dest.read_bytes() == payload
+    assert _FlakyHandler.calls >= 2
+    assert not (tmp_path / "f.tar.part").exists()
+
+
+def test_short_final_file_from_old_version_is_resumed(
+    http_dir, clean_env: Path, repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _no_proxy(monkeypatch)
+    served, base = http_dir
+    akai = _tar_with({"x/a.txt": b"hello" * 1000})
+    (served / "akai.tar").write_bytes(akai)
+    cfg = load_config(repo_root / "configs/default.yaml", env_file=None)
+    cfg["aalto"]["url_template"] = base + "/{file}"
+    cfg["aalto"]["archives"]["akai"] = {"file": "akai.tar", "md5": hashlib.md5(akai).hexdigest()}
+    cfg["download"]["datasets"] = ["aalto_akai"]
+
+    def fake_fill(cfg, archives):
+        for a in archives:
+            a.size = len(akai)
+
+    monkeypatch.setattr(dl, "fill_from_zenodo", fake_fill)
+    arch = clean_env / "data/archives"
+    arch.mkdir(parents=True)
+    (arch / "akai.tar").write_bytes(akai[:1000])  # truncated file under the final name
+    dl.run(cfg)
+    assert (arch / "akai.tar").read_bytes() == akai

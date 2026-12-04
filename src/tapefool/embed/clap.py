@@ -1,6 +1,6 @@
 """LAION CLAP, music checkpoint (``music_audioset_epoch_15_esc_90.14.pt``, HTSAT-base).
 
-Applies the int16 quantize/dequantize round-trip from the LAION README before embedding.
+laion-clap applies the int16 quantize/dequantize round-trip from the LAION README internally.
 Also exposes text embeddings for the zero-shot prompts.
 """
 
@@ -12,12 +12,6 @@ from typing import Any
 import numpy as np
 
 from tapefool.embed.base import Embedder, WeightsMissing
-
-
-def int16_roundtrip(x: np.ndarray) -> np.ndarray:
-    x = np.clip(x, -1.0, 1.0)
-    return ((x * 32767.0).astype(np.int16) / 32767.0).astype(np.float32)
-
 
 IGNORABLE_KEYS = ("position_ids",)
 
@@ -67,12 +61,18 @@ class ClapMusic(Embedder):
         load_clap_weights(self.model, ckpt)
 
     def _embed(self, batch: np.ndarray) -> np.ndarray:
-        return np.asarray(
-            self.model.get_audio_embedding_from_data(x=int16_roundtrip(batch), use_tensor=False)
-        )
+        # laion-clap 1.1.5: get_audio_embedding_from_data(x) takes (N, T) mono float32 and applies
+        # the int16 quantize round-trip itself; it has no use_tensor argument.
+        import torch
+
+        with torch.no_grad():
+            return np.asarray(self.model.get_audio_embedding_from_data(np.ascontiguousarray(batch)))
 
     def embed_text(self, prompts: list[str]) -> np.ndarray:
-        return np.asarray(self.model.get_text_embedding(prompts, use_tensor=False))
+        import torch
+
+        with torch.no_grad():
+            return np.asarray(self.model.get_text_embedding(prompts))
 
     @property
     def logit_scale(self) -> float:

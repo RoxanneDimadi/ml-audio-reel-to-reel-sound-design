@@ -66,6 +66,9 @@ def check_embedders(cfg: Config, load_models: bool) -> list[Check]:
             out.append(Check(f"embedder {name}", "WARN", str(exc)))
         except EmbedderUnavailable as exc:
             out.append(Check(f"embedder {name}", "WARN" if optional else "FAIL", str(exc)))
+        except Exception as exc:  # noqa: BLE001 - a broken embedder must not hide the others
+            detail = f"embedding a dummy clip failed: {type(exc).__name__}: {exc}"
+            out.append(Check(f"embedder {name}", "WARN" if optional else "FAIL", detail))
     return out
 
 
