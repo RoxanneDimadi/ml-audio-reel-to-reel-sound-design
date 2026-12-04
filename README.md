@@ -138,7 +138,7 @@ Data findings from `inspect` and `data-quality` (class balance, duplicates, leak
 | 4 | Preprocessing (align, segment, normalize, manifests) | |
 | 5 | Embeddings + detectors | |
 | 6 | Test evaluation (RQ1) | |
-| 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | |
+| 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | effects module and metrics/stats code done; stages pending |
 | 8 | Listening kit + analysis (RQ3) | |
 | 9 | Report + smoke run | |
 
