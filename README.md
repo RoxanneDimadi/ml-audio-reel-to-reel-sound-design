@@ -2,7 +2,7 @@
 
 **Can studio effects fool a tape detector?** A DATA 512 final project that asks whether a machine-learning model can recognize the sound of reel-to-reel tape, which ordinary studio effects make clean digital songs register as tape, and whether those songs also sound like tape to people.
 
-> Status: build step 1 (environment and scaffold) and step 2 (analysis plan) are done. Data stages are stubs that say which build step will add them. See [Build order](#build-order).
+> Status: build steps 1–2 are done and the step 3 `download` and `inspect` stages are written. Later stages are stubs that say which build step will add them. See [Build order](#build-order).
 
 ## Quick start
 
@@ -79,7 +79,7 @@ data/ cache/ outputs/ mlruns/ listening_kit/   (gitignored)
 |---|---|---|
 | 1 | Environment and scaffold | done |
 | 2 | P1 analysis plan and metrics definitions | done (review before any test-set evaluation) |
-| 3 | P2 download + inspect | next |
+| 3 | P2 download + inspect | code done; data download in progress |
 | 4 | P3 preprocessing | |
 | 5 | P4 embeddings + detectors | |
 | 6 | P5 test evaluation | |

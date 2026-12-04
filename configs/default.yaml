@@ -43,8 +43,13 @@ musdb:
   stems: [drums, bass, other, vocals]
 
 download:
+  # Which archives the `download` stage fetches. Start with [aalto_akai] if disk or time is short.
+  datasets: [aalto_akai, aalto_chowtape, musdb]
+  archives_subdir: archives      # under paths.data
   chunk_bytes: 8388608
-  max_total_gb: 50
+  max_total_gb: 50               # stop and ask before downloading more than this
+  keep_archives: true            # deleting archives after extraction needs an explicit change here
+  zenodo_api: "https://zenodo.org/api/records/{record_id}"
 
 audio:
   base_sr: 44100
