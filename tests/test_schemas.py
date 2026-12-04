@@ -14,7 +14,8 @@ def aalto_rows(split_for_pair: dict[str, str]) -> pd.DataFrame:
     for pair, split in split_for_pair.items():
         for source, label in (("akai_input", 0), ("akai", 1)):
             rows.append(
-                dict(clip_id=f"{pair}/{source}/0", pair_id=pair, subset="MiniPulse100_AKAI_7.5IPS",
+                dict(clip_id=f"{pair}/{source}/0", pair_id=pair, content_group=f"g_{pair}",
+                     subset="MiniPulse100_AKAI_7.5IPS",
                      source=source, split=split, label=label, tape_speed_ips=7.5,
                      tape_config="7.5IPS_Maxell", start_s=0.0, path=f"x/{pair}_{source}.wav")
             )  # fmt: skip
@@ -60,3 +61,18 @@ def test_musdb_song_leakage_detected() -> None:
     )  # fmt: skip
     with pytest.raises(LeakageError):
         validate_musdb(df)
+
+
+def test_content_group_leakage_detected() -> None:
+    df = aalto_rows({"a/train/1": "train", "b/test/1": "test"})
+    df["content_group"] = "g_same_input"  # same clean audio reused at another tape speed
+    with pytest.raises(LeakageError, match="content_group"):
+        validate_aalto(df)
+
+
+def test_no_random_train_test_split_in_pipeline(repo_root) -> None:
+    """Splits come from the dataset folders and GroupKFold, never a random row split."""
+    offenders = [
+        str(p) for p in (repo_root / "src").rglob("*.py") if "train_test_split" in p.read_text()
+    ]
+    assert offenders == []

@@ -14,14 +14,29 @@ Positive class = **tape**. Metric names refer to [`METRICS.md`](METRICS.md).
 | RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and does the best chain generalize to unseen songs and a second detector? | **H2a** In the random-chain study, low-pass/high-shelf rolloff and saturation have the two largest mean \|SHAP\| values; reverb ranks in the bottom half. **H2b** On the 50 MUSDB18 test songs, the best chain raises the primary detector's `fpr` (fool rate) from < 0.10 to > 0.70. **H2c** The second detector's `fpr` also rises significantly (partial transfer), but less than the primary's. |
 | RQ3 Perception | Do listeners hear the optimized chain as tape as often as the detector does? | **H3a** Listeners label `optuna_chain` clips as tape significantly less often than the primary detector does. **H3b** The listener-vs-detector gap is smaller for `chowtape_plugin` than for `optuna_chain`. |
 
-## 2. Data used by each test
+## 2. Data quality gate and grouping (before any modeling)
+
+No model is trained until `tapefool data-quality` passes. It checks, on the raw files:
+
+- missing, unreadable and unpaired files per subset and split;
+- sample rate, channel count and sample format per subset (standardized in preprocessing to 44.1 kHz mono float32), and input/target length per pair;
+- NaN/inf samples (blocking), near-silent files and clipping (reported);
+- **exact duplicates by audio content** (hash of the decoded samples): the same clean passage reused across pairs or tape speeds gets one `content_group`;
+- **group leakage**: any `content_group` (Aalto) or song (MUSDB18) present in more than one split is a blocking failure;
+- **class balance** by subset, tape speed and split (clips and minutes per class), reported before any score.
+
+**Splits.** There is no random `train_test_split` anywhere (a test enforces this). Splits are the dataset's own Train/Val/Test folders. Within the training split, cross-validation uses `GroupKFold` grouped by `content_group`, so clips cut from the same passage (the time-series case: adjacent 5 s windows of one recording) and the same passage at another tape speed never sit on both sides of a fold. Bootstrap CIs resample `content_group` (Aalto) or `song` (MUSDB18).
+
+**Baselines beside every score.** Every detector metric table also reports: a stratified-random dummy and a prior (always-majority) dummy, which show what chance looks like given the class balance, and the average log-mel logistic regression. A pretrained detector is only called "better" if it beats `mel_baseline` (DeLong, family F1).
+
+## 3. Data used by each test
 
 | Test | Data | Unit of resampling |
 |---|---|---|
-| Detector training, C tuning | Aalto `train` split, Akai inputs (0) and Akai targets (1), `ReelToReel_Dataset_MiniPulse100_AKAI_*` subsets | `pair_id` (GroupKFold) |
+| Detector training, C tuning | Aalto `train` split, Akai inputs (0) and Akai targets (1), `ReelToReel_Dataset_MiniPulse100_AKAI_*` subsets | `content_group` (GroupKFold) |
 | Model selection, threshold, calibration | Aalto `val` split | — |
-| RQ1 headline metrics | Aalto `test` split, Akai inputs and targets; evaluated **once** | `pair_id` |
-| Emulation check (H1d) | Aalto `test` CHOWTape targets vs. Akai targets | `pair_id` |
+| RQ1 headline metrics | Aalto `test` split, Akai inputs and targets; evaluated **once** | `content_group` |
+| Emulation check (H1d) | Aalto `test` CHOWTape targets vs. Akai targets | `content_group` |
 | Negative-only check (H1c) | Unprocessed MUSDB18 excerpts, `train` and `test` reported separately | `song` |
 | Random chains, Optuna, ablation (H2a) | MUSDB18 `train` songs only | `song` |
 | Fool test, transfer (H2b, H2c) | MUSDB18 `test` songs only; touched **once** | `song` |
@@ -29,7 +44,7 @@ Positive class = **tape**. Metric names refer to [`METRICS.md`](METRICS.md).
 
 MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB18 material, so adding MUSDB18 as "clean" would teach the detector "MUSDB18 = clean."
 
-## 3. Primary and secondary metrics
+## 4. Primary and secondary metrics
 
 | Question | Primary metric | Secondary metrics |
 |---|---|---|
@@ -37,7 +52,7 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
 | RQ2 | `delta_fpr` (fool rate after − before) on MUSDB18 test excerpts, primary detector | `fpr` with Wilson CI, mean/median P(tape), paired P(tape) shift, second-detector `fpr`; surrogate `r2`, `rmse`, `mae`; mean \|SHAP\| per effect; ablation drops |
 | RQ3 | Listener "tape" response rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-condition rates with Wilson CIs; listener accuracy on Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa listener vs. detector; mixed-effects odds ratios |
 
-## 4. Decision rules
+## 5. Decision rules
 
 - **Threshold:** chosen on the Aalto validation split by **Youden's J** (maximize TPR − FPR), then frozen for every later stage, including the fool test and the listening-test key.
 - **Primary detector:** the detector with the highest validation `roc_auc`. **Second detector:** the best validation `roc_auc` among the remaining *pretrained* embedders (never `mel_baseline`). Ties are broken by lower validation `log_loss`.
@@ -47,10 +62,10 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
   - F1: pairwise detector comparisons on the Aalto test split (DeLong for `roc_auc`, McNemar for classifications).
   - F2: fool-test comparisons, {chain, CHOWTape plugin} × {primary, second} vs. unprocessed (McNemar and Wilcoxon).
   - F3: listening-test per-condition binomial tests vs. 0.5.
-- **Confidence intervals:** bootstrap 95% percentile intervals (2,000 iterations) resampling the independent unit (`pair_id` or `song`); Wilson intervals for single proportions.
+- **Confidence intervals:** bootstrap 95% percentile intervals (2,000 iterations) resampling the independent unit (`content_group` or `song`); Wilson intervals for single proportions.
 - **Effect sizes:** reported for every test (AUC difference, `delta_fpr`, rank-biserial r, odds ratios).
 
-## 5. Hypothesis tests
+## 6. Hypothesis tests
 
 | Hypothesis | Test | Supported if |
 |---|---|---|
@@ -64,19 +79,19 @@ MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB
 | H3a | Mixed-effects logistic regression on combined listener and detector answers for `optuna_chain` clips, or paired comparison per clip | Listener tape rate significantly below the detector's |
 | H3b | Gap (detector rate − listener rate) for chowtape vs. optuna_chain, bootstrap by participant | CI of the gap difference excludes 0 |
 
-## 6. What counts as "generalizes"
+## 7. What counts as "generalizes"
 
 - **The detector generalizes (RQ1)** if, on the untouched Aalto test split, `balanced_accuracy` ≥ 0.90 with the validation threshold, and the test `roc_auc` is within the bootstrap CI of the validation `roc_auc` (no large val-to-test drop).
 - **The chain generalizes across songs (RQ2)** if its fool rate on the 50 held-out test songs is at least 0.70 and within 0.10 of its fool rate on all 100 training songs (re-scored in `optuna-search`).
 - **The chain transfers across detectors (RQ2)** if the second detector's `fpr` on processed test songs rises significantly (H2c). High `fpr` on both suggests real tape traits; high `fpr` only on the tuned detector suggests a blind spot.
 
-## 7. Planned flags and fallbacks
+## 8. Planned flags and fallbacks
 
 - If the primary detector's `fpr` on unprocessed MUSDB18 is > 0.50, or P(tape) is near zero for every song, this is flagged at the top of the report. The effects search is only meaningful if clean songs score low but not uniformly zero. This is reported, not fixed by training on MUSDB18.
 - If AFx-Rep cannot load, RQ1 compares PANNs, CLAP and the mel baseline only.
 - If fewer than 15 listeners take part, RQ3 is reported as a pilot, with intervals and without the mixed-effects model if it fails to converge.
 
-## 8. Ground truth (Muller et al., CHI 2019)
+## 9. Ground truth (Muller et al., CHI 2019)
 
 "Tape" means "went through this Akai 4000D machine" (or the CHOWTape emulation, for evaluation only). Every labeling and processing choice is in `configs/default.yaml` and `DECISIONS.md`; the report places each step on Muller et al.'s scale (discovery, capture, curation, design, creation).
 

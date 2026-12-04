@@ -74,6 +74,9 @@ embedders:
 
 detector:
   classifier: logistic_regression
+  group_col: content_group          # GroupKFold unit; see data-quality
+  # Reported beside every detector score: chance-level dummies and the average log-mel model.
+  baselines: [dummy_stratified, dummy_prior, mel_baseline]
   C_grid: [0.001, 0.01, 0.1, 1, 10, 100]
   cv_folds: 5
   cv_scoring: neg_log_loss

@@ -33,7 +33,7 @@ The work follows CRISP-DM, extended for research ML. Each phase has a written ar
 |---|---|---|
 | P0 Environment | `env-check`, `fetch-models` | pass/fail table; `cache/models/weights.json` |
 | P1 Problem framing | (manual) | [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md) |
-| P2 Data acquisition and understanding | `download`, `inspect` | `outputs/data_report.md`, [docs/DATA_CARD.md](docs/DATA_CARD.md) |
+| P2 Data acquisition and understanding | `download`, `inspect`, `data-quality` | `outputs/data_report.md`, `outputs/data_quality.md` (blocking gate), [docs/DATA_CARD.md](docs/DATA_CARD.md) |
 | P3 Data preparation | `preprocess-aalto`, `prepare-musdb` | validated manifests, leakage test |
 | P4 Modeling | `embed`, `train-detectors` | `outputs/models/selection.json`, [docs/MODEL_CARD.md](docs/MODEL_CARD.md) |
 | P5 Evaluation (RQ1) | `eval-baseline` | `outputs/rq1/` |
@@ -69,7 +69,8 @@ data/ cache/ outputs/ mlruns/ listening_kit/   (gitignored)
 
 - **Config-driven:** every path, rate, threshold, range, seed and trial count lives in `configs/default.yaml` or `.env`. Precedence: shell > `.env` > YAML; YAML uses `${VAR}` / `${VAR:-default}`.
 - **Tracking:** MLflow (local SQLite store in `mlruns/`) logs params, metrics, config hash and git commit for every run. Browse with `uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db`.
-- **Validation:** pandera schemas for every manifest, plus an automated leakage check (no `pair_id` or song in two splits).
+- **Data quality before modeling:** a blocking `data-quality` stage checks duplicates (by audio content), missing and unpaired files, NaN/inf, formats and class balance; pandera schemas validate every manifest; leakage checks fail if a `pair_id`, a `content_group` (same clean audio) or a song is in two splits. There is no random `train_test_split`: splits are the dataset's own folders and CV is `GroupKFold`.
+- **Baselines:** chance-level dummies and the average log-mel model are reported beside every detector score.
 - **Quality:** ruff and pytest run on each commit via pre-commit.
 - **Provenance:** every output folder gets `run_info.json` (config hash, git commit, time, seed, package versions, device).
 

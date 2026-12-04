@@ -11,6 +11,9 @@ AaltoClipSchema = pa.DataFrameSchema(
     {
         "clip_id": pa.Column(str, unique=True),
         "pair_id": pa.Column(str),
+        # Hash of the clean input audio: the grouping unit for splits, CV folds and bootstrap,
+        # so the same source passage reused across pairs or tape speeds never straddles splits.
+        "content_group": pa.Column(str),
         "subset": pa.Column(str),
         "source": pa.Column(str, pa.Check.isin(["akai_input", "akai", "chowtape"])),
         "split": pa.Column(str, pa.Check.isin(SPLITS)),
@@ -63,6 +66,7 @@ def check_no_leakage(df: pd.DataFrame, group_col: str, split_col: str = "split")
 def validate_aalto(df: pd.DataFrame) -> pd.DataFrame:
     out = AaltoClipSchema.validate(df, lazy=True)
     check_no_leakage(out, "pair_id")
+    check_no_leakage(out, "content_group")
     return out
 
 

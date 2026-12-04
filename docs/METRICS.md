@@ -17,6 +17,10 @@ Positive class = **tape**. TP, FN, FP, TN are counts at the decision threshold; 
 | `mcc` | Matthews correlation coefficient | (TP·TN − FP·FN) / √((TP+FP)(TP+FN)(TN+FP)(TN+FN)) |
 | `cohen_kappa` | Cohen's kappa | (p_o − p_e) / (1 − p_e): agreement beyond chance |
 
+## Baselines
+
+Every metric table has rows for `dummy_stratified` (random guesses at the training class ratio), `dummy_prior` (always the majority class; its `balanced_accuracy` is 0.5 and `roc_auc` 0.5) and `mel_baseline`, next to each pretrained detector, plus the class counts the metrics were computed on.
+
 ## Threshold-free ranking and detection metrics
 
 | Key | Name | Note |
@@ -51,7 +55,7 @@ These contain only true negatives, so only `fpr`, `tnr`, `mean_p_tape` and `medi
 
 | Tool | Used for |
 |---|---|
-| Bootstrap 95% CI (percentile, `eval.bootstrap_iters`) | Every metric; resamples the independent unit (Aalto `pair_id`, MUSDB18 `song`), not clips |
+| Bootstrap 95% CI (percentile, `eval.bootstrap_iters`) | Every metric; resamples the independent unit (Aalto `content_group`, MUSDB18 `song`), not clips |
 | DeLong test | Paired ROC AUC comparison between detectors |
 | McNemar's test (exact binomial when discordant pairs < 25) | Paired classification comparisons |
 | Wilson interval | Single proportions (fool rate, listener tape rate) |
