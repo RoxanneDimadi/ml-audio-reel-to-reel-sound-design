@@ -32,7 +32,7 @@ def main() -> int:
     if failed:
         print(f"\n{len(failed)} check(s) failed. See setup/README.md, 'Common errors'.")
         return 1
-    print("\nAll required checks passed. Next: uv run --env-file .env tapefool download")
+    print("\nAll required checks passed. Next: mise run download")
     return 0
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-shot setup with uv only (the main route is mise; see setup/README.md).
-# One-shot setup for macOS and Linux. Usage: ./setup/setup.sh [--with-afxrep]
+# Runs in bash on Linux, macOS and Windows (Git Bash). Usage: bash setup/setup.sh [--with-afxrep]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,7 +16,7 @@ echo "==> 1/6 Checking for uv"
 if ! command -v uv >/dev/null 2>&1; then
   echo "uv is not installed. Install it with:"
   echo "  curl -LsSf https://astral.sh/uv/install.sh | sh"
-  echo "then open a new terminal and run ./setup/setup.sh again."
+  echo "then open a new terminal and run bash setup/setup.sh again."
   exit 1
 fi
 uv --version
@@ -41,11 +41,11 @@ else
 fi
 
 echo "==> 5/6 Checking the environment"
-uv run --env-file .env python setup/check_env.py || {
+uv run python setup/check_env.py || {
   echo "Some checks failed. See setup/README.md, 'Common errors'."
   exit 1
 }
 
 echo "==> 6/6 Done. Next steps:"
-echo "  uv run --env-file .env tapefool fetch-models   # PANNs + CLAP weights (~2.6 GB), then re-run setup/check_env.py"
-echo "  uv run --env-file .env tapefool download"
+echo "  uv run tapefool fetch-models   # PANNs + CLAP weights (~2.7 GB)"
+echo "  uv run tapefool download"

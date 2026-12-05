@@ -1,6 +1,6 @@
 # Setup guide
 
-This guide takes you from a fresh clone to a working environment, step by step, with the output to expect at each step.
+This guide takes you from a fresh clone to a working environment, step by step, with the output to expect at each step. Every command is bash: use a terminal on Linux or macOS, or **Git Bash** on Windows.
 
 ## Four terms in one sentence each
 
@@ -11,9 +11,10 @@ This guide takes you from a fresh clone to a working environment, step by step, 
 
 ## Step 1: Install mise
 
-- Windows (PowerShell): `winget install jdx.mise`
-- macOS: `brew install mise`
-- Linux / macOS without Homebrew: `curl https://mise.run | sh`
+```bash
+curl https://mise.run | sh        # Linux and macOS
+winget install jdx.mise           # Windows, from Git Bash
+```
 
 Then **open a new terminal** and check:
 
@@ -25,9 +26,11 @@ Expected: `2026.x.y ...`.
 
 ## Step 2: Install Python and uv
 
-From the repository root:
+Clone the repository and go into it:
 
 ```bash
+git clone https://github.com/RoxanneDimadi/ml-audio-reel-to-reel-sound-design.git
+cd ml-audio-reel-to-reel-sound-design
 mise trust          # allow this folder's mise.toml (once)
 mise install        # installs Python 3.11 and uv as pinned in mise.toml
 ```
@@ -112,13 +115,13 @@ A GPU only speeds up embedding; everything works on CPU, and the defaults are CP
 
 ## Without mise
 
-`setup/setup.sh` (macOS/Linux) and `setup/setup.ps1` (Windows) do steps 2 to 3 with uv alone, and every task is `uv run tapefool <stage>` underneath (see `mise.toml`).
+`bash setup/setup.sh` does steps 2 to 3 with uv alone (Linux, macOS or Git Bash), and every task is `uv run tapefool <stage>` underneath (see `mise.toml`).
 
 ## Common errors
 
 | Symptom | Fix |
 |---|---|
-| `mise: command not found` right after installing | Open a new terminal. On Windows, make sure winget finished and the shell was restarted. |
+| `mise: command not found` right after installing | Open a new terminal. In Git Bash, if it still isn't found, run `export PATH="$LOCALAPPDATA/Microsoft/WinGet/Links:$PATH"` and add that line to `~/.bashrc`. |
 | `mise.toml is not trusted` | Run `mise trust` in the repository folder. |
 | `laion-clap` fails to install or import on Python 3.11 | Set `python = "3.10"` in `mise.toml` and `.python-version`, run `mise install && mise run setup`, and log it in `DECISIONS.md`. |
 | CUDA not detected (`Torch device: cpu`) | Linux: check `nvidia-smi` and your driver. Windows: add the CUDA index above. Or set `TORCH_DEVICE=cpu`; everything still works. |

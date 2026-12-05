@@ -85,7 +85,11 @@ Each piece of this project has precedent, but no study found detects tape on mus
 
 The project runs through [mise](https://mise.jdx.dev): `mise.toml` pins Python 3.11 and uv, and every pipeline stage is a task. The step-by-step guide, with expected output and common errors, is **[setup/README.md](setup/README.md)**. In short:
 
+Commands are bash (Linux, macOS, or Git Bash on Windows).
+
 ```bash
+git clone https://github.com/RoxanneDimadi/ml-audio-reel-to-reel-sound-design.git
+cd ml-audio-reel-to-reel-sound-design
 mise trust && mise install        # Python 3.11 + uv
 mise run setup                    # install packages, create .env, git hooks, environment check
 mise run fetch-models             # PANNs + CLAP weights (~2.7 GB)
