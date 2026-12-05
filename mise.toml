@@ -6,6 +6,11 @@
 python = "3.11"
 uv = "0.13"
 
+[env]
+# Keep uv's Python inside the project (.uv-python/, gitignored) instead of %APPDATA%, so every
+# terminal and app on the machine sees the same interpreter that .venv points to.
+UV_PYTHON_INSTALL_DIR = "{{config_root}}/.uv-python"
+
 [settings]
 # Use uv's project environment (.venv, from uv.lock) for every task and activated shell.
 python.uv_venv_auto = "create|source"

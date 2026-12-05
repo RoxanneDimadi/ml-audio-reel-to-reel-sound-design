@@ -12,6 +12,9 @@ for arg in "$@"; do
   esac
 done
 
+# Same Python location as mise.toml: inside the project, so .venv works from any terminal.
+export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-$PWD/.uv-python}"
+
 echo "==> 1/6 Checking for uv"
 if ! command -v uv >/dev/null 2>&1; then
   echo "uv is not installed. Install it with:"
