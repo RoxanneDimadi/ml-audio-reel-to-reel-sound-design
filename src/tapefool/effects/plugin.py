@@ -107,7 +107,7 @@ def describe_parameters(plugin: Any, out_path: Path) -> None:
         f"\tchoices={r['choices']}\tunits={r['units']}"
         for r in describe(plugin)
     ]
-    out_path.write_text("\n".join(lines) + "\n")
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def plugin_search_space(plugin: Any, tune: list[str]) -> dict[str, dict[str, Any]]:
@@ -170,5 +170,5 @@ def run_info_stage(cfg: Config) -> None:
                           "parameters": describe(plugin)}  # fmt: skip
         log.info("%s: %d parameters -> %s", p.name, len(plugin.parameters),
                  out / f"{p.name}_params.txt")  # fmt: skip
-    (out / "presets.json").write_text(json.dumps(status, indent=2, default=str))
+    (out / "presets.json").write_text(json.dumps(status, indent=2, default=str), encoding="utf-8")
     write_run_info(out, cfg, "plugin-info")

@@ -41,3 +41,9 @@ listening_responses/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# local run logs
+*.log
+
+# uv-managed Python for this project (see mise.toml)
+.uv-python/

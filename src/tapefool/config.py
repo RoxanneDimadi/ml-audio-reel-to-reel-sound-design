@@ -82,7 +82,7 @@ def _read_yaml(path: Path, seen: tuple[Path, ...] = ()) -> dict[str, Any]:
         raise ConfigError(f"Circular 'extends' chain: {' -> '.join(map(str, (*seen, path)))}")
     if not path.exists():
         raise ConfigError(f"Config file not found: {path}")
-    with path.open() as fh:
+    with path.open(encoding="utf-8") as fh:
         raw = yaml.safe_load(fh) or {}
     if not isinstance(raw, dict):
         raise ConfigError(f"Config file {path} must contain a mapping at the top level.")

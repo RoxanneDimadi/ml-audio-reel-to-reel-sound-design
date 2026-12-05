@@ -201,6 +201,9 @@ def check_aalto(cfg: Config, rep: QualityReport) -> pd.DataFrame:
         "class_balance": balance.to_dict(orient="records"),
         "reused_inputs": n_dup_groups,
         "leaked_groups": list(leaked.index),
+        "clipped_files": clipped.sort_values("clipped_fraction", ascending=False)[
+            ["subset", "split", "number", "role", "clipped_fraction"]
+        ].to_dict(orient="records"),
     }
     groups = inputs[["subset", "split", "number", "content_group"]]
     return groups
@@ -264,6 +267,19 @@ def to_markdown(rep: QualityReport) -> str:
                 f"{r['subtypes']} |"
             )
         lines.append("")
+        if aalto.get("clipped_files"):
+            lines += [
+                "## Clipped files (> 0.1% of samples at full scale)",
+                "",
+                "| Subset | Split | Pair | Role | Clipped % |",
+                "|---|---|---|---|---|",
+            ]
+            for r in aalto["clipped_files"]:
+                lines.append(
+                    f"| {r['subset']} | {r['split']} | {r['number']} | {r['role']} | "
+                    f"{100 * r['clipped_fraction']:.2f} |"
+                )
+            lines.append("")
     musdb = rep.sections.get("musdb")
     if musdb:
         lines += ["## MUSDB18", "", f"Songs: {musdb['songs']}", ""]
@@ -279,9 +295,11 @@ def run(cfg: Config) -> None:
     if not groups.empty:
         groups.to_csv(out / "content_groups.csv", index=False)
     payload = {"blocking": rep.blocking, "warnings": rep.warnings, **rep.sections}
-    (out / "data_quality.json").write_text(json.dumps(payload, indent=2, default=str))
+    (out / "data_quality.json").write_text(
+        json.dumps(payload, indent=2, default=str), encoding="utf-8"
+    )
     md = to_markdown(rep)
-    (out / "data_quality.md").write_text(md)
+    (out / "data_quality.md").write_text(md, encoding="utf-8")
     write_run_info(out / "data_quality_run", cfg, "data-quality",
                    {"n_blocking": len(rep.blocking), "n_warnings": len(rep.warnings)})  # fmt: skip
     print(md)

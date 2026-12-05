@@ -96,5 +96,7 @@ def write_run_info(
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     path = out / "run_info.json"
-    path.write_text(json.dumps(run_info(cfg, stage, extra), indent=2, default=str))
+    path.write_text(
+        json.dumps(run_info(cfg, stage, extra), indent=2, default=str), encoding="utf-8"
+    )
     return path

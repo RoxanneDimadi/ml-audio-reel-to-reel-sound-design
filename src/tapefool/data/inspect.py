@@ -165,9 +165,11 @@ def run(cfg: Config) -> None:
     out_dir = cfg.path("outputs")
     out_dir.mkdir(parents=True, exist_ok=True)
     report = {"aalto": inspect_aalto(cfg), "musdb": inspect_musdb(cfg)}
-    (out_dir / "data_report.json").write_text(json.dumps(report, indent=2, default=str))
+    (out_dir / "data_report.json").write_text(
+        json.dumps(report, indent=2, default=str), encoding="utf-8"
+    )
     md = to_markdown(report)
-    (out_dir / "data_report.md").write_text(md)
+    (out_dir / "data_report.md").write_text(md, encoding="utf-8")
     write_run_info(out_dir / "data_report_run", cfg, "inspect")
     print(md)
     log.info("Wrote %s and data_report.json", out_dir / "data_report.md")

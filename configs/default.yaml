@@ -26,10 +26,19 @@ aalto:
     chowtape: {file: neural-tape-audio_CHOWTAPE.tar, md5: c7f13311ede24e0f1e9ff75e129d8c99}
   train_subset_glob: "ReelToReel_Dataset_MiniPulse100_AKAI_*"
   chowtape_subset_glob: "ReelToReel_Dataset_MiniPulse100_CHOWTAPE*"
+  # The CHOWTape archive has two emulations of the same inputs; each is its own source and is
+  # reported separately in the emulation check (H1d). Matched by subset-name suffix.
+  chowtape_variants: {chowtape: "*_CHOWTAPE", chowtape_wowflutter: "*_CHOWTAPE_WOWFLUTTER"}
+  chowtape_splits: [test]          # CHOWTape is evaluation-only, so only these splits are cut
   exclude_globs: ["*TRAJECTORIES*", "*192kHz*"]
   silence_subset_glob: "Silence_AKAI_*"
   max_pairs_per_split: null        # null = all pairs
-  align: {max_lag_ms: 50, min_corr: 0.5, n_plots: 5}
+  max_minutes_per_recording: null  # null = whole recording; configs/test_run.yaml caps it
+  # Lag between input and target, measured at n_probes evenly spaced windows; the median is used.
+  # Correlation is on a band-passed copy (band_hz) so tape hiss and treble loss don't hide the match.
+  # The Akai targets lag their inputs by ~161 ms, so the search reaches 500 ms.
+  align: {max_lag_ms: 500, band_hz: [100, 4000], min_corr: 0.5, n_probes: 7, probe_seconds: 10.0,
+          max_spread_ms: 2.0}
 
 musdb:
   record_id: 3338373
@@ -77,7 +86,7 @@ embedders:
 
 detector:
   classifier: logistic_regression
-  group_col: cv_group               # GroupKFold unit: content_group + 60 s block
+  group_col: cv_group               # GroupKFold unit: recording + contiguous 60 s block
   # Reported beside every detector score: chance-level dummies and the average log-mel model.
   baselines: [dummy_stratified, dummy_prior, mel_baseline]
   C_grid: [0.001, 0.01, 0.1, 1, 10, 100]
@@ -90,6 +99,8 @@ detector:
   fixed_threshold: 0.5
   calibration: none                 # none | platt | isotonic (fit on val only, if ECE is poor)
   ece_poor_above: 0.05
+  # Zero-shot CLAP: scores clips by comparing CLAP audio embeddings with these text prompts,
+  # with no training. Reported beside the detectors as a reference point only.
   zero_shot_clap:
     enabled: true
     prompts_tape: ["a song recorded on analog reel-to-reel tape", "warm vintage analog tape recording"]

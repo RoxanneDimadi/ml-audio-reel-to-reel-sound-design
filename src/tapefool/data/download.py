@@ -191,10 +191,10 @@ def fetch_archive(a: Archive, archive_dir: Path, chunk_bytes: int) -> dict[str, 
         if not ok_marker.exists():
             log.info("%s: verifying md5", a.file)
             verify_md5(path, a.md5)
-            ok_marker.write_text(a.md5 or "")
+            ok_marker.write_text(a.md5 or "", encoding="utf-8")
         log.info("%s: extracting to %s", a.file, a.extract_to)
         extract(path, a.extract_to)
-        _marker(a).write_text(a.md5 or "")
+        _marker(a).write_text(a.md5 or "", encoding="utf-8")
     return {
         **{k: v for k, v in asdict(a).items() if k != "extract_to"},
         "extract_to": str(a.extract_to),
@@ -205,7 +205,7 @@ def fetch_archive(a: Archive, archive_dir: Path, chunk_bytes: int) -> dict[str, 
 
 def write_manifest(data_dir: Path, entries: list[dict[str, Any]]) -> Path:
     path = data_dir / "MANIFEST.json"
-    existing = json.loads(path.read_text()) if path.exists() else {"archives": {}}
+    existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"archives": {}}
     for e in entries:
         existing["archives"][e["key"]] = e
     existing["updated_utc"] = datetime.now(timezone.utc).isoformat()
@@ -216,7 +216,7 @@ def write_manifest(data_dir: Path, entries: list[dict[str, Any]]) -> Path:
         "https://doi.org/10.5281/zenodo.3338373",
     }
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(existing, indent=2))
+    path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
     return path
 
 

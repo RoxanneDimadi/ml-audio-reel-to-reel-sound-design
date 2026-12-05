@@ -1,6 +1,6 @@
 # Setup guide
 
-This guide takes you from a fresh clone to a working environment, step by step, with the output to expect at each step.
+This guide takes you from a fresh clone to a working environment, step by step, with the output to expect at each step. Every command is bash: use a terminal on Linux or macOS, or **Git Bash** on Windows.
 
 ## Four terms in one sentence each
 
@@ -11,9 +11,10 @@ This guide takes you from a fresh clone to a working environment, step by step, 
 
 ## Step 1: Install mise
 
-- Windows (PowerShell): `winget install jdx.mise`
-- macOS: `brew install mise`
-- Linux / macOS without Homebrew: `curl https://mise.run | sh`
+```bash
+curl https://mise.run | sh        # Linux and macOS
+winget install jdx.mise           # Windows, from Git Bash
+```
 
 Then **open a new terminal** and check:
 
@@ -25,9 +26,11 @@ Expected: `2026.x.y ...`.
 
 ## Step 2: Install Python and uv
 
-From the repository root:
+Clone the repository and go into it:
 
 ```bash
+git clone https://github.com/RoxanneDimadi/ml-audio-reel-to-reel-sound-design.git
+cd ml-audio-reel-to-reel-sound-design
 mise trust          # allow this folder's mise.toml (once)
 mise install        # installs Python 3.11 and uv as pinned in mise.toml
 ```
@@ -83,13 +86,13 @@ mise run data-quality     # blocking quality gate before any modeling
 mise tasks                # every stage, in order
 ```
 
-Smoke test (small sizes, about 15 minutes on CPU once all stages exist):
+Test run (every stage on a small slice: 1 recording per split capped at 2 minutes, 3 + 3 songs, a few trials; about 15 minutes on CPU once all stages exist):
 
 ```bash
-mise run smoke
+mise run test-run
 ```
 
-Extra arguments go to the stage, e.g. `mise run all --config configs/smoke.yaml`.
+`mise run test` is different: it runs the unit tests. Extra arguments go to the stage, e.g. `mise run all --config configs/test_run.yaml`.
 
 ## GPU notes
 
@@ -112,14 +115,15 @@ A GPU only speeds up embedding; everything works on CPU, and the defaults are CP
 
 ## Without mise
 
-`setup/setup.sh` (macOS/Linux) and `setup/setup.ps1` (Windows) do steps 2 to 3 with uv alone, and every task is `uv run tapefool <stage>` underneath (see `mise.toml`).
+`bash setup/setup.sh` does steps 2 to 3 with uv alone (Linux, macOS or Git Bash), and every task is `uv run tapefool <stage>` underneath (see `mise.toml`).
 
 ## Common errors
 
 | Symptom | Fix |
 |---|---|
-| `mise: command not found` right after installing | Open a new terminal. On Windows, make sure winget finished and the shell was restarted. |
+| `mise: command not found` right after installing | Open a new terminal. In Git Bash, if it still isn't found, run `export PATH="$LOCALAPPDATA/Microsoft/WinGet/Links:$PATH"` and add that line to `~/.bashrc`. |
 | `mise.toml is not trusted` | Run `mise trust` in the repository folder. |
+| `No Python at '...AppData\Roaming\uv\python\...'` | `.venv` points at a Python that was moved or never installed for this terminal. Run `deactivate` if a prompt prefix like `(tapefool)` shows, then `rm -rf .venv && mise run setup`. The project keeps uv's Python in `.uv-python/` so this does not recur. |
 | `laion-clap` fails to install or import on Python 3.11 | Set `python = "3.10"` in `mise.toml` and `.python-version`, run `mise install && mise run setup`, and log it in `DECISIONS.md`. |
 | CUDA not detected (`Torch device: cpu`) | Linux: check `nvidia-smi` and your driver. Windows: add the CUDA index above. Or set `TORCH_DEVICE=cpu`; everything still works. |
 | PANNs or CLAP "weights not found" | Run `mise run fetch-models`. An interrupted download resumes when you run it again. |

@@ -48,16 +48,16 @@ def test_whole_value_substitution_is_typed(monkeypatch: pytest.MonkeyPatch) -> N
     assert resolve_env({"n": "${N}", "s": "x${N}"}) == {"n": 42, "s": "x42"}
 
 
-def test_smoke_extends_default(clean_env: Path, repo_root: Path) -> None:
+def test_test_run_extends_default(clean_env: Path, repo_root: Path) -> None:
     default = load_config(repo_root / "configs/default.yaml", env_file=None)
-    smoke = load_config(repo_root / "configs/smoke.yaml", env_file=None)
-    assert smoke.get_path("search.n_trials") == 5
-    assert smoke.get_path("random_chains.n_chains") == 20
-    assert smoke.get_path("eval.bootstrap_iters") == 50
-    assert [e["name"] for e in smoke["embedders"]] == ["mel_baseline", "panns_cnn14"]
+    test_run = load_config(repo_root / "configs/test_run.yaml", env_file=None)
+    assert test_run.get_path("search.n_trials") == 5
+    assert test_run.get_path("random_chains.n_chains") == 20
+    assert test_run.get_path("eval.bootstrap_iters") == 50
+    assert [e["name"] for e in test_run["embedders"]] == ["mel_baseline", "panns_cnn14"]
     # untouched values are inherited
-    assert smoke.get_path("loudness.target_lufs") == default.get_path("loudness.target_lufs")
-    assert smoke.hash != default.hash
+    assert test_run.get_path("loudness.target_lufs") == default.get_path("loudness.target_lufs")
+    assert test_run.hash != default.hash
 
 
 def test_deep_merge_replaces_lists() -> None:

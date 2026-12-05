@@ -64,7 +64,7 @@ def test_mlflow_run_logs(clean_env: Path, repo_root: Path) -> None:
 
     from tapefool.tracking import log_metrics, log_params, mlflow_run
 
-    cfg = load_config(repo_root / "configs/smoke.yaml", env_file=None)
+    cfg = load_config(repo_root / "configs/test_run.yaml", env_file=None)
     with mlflow_run(cfg, "unit-test") as run:
         log_params({"detector": {"C": 1.0}})
         log_metrics({"roc_auc": 0.9, "nan_is_dropped": float("nan")})
