@@ -1,9 +1,5 @@
 # Analysis plan (P1 problem framing)
 
-**Status:** fixed before any test-set evaluation. Written 2026-12-04, before any detector was trained or any test data was scored; section 2 was updated the same day from `inspect` and `data-quality` on the real Akai files (no labels or scores used). Any change after the Aalto test split or the MUSDB18 test songs have been scored is logged in [`DECISIONS.md`](../DECISIONS.md) as a **DEVIATION (post-test)** with a reason.
-
-The numeric thresholds in the hypotheses are starting targets from the proposal. They may be revised after a pilot run **on training and validation data only**; any revision is logged before the test split is touched.
-
 Positive class = **tape**. Metric names refer to [`METRICS.md`](METRICS.md).
 
 ## 1. Research questions and hypotheses

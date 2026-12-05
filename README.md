@@ -1,8 +1,9 @@
 # ML Audio: Reel to Reel Sound Design
 
-**Can studio effects fool a tape detector?** A DATA 512 final project that asks whether a machine-learning model can recognize the sound of reel-to-reel tape, whether ordinary studio effects can make clean digital songs register as tape, and whether those songs also sound like tape to people.
+**Can studio effects fool a tape detector?**
 
-> **Status:** environment, analysis plan, `download`, `inspect` and `data-quality` stages are built; the datasets are downloading. Modeling stages are stubs that say which build step adds them. No results yet. See [Build progress](#build-progress).
+Thisl project asks whether a machine-learning model can recognize the sound of reel-to-reel tape and whether ordinary studio effects can make clean digital songs register as tape.
+
 
 **Contents:** [Introduction](#introduction) · [Background](#background) · [Related work](#related-work) · [Data](#data) · [Setup](#setup) · [Reproducibility](#reproducibility) · [Findings](#findings)
 
@@ -10,30 +11,21 @@
 
 ## Introduction
 
-As a guitarist and songwriter, I hear "tape warmth" described constantly but rarely defined. Musicians chase it with plugins sold on vague promises, because real tape is out of reach for most people: machines are old and need upkeep, and only two companies still made recording tape as of 2020.
+Real reel-to-reel tape machines are fairly expensive, and only two companies still make recording tape as of 2020. "Tape warmth" is a saught after effect, and some plugins exist to emulate it. I'll also be testing the plugin-effected audio through my ML model to see if it registers as tape-recorded.
 
-This project trains a simple classifier on top of frozen pretrained audio models to detect real tape recordings, measures how often it is right, then uses automated search to find the chain of mixing effects that makes clean digital songs register as tape. Finally, it tests whether those songs also sound like tape to people.
+This project trains a classifier on top of frozen pretrained audio models to detect real tape recordings, measures how often it is right, then uses automated search to find the chain of mixing effects that makes clean digital songs register as tape.
 
 ### Research questions
 
-| ID | Question | Hypothesis (fixed in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md)) |
+| ID | Question | Hypothesis (in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md)) |
 |---|---|---|
-| RQ1 Detection | How accurately can a frozen pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | The best model reaches ≥ 90% balanced accuracy on held-out Akai clips, beats the average log-mel baseline, keeps the false-positive rate on clean songs under 10%, and catches CHOWTape clips less often than real tape. |
-| RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and does the best chain generalize to unseen songs and a second detector? | High-frequency rolloff and saturation explain most of the rise in P(tape); reverb adds little. On 50 held-out songs the optimized chain raises the false-positive rate (the "fool rate") from < 10% to > 70%, and partly transfers to a second detector. |
-| RQ3 Perception | Does it sound the same to the human ear? | Listeners call the chain "tape" less often than the detector; the gap is smaller for CHOWTape, which was designed by ear. |
+| RQ1 Detection | How accurately can a pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | The best model reaches ≥ 90% balanced accuracy on never seen Akai clips, beats the average log-mel baseline, keeps the false-positive rate on clean songs under 10%, and catches CHOWTape clips less often than real tape. |
+| RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and can the best chain fool a second detector? | High-frequency rolloff and saturation explain most of the rise in P(tape). On 50 unseen songs the optimized chain raises the false-positive rate (the "fool rate") from < 10% to > 70%, and partly transfers to a second detector. |
+| RQ3 Perception | Does it sound the same to humans? | Listeners are also fooled by the effects chain. |
 
-Positive class = **tape** throughout. Thresholds are starting targets, revisable after a pilot on training and validation data only.
-
-### Why it matters
-
-- **Scientific:** tape character comes from several physical effects at once (saturation, frequency-response changes, wow and flutter, noise). Which of these listeners and models rely on, and how much each contributes, is an open question.
-- **Practical:** if a few interpretable parameters explain most of the "tape sound," home musicians could get it with free tools instead of expensive hardware or black-box plugins.
-- **Human-centered:** whether a song "sounds like tape" is a human judgment, not a physical constant. The labels here are curated and partly constructed ground truth (Muller et al., CHI 2019), so every choice that shapes them is documented, and the project tests whether fooling a model is the same as fooling a person.
 
 ## Background
-
 A reel-to-reel recorder stores audio as magnetization on moving tape. Its sound comes from:
-
 - **Saturation:** the tape's hysteretic, nonlinear response compresses peaks and adds harmonics.
 - **Frequency response:** head and playback equalization roll off highs and can add a low-frequency "head bump"; slower tape speeds (3.75 vs. 7.5 inches per second) lose more top end.
 - **Wow and flutter:** speed fluctuations of the transport create slow and fast pitch wobble.
@@ -43,15 +35,14 @@ Studio plugins imitate these with EQ, compression, soft clipping, modulated dela
 
 ## Related work
 
-Each piece of this project has precedent, but no study found detects tape on music, searches for effects that fool that detector, and checks the result against human listeners. Prior work either reproduces a tape machine (emulation) or reproduces a reference recording's style (style transfer); neither asks what makes audio read as tape.
+A goal of this project is to expand my familiarity with reverse-engineering mixing effects. There's a 2024 paper: ST-ITO (Style Transfer with Inference-Time Optimization), that allows you to input mixer plugins and the model will give you the exact tuning of each. I'd like to eventually expand on this project, and specifically reproducing tape was an interesting
 
 - **Reproducing tape.** Chowdhury (DAFx 2019) built a real-time physical model of a Sony TC-260, released as the free CHOW Tape plugin. Mikkonen et al. (DAFx 2023) modeled a reel-to-reel machine as a hysteretic nonlinearity with filtering, a fluctuating delay and additive noise, and released the paired Akai/CHOWTape dataset used here.
 - **Detecting tape and effects.** Preservation researchers have recognized the equalization used to record archival tapes from short digitized samples. Comunità, Stowell and Reiss (JAES 2021) classified 13 guitar distortion effects with CNNs at above 80% accuracy; follow-up work identified effects inside full mixes at up to 97.4%.
 - **Pretrained audio models.** PANNs (Kong et al., 2020) are CNNs pretrained on ~5,800 hours of AudioSet. CLAP (Elizalde et al., 2022; LAION) learns joint audio-text embeddings and supports zero-shot classification; LAION provides a music checkpoint. AFx-Rep, from ST-ITO (Steinmetz et al., ISMIR 2024), is pretrained to recognize which of 63 effect plugins was applied and beat CLAP on zero-shot production-style classification.
 - **Searching effect settings.** DeepAFx-ST (Steinmetz, Bryan & Reiss, JAES 2022) predicts interpretable effect settings to match a reference. ST-ITO searches settings at inference time with a gradient-free optimizer scored by AFx-Rep. This project follows the same pattern with Optuna (Akiba et al., KDD 2019), scored by the tape detector.
-- **Why a listening test.** Carlini and Wagner (2018) made audio over 99.9% similar to the original that a speech recognizer transcribed as any chosen phrase: models can be fooled by changes people cannot hear. An AES double-blind comparison of analog and digital tape recorders found listener preferences depended on both the music and the machine.
 
-**How this shapes the study:** frozen pretrained embeddings instead of hand-built features; paired data so the detector learns tape rather than era or mixing style; an effects search modeled on ST-ITO but scored by a tape detector; held-out songs, a second detector and a listening test to separate real tape traits from one model's blind spots; and documented ground truth.
+
 
 ## Data
 
@@ -72,14 +63,14 @@ Each piece of this project has precedent, but no study found detects tape on mus
 | MUSDB18 test songs (50) | Fool test (best chain applied once) and listening-test songs |
 
 **Rules that protect the results:**
-- MUSDB18 is **never** used to train a detector; otherwise it would learn "MUSDB18 = clean."
-- Splits are the dataset's own folders. There is no random `train_test_split`; the Akai data is 8 long recordings, so each is cut into contiguous 60-second blocks, and cross-validation (`GroupKFold`) and bootstrap intervals resample whole blocks, never single clips. Train, validation and test never share a recording.
+- MUSDB18 isn't used to train a detector, since then it would probably learn MUSDB18 files are not tape-recorded.
+- Splits are the dataset's own folders. There is no random `train_test_split`; the Akai data is 8 long recordings cut into contiguous 60-second blocks, and cross-validation (`GroupKFold`) and bootstrap intervals resample whole blocks, not single clips. Train, validation and test never share a recording.
 - A blocking `data-quality` stage checks duplicates by audio content, missing and unpaired files, NaN/inf values, formats and class balance before any modeling.
-- Every clip is loudness-normalized to −23 LUFS so level cannot act as a cue.
+- Every clip is loudness-normalized to −23 LUFS so level cannot act as a feature (hopefully).
 
 **Limitation:** the "tape" clips are short passages through one consumer machine, not commercial songs recorded on tape, so results describe this machine's sound. Details in [docs/DATA_CARD.md](docs/DATA_CARD.md).
 
-**Ethics:** MUSDB18 audio is not published or uploaded anywhere; demos are short, credited clips. A chain that makes digital audio pass as tape could misrepresent a recording's origin, so neither the detector nor the chain is presented as forensic-grade.
+**Ethics:** MUSDB18 audio that is used in this project is not published or uploaded anywhere; demos are short, credited clips.
 
 ## Setup
 
@@ -153,11 +144,11 @@ Data findings from `inspect` and `data-quality` (class balance, duplicates, leak
 
 ## References
 
+- Steinmetz, Singh, Comunità, Ibnyahya, Yuan, Benetos & Reiss (2024). ST-ITO: Style Transfer with Inference-Time Optimization. ISMIR. Developed by Christian J. Steinmetz, Shubhr Singh, Marco Comunità, Ilias Ibnyahya, Shanxin Yuan, Emmanouil Benetos, and Joshua D. Reiss at Queen Mary University of London. https://arxiv.org/abs/2410.21233
 - Mikkonen, Wright, Moliner & Välimäki (2023). Neural Modeling of Magnetic Tape Recorders. DAFx. https://arxiv.org/abs/2305.16862
 - Chowdhury (2019). Real-Time Physical Modelling for Analog Tape Machines. DAFx. https://github.com/jatinchowdhury18/AnalogTapeModel
 - Kong et al. (2020). PANNs. IEEE/ACM TASLP. https://arxiv.org/abs/1912.10211
 - Elizalde et al. (2022). CLAP. LAION checkpoints: https://github.com/LAION-AI/CLAP
-- Steinmetz et al. (2024). ST-ITO. ISMIR. https://arxiv.org/abs/2410.21233
 - Steinmetz, Bryan & Reiss (2022). Style Transfer of Audio Effects with Differentiable Signal Processing. JAES. https://arxiv.org/abs/2207.08759
 - Akiba et al. (2019). Optuna. KDD. https://arxiv.org/abs/1907.10902
 - Comunità, Stowell & Reiss (2021). Guitar Effects Recognition and Parameter Estimation with CNNs. JAES.

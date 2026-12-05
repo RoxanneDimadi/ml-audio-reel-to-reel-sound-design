@@ -12,6 +12,8 @@ htmlcov/
 .env
 
 # Data, caches, outputs, weights and audio (never commit)
+Final Project Proposal Detecting and Mimicking the Reel-to-Reel Tape Sound.md
+How the tape detector works, at four depths.md
 data/*
 cache/*
 outputs/*
