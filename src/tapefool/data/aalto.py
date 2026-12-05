@@ -216,10 +216,16 @@ def process_pair(
         al = measure_lag(inp, tgt, cfg)
         info.update({k: al[k] for k in ("lag", "corr", "spread_ms")})
         info["lag_ms"] = round(al["lag"] / sr * 1000, 3)
-        if al["corr"] < min_corr:
+        if al["corr"] < min_corr and pair.kind == "akai":
             info["status"] = f"dropped: correlation {al['corr']:.2f} < {min_corr}"
             return rows, info
-        info["status"] = "ok" if al["spread_ms"] <= max_spread else "ok (lag drifts)"
+        if al["corr"] < min_corr:
+            # CHOWTape is evaluation-only: only its tape clips are used, never paired with a clean
+            # clip, so the lag only places clips in 60 s blocks. The wow/flutter emulation varies
+            # its delay on purpose, so a single lag cannot match it; keep it and say so.
+            info["status"] = f"kept unaligned (evaluation only): correlation {al['corr']:.2f}"
+        else:
+            info["status"] = "ok" if al["spread_ms"] <= max_spread else "ok (lag drifts)"
         lag = al["lag"]
         n_in = int(inp.frames * sr / inp.samplerate)
         n_tg = int(tgt.frames * sr / tgt.samplerate)

@@ -75,7 +75,10 @@ def test_preprocess_aalto_end_to_end(cfg, clean_env: Path) -> None:
     test_in = signal(3, 32.0)
     test_in[SR * 10 : SR * 15] *= 1e-4
     make_pair(root, CHOW, "Test", 3, test_in, delay=0)
-    make_pair(root, CHOW_WF, "Test", 3, test_in, delay=100)
+    rng = np.random.default_rng(0)
+    wf = test_in + 0.5 * rng.standard_normal(len(test_in)).astype(np.float32)  # uncorrelated
+    write_audio(root / CHOW_WF / "Test" / "input_3_.wav", np.stack([test_in, test_in]), SR)
+    write_audio(root / CHOW_WF / "Test" / "target_3_.wav", np.stack([wf, wf]) * 0.1, SR)
     make_pair(root, CHOW, "Train", 9, signal(9, 12.0), delay=0)  # chowtape train: not cut
 
     quality.run(cfg)
