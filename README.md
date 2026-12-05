@@ -102,6 +102,64 @@ Every stage is `mise run <stage>` (for example `mise run data-quality`), and ext
 | P7 Human evaluation (RQ3) | `listening-kit`, `listening-analyze` | `listening_kit/`, `outputs/rq3/` |
 | P8 Reporting | `report`, `all` | `outputs/REPORT.md` |
 
+### Run the project end to end
+
+Run these in order from the repository folder. Each step writes what the next one needs, and re-running a step reuses finished work (downloads resume, embeddings are cached).
+
+| # | Step | With mise | Without mise | Status |
+|---|---|---|---|---|
+| 1 | Install tools (once) | `mise trust && mise install` | `bash setup/setup.sh` (installs Python, packages, `.env`, hooks) | built |
+| 2 | Set up the project | `mise run setup` | (done by setup/setup.sh) | built |
+| 3 | Check the environment | `mise run env-check` | `uv run tapefool env-check` | built |
+| 4 | Download model weights (~2.7 GB) | `mise run fetch-models` | `uv run tapefool fetch-models` | built |
+| 5 | Download datasets (~44 GB) | `mise run download` | `uv run tapefool download` | built |
+| 6 | Data report | `mise run inspect` | `uv run tapefool inspect` | built |
+| 7 | Data-quality gate | `mise run data-quality` | `uv run tapefool data-quality` | built |
+| 8 | Cut and align Aalto clips | `mise run preprocess-aalto` | `uv run tapefool preprocess-aalto` | built |
+| 9 | Pick MUSDB18 excerpts | `mise run prepare-musdb` | `uv run tapefool prepare-musdb` | built |
+| 10 | Embeddings (30-60 min on CPU) | `mise run embed` | `uv run tapefool embed` | built |
+| 11 | Train and select detectors | `mise run train-detectors` | `uv run tapefool train-detectors` | built |
+| 12 | RQ1: grade on the test recordings (once) | `mise run eval-baseline` | `uv run tapefool eval-baseline` | coming in build step 6 |
+| 13 | RQ2: random chains + SHAP | `mise run random-chains` | `uv run tapefool random-chains` | coming in build step 7 |
+| 14 | RQ2: Optuna chain search | `mise run optuna-search` | `uv run tapefool optuna-search` | coming in build step 7 |
+| 15 | RQ2: ablation | `mise run ablation` | `uv run tapefool ablation` | coming in build step 7 |
+| 16 | RQ2: plugin parameters (optional) | `mise run plugin-info` | `uv run tapefool plugin-info` | built |
+| 17 | RQ2: tune a plugin (optional) | `mise run plugin-search` | `uv run tapefool plugin-search` | coming in build step 7 |
+| 18 | RQ2: fool test on 50 unseen songs | `mise run fool-test` | `uv run tapefool fool-test` | coming in build step 7 |
+| 19 | RQ3: build the listening clips | `mise run listening-kit` | `uv run tapefool listening-kit` | coming in build step 8 |
+| 20 | RQ3: (you) listen and label the clips | — | — | you |
+| 21 | RQ3: score the labels | `mise run listening-analyze` | `uv run tapefool listening-analyze` | coming in build step 8 |
+| 22 | Final report | `mise run report` | `uv run tapefool report` | coming in build step 9 |
+
+**Without mise**, the same run in plain bash with uv:
+
+```bash
+git clone https://github.com/RoxanneDimadi/ml-audio-reel-to-reel-sound-design.git
+cd ml-audio-reel-to-reel-sound-design
+export UV_PYTHON_INSTALL_DIR="$PWD/.uv-python"   # same Python location mise uses
+bash setup/setup.sh                              # Python 3.11, packages, .env, git hooks, env check
+uv run tapefool fetch-models
+uv run tapefool download
+uv run tapefool inspect
+uv run tapefool data-quality
+uv run tapefool preprocess-aalto
+uv run tapefool prepare-musdb
+uv run tapefool embed
+uv run tapefool train-detectors
+uv run tapefool eval-baseline
+uv run tapefool random-chains
+uv run tapefool optuna-search
+uv run tapefool ablation
+uv run tapefool plugin-info          # optional: CHOW Tape / other plugin presets
+uv run tapefool plugin-search        # optional
+uv run tapefool fool-test
+uv run tapefool listening-kit        # then listen and label the clips in listening_kit/
+uv run tapefool listening-analyze
+uv run tapefool report
+```
+
+Shortcuts: `uv run tapefool all` runs every stage in order; `uv run tapefool all --config configs/test_run.yaml` is the quick test run; `uv run pytest` runs the unit tests. Each stage checks its inputs and names the stage to run first if something is missing.
+
 ### Plugin presets
 
 Any VST3/AU plugin can be scored as its own condition. Add named presets under `plugins.presets` in `configs/default.yaml` (plugin path plus parameter values, e.g. your by-ear CHOW Tape settings), run `mise run plugin-info` to list each plugin's exact parameter names and ranges, and `fool-test` scores every preset on the held-out songs beside unprocessed audio and the Optuna chain, with both detectors. Optionally, `plugin-search` lets Optuna tune the plugin's own knobs on training songs only, and the tuned preset is scored the same way.
