@@ -79,7 +79,7 @@ def check_folders(cfg: Config) -> list[Check]:
         try:
             p.mkdir(parents=True, exist_ok=True)
             probe = p / ".write_test"
-            probe.write_text("ok")
+            probe.write_text("ok", encoding="utf-8")
             probe.unlink()
             out.append(Check(f"folder {key}", "PASS", f"{p.resolve()} writable"))
         except OSError as exc:

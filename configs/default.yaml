@@ -35,7 +35,10 @@ aalto:
   max_pairs_per_split: null        # null = all pairs
   max_minutes_per_recording: null  # null = whole recording; configs/test_run.yaml caps it
   # Lag between input and target, measured at n_probes evenly spaced windows; the median is used.
-  align: {max_lag_ms: 50, min_corr: 0.5, n_probes: 7, probe_seconds: 10.0, max_spread_ms: 2.0}
+  # Correlation is on a band-passed copy (band_hz) so tape hiss and treble loss don't hide the match.
+  # The Akai targets lag their inputs by ~161 ms, so the search reaches 500 ms.
+  align: {max_lag_ms: 500, band_hz: [100, 4000], min_corr: 0.5, n_probes: 7, probe_seconds: 10.0,
+          max_spread_ms: 2.0}
 
 musdb:
   record_id: 3338373

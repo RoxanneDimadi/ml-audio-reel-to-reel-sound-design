@@ -295,9 +295,11 @@ def run(cfg: Config) -> None:
     if not groups.empty:
         groups.to_csv(out / "content_groups.csv", index=False)
     payload = {"blocking": rep.blocking, "warnings": rep.warnings, **rep.sections}
-    (out / "data_quality.json").write_text(json.dumps(payload, indent=2, default=str))
+    (out / "data_quality.json").write_text(
+        json.dumps(payload, indent=2, default=str), encoding="utf-8"
+    )
     md = to_markdown(rep)
-    (out / "data_quality.md").write_text(md)
+    (out / "data_quality.md").write_text(md, encoding="utf-8")
     write_run_info(out / "data_quality_run", cfg, "data-quality",
                    {"n_blocking": len(rep.blocking), "n_warnings": len(rep.warnings)})  # fmt: skip
     print(md)

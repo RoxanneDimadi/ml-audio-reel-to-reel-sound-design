@@ -37,10 +37,27 @@ def cfg(clean_env: Path, repo_root: Path):
 
 
 def test_xcorr_finds_delay() -> None:
-    x = signal(1, 1.0)
-    y = np.concatenate([np.zeros(37, np.float32), x])[: len(x)]
-    lag, corr = aalto.xcorr_lag(x, y, max_lag=200)
-    assert lag == 37 and corr > 0.95
+    x = signal(1, 2.0)
+    s0, n, m = 20000, 30000, 200
+    for d in (37, -15):
+        y = np.roll(x, d)  # target lags the input by d samples
+        lag, corr = aalto.xcorr_lag(x[s0 : s0 + n], y[s0 - m : s0 + n + m], max_lag=m)
+        assert lag == d and corr > 0.99
+
+
+def test_alignment_finds_long_lag_through_hiss(cfg, clean_env: Path) -> None:
+    import soundfile as sf
+
+    rng = np.random.default_rng(4)
+    x = signal(4, 30.0)
+    lag = int(0.161 * SR)  # the real Akai offset
+    y = np.concatenate([np.zeros(lag, np.float32), x])[: len(x)]
+    y = y + 0.08 * rng.standard_normal(len(y)).astype(np.float32)  # loud broadband hiss
+    write_audio(clean_env / "i.wav", x, SR)
+    write_audio(clean_env / "t.wav", y, SR)
+    with sf.SoundFile(str(clean_env / "i.wav")) as a, sf.SoundFile(str(clean_env / "t.wav")) as b:
+        res = aalto.measure_lag(a, b, cfg)
+    assert abs(res["lag"] - lag) <= 1 and res["corr"] > 0.5
 
 
 def test_chowtape_variant_most_specific_wins() -> None:

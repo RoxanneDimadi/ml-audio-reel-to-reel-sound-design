@@ -44,5 +44,5 @@ def run(cfg: Config) -> None:
         records[name] = {"url": url, "path": str(dest), "sha256": file_hash(dest, "sha256")}
     out_dir = cfg.path("cache") / "models"
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "weights.json").write_text(json.dumps(records, indent=2))
+    (out_dir / "weights.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
     write_run_info(out_dir, cfg, "fetch-models")

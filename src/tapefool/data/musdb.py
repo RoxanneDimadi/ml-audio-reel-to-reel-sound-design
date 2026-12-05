@@ -122,7 +122,7 @@ def run(cfg: Config) -> None:
     md = "\n".join(lines) + "\n"
     out = cfg.path("outputs")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "prepare_musdb.md").write_text(md)
+    (out / "prepare_musdb.md").write_text(md, encoding="utf-8")
     write_run_info(out / "prepare_musdb_run", cfg, "prepare-musdb",
                    {"excerpts": len(df), "songs": int(df["song"].nunique())})  # fmt: skip
     print(md)

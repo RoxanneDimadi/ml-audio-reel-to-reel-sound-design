@@ -35,7 +35,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import soundfile as sf
-from scipy.signal import fftconvolve
+from scipy.signal import butter, fftconvolve, sosfiltfilt
 from tqdm import tqdm
 
 from tapefool.config import Config
@@ -129,18 +129,30 @@ def read_window(f: sf.SoundFile, start: int, frames: int, sr_out: int) -> np.nda
     return x[:frames].astype(np.float32)
 
 
+def bandpass(x: np.ndarray, sr: int, lo_hz: float, hi_hz: float) -> np.ndarray:
+    """Zero-phase band-pass, so tape hiss and high-frequency loss don't swamp the correlation."""
+    sos = butter(4, [lo_hz, hi_hz], btype="bandpass", fs=sr, output="sos")
+    return sosfiltfilt(sos, x).astype(np.float32)
+
+
 def xcorr_lag(ref: np.ndarray, sig: np.ndarray, max_lag: int) -> tuple[int, float]:
-    """Lag (samples, positive = ``sig`` is late) and normalized peak correlation within ±max_lag."""
+    """Best lag of ``ref`` inside ``sig`` (``sig`` = ref window with ``max_lag`` margin each side).
+
+    Returns (lag in samples, positive = ``sig`` is late; normalized correlation at that lag, using
+    the energy of the matching ``sig`` segment).
+    """
     ref = ref - ref.mean()
     sig = sig - sig.mean()
-    denom = float(np.sqrt(np.sum(ref**2) * np.sum(sig**2)))
-    if denom <= 0:
+    n = len(ref)
+    e_ref = float(np.sum(ref**2))
+    if e_ref <= 0 or len(sig) < n:
         return 0, 0.0
-    full = fftconvolve(sig, ref[::-1], mode="full")  # index len(ref)-1 is lag 0
-    mid = len(ref) - 1
-    lo, hi = max(0, mid - max_lag), min(len(full), mid + max_lag + 1)
-    k = int(np.argmax(np.abs(full[lo:hi]))) + lo
-    return k - mid, float(abs(full[k]) / denom)
+    num = fftconvolve(sig, ref[::-1], mode="valid")  # num[j] = <sig[j:j+n], ref>
+    csum = np.concatenate([[0.0], np.cumsum(sig.astype(np.float64) ** 2)])
+    e_sig = csum[n:] - csum[:-n]
+    r = np.abs(num) / np.sqrt(e_ref * np.maximum(e_sig, 1e-20))
+    j = int(np.argmax(r))
+    return j - max_lag, float(r[j])
 
 
 def measure_lag(inp: sf.SoundFile, tgt: sf.SoundFile, cfg: Config) -> dict[str, Any]:
@@ -150,6 +162,7 @@ def measure_lag(inp: sf.SoundFile, tgt: sf.SoundFile, cfg: Config) -> dict[str, 
     probe = int(round(al["probe_seconds"] * sr))
     n_frames = int(min(inp.frames, tgt.frames) * sr / inp.samplerate)
     n_probes = int(al["n_probes"])
+    band = tuple(al["band_hz"]) if al.get("band_hz") else None
     usable = max(0, n_frames - probe - 2 * max_lag)
     starts = np.linspace(max_lag, max_lag + usable, n_probes).astype(int) if usable else [0]
     lags, corrs = [], []
@@ -159,7 +172,9 @@ def measure_lag(inp: sf.SoundFile, tgt: sf.SoundFile, cfg: Config) -> dict[str, 
         b = read_window(tgt, int((s - max_lag) * tgt.samplerate / sr), probe + 2 * max_lag, sr)
         if rms_dbfs(a) < float(cfg.get_path("audio.silence_rms_dbfs")):
             continue
-        lag, c = xcorr_lag(np.pad(a, (max_lag, max_lag)), b, max_lag)
+        if band:
+            a, b = bandpass(a, sr, *band), bandpass(b, sr, *band)
+        lag, c = xcorr_lag(a, b, max_lag)
         lags.append(lag)
         corrs.append(c)
     if not lags:
@@ -290,6 +305,9 @@ def run(cfg: Config) -> None:
         rows += r
         infos.append(info)
         log.info("%s: %s", pair.pair_id, info["status"])
+    if not rows:
+        worst = ", ".join(f"{i['pair_id']} ({i['status']})" for i in infos[:3])
+        raise PreprocessError(f"Every pair was dropped at alignment, e.g. {worst}")
     df = validate_aalto(pd.DataFrame(rows))
     if not (df["source"] == "akai_input").any():
         raise PreprocessError("No clean clips survived preprocessing; see preprocess_aalto.md")
@@ -300,8 +318,10 @@ def run(cfg: Config) -> None:
     out = cfg.path("outputs")
     out.mkdir(parents=True, exist_ok=True)
     md = summarize(df, infos)
-    (out / "preprocess_aalto.md").write_text(md)
-    (out / "preprocess_aalto.json").write_text(json.dumps(infos, indent=2, default=str))
+    (out / "preprocess_aalto.md").write_text(md, encoding="utf-8")
+    (out / "preprocess_aalto.json").write_text(
+        json.dumps(infos, indent=2, default=str), encoding="utf-8"
+    )
     write_run_info(out / "preprocess_aalto_run", cfg, "preprocess-aalto",
                    {"clips": len(df), "pairs": len(infos)})  # fmt: skip
     print(md)
