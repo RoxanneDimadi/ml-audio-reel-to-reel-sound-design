@@ -1,6 +1,8 @@
 # Model card (draft)
 
-**Status:** skeleton written in build step 1. Training details and validation metrics are filled in step 5 (`train-detectors`); test metrics with CIs in step 6 (`eval-baseline`).
+**Status:** draft. Training is implemented (`embed`, `train-detectors`); validation metrics are in `outputs/models/val_report.md` once run, test metrics with CIs come in step 6 (`eval-baseline`).
+
+**Training procedure:** Aalto train split, Akai clips only (1,436 clips: half clean input, half Akai output). C tuned over 0.001 to 100 by GroupKFold on 60 s recording blocks (`cv_group`), log-loss scoring. Threshold by Youden's J on validation, then frozen. If validation ECE > 0.05, Platt scaling is fit on validation and both versions are reported. Embeddings are cached per model in `cache/embeddings/`.
 
 ## Model details
 

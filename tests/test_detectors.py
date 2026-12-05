@@ -1,0 +1,110 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from scipy.signal import butter, sosfilt
+
+from tapefool.config import load_config
+from tapefool.data import aalto, musdb, quality
+from tapefool.detect import train
+from tapefool.embed import run as embed_run
+from tapefool.io_audio import write_audio
+
+SR = 44100
+AKAI = "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL"
+
+
+def music(seed: int, seconds: float) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    t = np.arange(int(SR * seconds)) / SR
+    tones = sum(np.sin(2 * np.pi * f * t) for f in rng.uniform(100, 8000, 12))
+    return (0.05 * tones + 0.05 * rng.standard_normal(len(t))).astype(np.float32)
+
+
+def tape(x: np.ndarray) -> np.ndarray:
+    """A crude, learnable 'tape': treble loss plus soft saturation."""
+    sos = butter(4, 3000, fs=SR, output="sos")
+    return np.tanh(3 * sosfilt(sos, x)).astype(np.float32)
+
+
+@pytest.fixture
+def cfg(clean_env: Path, repo_root: Path):
+    c = load_config(repo_root / "configs/default.yaml", env_file=None)
+    c["embedders"] = [e for e in c["embedders"] if e["name"] == "mel_baseline"]
+    c["audio"]["group_block_seconds"] = 5
+    c["aalto"]["align"].update(probe_seconds=2.0, n_probes=3)
+    c["eval"]["bootstrap_iters"] = 50
+    c["detector"]["cv_folds"] = 3
+    c["tracking"]["mlflow_uri"] = f"sqlite:///{clean_env}/mlruns/mlflow.db"
+    c["tracking"]["artifact_root"] = str(clean_env / "mlruns/artifacts")
+    return c
+
+
+def build_data(root: Path) -> None:
+    aalto_root = root / "data/raw/aalto/neural-tape"
+    pairs = (("Train", 0, 20.0), ("Train", 1, 20.0), ("Val", 2, 20.0), ("Test", 3, 10.0))
+    for split, n, secs in pairs:
+        x = music(n, secs)
+        for role, y in (("input", x), ("target", tape(x))):
+            write_audio(aalto_root / AKAI / split / f"{role}_{n}_.wav", np.stack([y, y]), SR)
+    for split, name, seed in (
+        ("train", "Song A", 10),
+        ("train", "Song B", 11),
+        ("test", "Song C", 12),
+    ):
+        x = music(seed, 25.0)
+        for stem in ("mixture", "drums", "bass", "other", "vocals"):
+            write_audio(
+                root / "data/raw/musdb18hq" / split / name / f"{stem}.wav", np.stack([x, x]), SR
+            )
+
+
+def test_embed_and_train_end_to_end(cfg, clean_env: Path) -> None:
+    build_data(clean_env)
+    quality.run(cfg)
+    aalto.run(cfg)
+    musdb.run(cfg)
+    embed_run.run(cfg)
+    emb = np.load(clean_env / "cache/embeddings/mel_baseline/aalto.npz")
+    assert emb["X"].shape[1] == 256 and np.isfinite(emb["X"]).all()
+    mtime = (clean_env / "cache/embeddings/mel_baseline/aalto.npz").stat().st_mtime
+    embed_run.run(cfg)  # second run reuses the cache
+    assert (clean_env / "cache/embeddings/mel_baseline/aalto.npz").stat().st_mtime == mtime
+
+    train.run(cfg)
+    out = clean_env / "outputs/models"
+    sel = json.loads((out / "selection.json").read_text())
+    assert sel["primary"] == "mel_baseline" and sel["second"] is None
+    table = pd.read_csv(out / "val_metrics.csv").set_index("model")
+    assert {"dummy_stratified", "dummy_prior", "mel_baseline"} <= set(table.index)
+    assert table.loc["mel_baseline", "roc_auc"] > 0.9
+    assert table.loc["dummy_prior", "balanced_accuracy"] == pytest.approx(0.5)
+    assert 0 <= table.loc["mel_baseline", "musdb_train_fpr"] <= 1
+    report = (out / "val_report.md").read_text()
+    assert "Primary detector" in report and "7.5IPS_MAXELL" in report
+
+
+def test_select_never_picks_mel_as_second() -> None:
+    table = pd.DataFrame(
+        [
+            {"model": "mel_baseline", "kind": "detector", "roc_auc": 0.99, "log_loss": 0.1},
+            {"model": "panns_cnn14", "kind": "detector", "roc_auc": 0.95, "log_loss": 0.2},
+            {"model": "clap_music", "kind": "detector", "roc_auc": 0.97, "log_loss": 0.2},
+            {"model": "clap_zero_shot", "kind": "reference", "roc_auc": 0.999, "log_loss": 0.0},
+        ]
+    )
+    assert train.select(table) == {"primary": "mel_baseline", "second": "clap_music"}
+
+
+def test_zero_shot_prefers_tape_prompts(cfg, clean_env: Path) -> None:
+    folder = embed_run.embed_dir(cfg, "clap_music")
+    folder.mkdir(parents=True)
+    T = np.eye(4, dtype=np.float32)  # prompts 0-1 tape, 2-3 clean
+    np.savez(folder / "zeroshot_text.npz", prompts=np.array(list("abcd")), n_tape=2, T=T,
+             logit_scale=10.0)  # fmt: skip
+    p = train.zero_shot_proba(cfg, np.array([[1, 0, 0, 0], [0, 0, 1, 0]], np.float32))
+    assert p[0] > 0.9 and p[1] < 0.1

@@ -145,7 +145,7 @@ Data findings from `inspect` and `data-quality` (class balance, duplicates, leak
 | 2 | Analysis plan and metrics definitions | done |
 | 3 | Download, inspect, data quality | code done; data downloading |
 | 4 | Preprocessing (align, segment, normalize, manifests) | code done; run on the real data |
-| 5 | Embeddings + detectors | |
+| 5 | Embeddings + detectors | code done; run on the real data |
 | 6 | Test evaluation (RQ1) | |
 | 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | effects module and metrics/stats code done; stages pending |
 | 8 | Listening kit + analysis (RQ3) | |
