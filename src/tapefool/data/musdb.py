@@ -131,16 +131,24 @@ def run(cfg: Config) -> None:
 __all__ = ["MusdbError", "load_excerpt", "pick_songs", "run", "song_rng"]
 
 
-def load_excerpt(row: Any, cfg: Config, which: str = "mixture") -> np.ndarray:
+def load_excerpt(
+    row: Any,
+    cfg: Config,
+    which: str = "mixture",
+    seconds: float | None = None,
+    normalized: bool = True,
+) -> np.ndarray:
     """One excerpt as mono float32 at ``audio.base_sr``, loudness-normalized like every Aalto clip.
 
-    ``which`` is ``mixture`` or a stem name. Reads only the window from the original file.
+    ``which`` is ``mixture`` or a stem name; ``seconds`` defaults to ``audio.clip_seconds``.
+    Stems for ``stems_then_bus`` are read with ``normalized=False`` so their balance is kept.
+    Reads only the window from the original file.
     """
     from tapefool.io_audio import resample
     from tapefool.loudness import normalize
 
     path = row.mixture_path if which == "mixture" else json.loads(row.stem_paths)[which]
-    clip_s = float(cfg.get_path("audio.clip_seconds"))
+    clip_s = float(seconds if seconds is not None else cfg.get_path("audio.clip_seconds"))
     sr_out = int(cfg.get_path("audio.base_sr"))
     with sf.SoundFile(str(path)) as f:
         f.seek(int(round(float(row.start_s) * f.samplerate)))
@@ -148,6 +156,9 @@ def load_excerpt(row: Any, cfg: Config, which: str = "mixture") -> np.ndarray:
         sr = f.samplerate
     x = resample(to_mono(np.nan_to_num(x))[0], sr, sr_out)
     n = int(round(clip_s * sr_out))
-    x = np.pad(x, (0, max(0, n - len(x))))[:n]
-    return normalize(x, sr_out, float(cfg.get_path("loudness.target_lufs")),
-                     float(cfg.get_path("loudness.max_peak_dbfs")))  # fmt: skip
+    x = np.pad(x, (0, max(0, n - len(x))))[:n].astype(np.float32)
+    if not normalized:
+        return x
+    target = float(cfg.get_path("loudness.target_lufs"))
+    peak = float(cfg.get_path("loudness.max_peak_dbfs"))
+    return normalize(x, sr_out, target, peak)

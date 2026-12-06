@@ -120,12 +120,12 @@ Run these in order from the repository folder. Each step writes what the next on
 | 10 | Embeddings (30-60 min on CPU) | `mise run embed` | `uv run tapefool embed` | built |
 | 11 | Train and select detectors | `mise run train-detectors` | `uv run tapefool train-detectors` | built |
 | 12 | RQ1: grade on the test recordings (once) | `mise run eval-baseline` | `uv run tapefool eval-baseline` | built |
-| 13 | RQ2: random chains + SHAP | `mise run random-chains` | `uv run tapefool random-chains` | coming in build step 7 |
-| 14 | RQ2: Optuna chain search | `mise run optuna-search` | `uv run tapefool optuna-search` | coming in build step 7 |
-| 15 | RQ2: ablation | `mise run ablation` | `uv run tapefool ablation` | coming in build step 7 |
+| 13 | RQ2: random chains + SHAP | `mise run random-chains` | `uv run tapefool random-chains` | built |
+| 14 | RQ2: Optuna chain search | `mise run optuna-search` | `uv run tapefool optuna-search` | built |
+| 15 | RQ2: ablation | `mise run ablation` | `uv run tapefool ablation` | built |
 | 16 | RQ2: plugin parameters (optional) | `mise run plugin-info` | `uv run tapefool plugin-info` | built |
-| 17 | RQ2: tune a plugin (optional) | `mise run plugin-search` | `uv run tapefool plugin-search` | coming in build step 7 |
-| 18 | RQ2: fool test on 50 unseen songs | `mise run fool-test` | `uv run tapefool fool-test` | coming in build step 7 |
+| 17 | RQ2: tune a plugin (optional) | `mise run plugin-search` | `uv run tapefool plugin-search` | built |
+| 18 | RQ2: fool test on 50 unseen songs | `mise run fool-test` | `uv run tapefool fool-test` | built |
 | 19 | RQ3: build the listening clips | `mise run listening-kit` | `uv run tapefool listening-kit` | coming in build step 8 |
 | 20 | RQ3: (you) listen and label the clips | — | — | you |
 | 21 | RQ3: score the labels | `mise run listening-analyze` | `uv run tapefool listening-analyze` | coming in build step 8 |
@@ -196,7 +196,7 @@ Data findings from `inspect` and `data-quality` (class balance, duplicates, leak
 | 4 | Preprocessing (align, segment, normalize, manifests) | code done; run on the real data |
 | 5 | Embeddings + detectors | code done; run on the real data |
 | 6 | Test evaluation (RQ1) | code done |
-| 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | effects module and metrics/stats code done; stages pending |
+| 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | code done |
 | 8 | Listening kit + analysis (RQ3) | |
 | 9 | Report + test run | |
 

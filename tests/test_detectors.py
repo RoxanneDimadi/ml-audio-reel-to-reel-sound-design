@@ -12,7 +12,9 @@ from tapefool.config import load_config
 from tapefool.data import aalto, musdb, quality
 from tapefool.detect import evaluate, train
 from tapefool.embed import run as embed_run
+from tapefool.fooltest import run as fooltest
 from tapefool.io_audio import write_audio
+from tapefool.search import ablation, optuna_search, plugin_search, random_chains
 
 SR = 44100
 AKAI = "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL"
@@ -111,6 +113,51 @@ def test_embed_and_train_end_to_end(cfg, clean_env: Path) -> None:
     (out / "selection.json").write_text(json.dumps(sel))
     with pytest.raises(evaluate.EvaluationLocked):
         evaluate.run(cfg)
+    sel["primary"] = "mel_baseline"
+    (out / "selection.json").write_text(json.dumps(sel))
+    run_rq2(cfg, clean_env)
+
+
+def run_rq2(cfg, root: Path) -> None:
+    """RQ2 stages on the synthetic data, with tiny budgets."""
+    cfg["random_chains"].update(n_chains=6, excerpts_per_chain=2, surrogate_cv_folds=3)
+    cfg["random_chains"]["surrogate_params"]["n_estimators"] = 20
+    cfg["search"].update(n_trials=3, excerpts_per_trial=2, storage=f"sqlite:///{root}/optuna.db")
+    rq2 = root / "outputs/rq2"
+
+    random_chains.run(cfg)
+    rc = pd.read_csv(rq2 / "random_chains.csv")
+    assert len(rc) == 6 and rc["mean_p_tape"].between(0, 1).all()
+    random_chains.run(cfg)  # resumes: nothing left to score
+    assert len(pd.read_csv(rq2 / "random_chains.csv")) == 6
+    assert "surrogate_beats_baseline" in json.loads((rq2 / "h2a.json").read_text())
+
+    optuna_search.run(cfg)
+    best = json.loads((rq2 / "best_chain.json").read_text())
+    assert best["n_trials"] == 3 and set(best["train"]) >= {"unprocessed", "best_chain"}
+    optuna_search.run(cfg)  # resumes: still 3 trials
+    assert json.loads((rq2 / "best_chain.json").read_text())["n_trials"] == 3
+
+    ablation.run(cfg)
+    abl = json.loads((rq2 / "ablation.json").read_text())
+    active = [e for e, s in best["chain"].items() if s.get("on")]
+    assert {r["effect"] for r in abl["ablations"]} == set(active)
+
+    plugin_search.run(cfg)
+    status = json.loads((root / "outputs/plugins/plugin_search_status.json").read_text())
+    assert status["ran"] is False
+
+    fooltest.run(cfg)
+    table = pd.read_csv(rq2 / "fool_test.csv")
+    assert {"unprocessed", "optuna_chain"} <= set(table["condition"])
+    assert table["fpr"].between(0, 1).all()
+    hyp = json.loads((rq2 / "fool_test.json").read_text())
+    assert "H2b" in hyp and "chowtape_default" in hyp["unavailable_presets"]
+    fooltest.run(cfg)  # same chain and detectors: allowed
+    best["chain"] = {k: {**v, "on": False} for k, v in best["chain"].items()}
+    (rq2 / "best_chain.json").write_text(json.dumps(best))
+    with pytest.raises(fooltest.FoolTestLocked):
+        fooltest.run(cfg)
 
 
 def test_select_never_picks_mel_as_second() -> None:
