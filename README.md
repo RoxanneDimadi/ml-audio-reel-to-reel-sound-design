@@ -119,7 +119,7 @@ Run these in order from the repository folder. Each step writes what the next on
 | 9 | Pick MUSDB18 excerpts | `mise run prepare-musdb` | `uv run tapefool prepare-musdb` | built |
 | 10 | Embeddings (30-60 min on CPU) | `mise run embed` | `uv run tapefool embed` | built |
 | 11 | Train and select detectors | `mise run train-detectors` | `uv run tapefool train-detectors` | built |
-| 12 | RQ1: grade on the test recordings (once) | `mise run eval-baseline` | `uv run tapefool eval-baseline` | coming in build step 6 |
+| 12 | RQ1: grade on the test recordings (once) | `mise run eval-baseline` | `uv run tapefool eval-baseline` | built |
 | 13 | RQ2: random chains + SHAP | `mise run random-chains` | `uv run tapefool random-chains` | coming in build step 7 |
 | 14 | RQ2: Optuna chain search | `mise run optuna-search` | `uv run tapefool optuna-search` | coming in build step 7 |
 | 15 | RQ2: ablation | `mise run ablation` | `uv run tapefool ablation` | coming in build step 7 |
@@ -195,7 +195,7 @@ Data findings from `inspect` and `data-quality` (class balance, duplicates, leak
 | 3 | Download, inspect, data quality | code done; data downloading |
 | 4 | Preprocessing (align, segment, normalize, manifests) | code done; run on the real data |
 | 5 | Embeddings + detectors | code done; run on the real data |
-| 6 | Test evaluation (RQ1) | |
+| 6 | Test evaluation (RQ1) | code done |
 | 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | effects module and metrics/stats code done; stages pending |
 | 8 | Listening kit + analysis (RQ3) | |
 | 9 | Report + test run | |

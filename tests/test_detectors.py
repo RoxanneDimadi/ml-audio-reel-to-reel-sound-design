@@ -10,7 +10,7 @@ from scipy.signal import butter, sosfilt
 
 from tapefool.config import load_config
 from tapefool.data import aalto, musdb, quality
-from tapefool.detect import train
+from tapefool.detect import evaluate, train
 from tapefool.embed import run as embed_run
 from tapefool.io_audio import write_audio
 
@@ -51,6 +51,13 @@ def build_data(root: Path) -> None:
         x = music(n, secs)
         for role, y in (("input", x), ("target", tape(x))):
             write_audio(aalto_root / AKAI / split / f"{role}_{n}_.wav", np.stack([y, y]), SR)
+    for sub in (
+        "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+    ):
+        x = music(30, 10.0)
+        for role, y in (("input", x), ("target", tape(x))):
+            write_audio(aalto_root / sub / "Test" / f"{role}_30_.wav", np.stack([y, y]), SR)
     for split, name, seed in (
         ("train", "Song A", 10),
         ("train", "Song B", 11),
@@ -86,6 +93,24 @@ def test_embed_and_train_end_to_end(cfg, clean_env: Path) -> None:
     assert 0 <= table.loc["mel_baseline", "musdb_train_fpr"] <= 1
     report = (out / "val_report.md").read_text()
     assert "Primary detector" in report and "7.5IPS_MAXELL" in report
+
+    evaluate.run(cfg)
+    rq1 = clean_env / "outputs/rq1"
+    hyp = json.loads((rq1 / "hypotheses.json").read_text())
+    assert {"H1a", "H1b", "H1c", "H1d", "generalizes"} <= set(hyp)
+    assert set(hyp["H1d"]) == {"chowtape", "chowtape_wowflutter"}
+    test = pd.read_csv(rq1 / "test_metrics.csv").set_index("model")
+    assert (
+        test.loc["mel_baseline", "balanced_accuracy_ci_low"]
+        <= test.loc["mel_baseline", "balanced_accuracy"]
+    )
+    assert "RQ1" in (rq1 / "rq1_report.md").read_text()
+    evaluate.run(cfg)  # same selection: allowed, same numbers
+    sel = json.loads((out / "selection.json").read_text())
+    sel["primary"] = "something_else"
+    (out / "selection.json").write_text(json.dumps(sel))
+    with pytest.raises(evaluate.EvaluationLocked):
+        evaluate.run(cfg)
 
 
 def test_select_never_picks_mel_as_second() -> None:

@@ -74,6 +74,9 @@ class Detector:
     def predict(self, X: np.ndarray) -> np.ndarray:
         return (self.proba(X) >= self.threshold).astype(int)
 
+    def predict_from_proba(self, p: np.ndarray) -> np.ndarray:
+        return (np.asarray(p) >= self.threshold).astype(int)
+
 
 def _logit(p: np.ndarray) -> np.ndarray:
     p = np.clip(p, 1e-6, 1 - 1e-6)

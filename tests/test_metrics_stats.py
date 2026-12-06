@@ -148,3 +148,10 @@ def test_grouped_bootstrap_resamples_groups() -> None:
 
     point, lo, hi = S.grouped_bootstrap(auc, groups, 200, seed=1)
     assert lo <= point <= hi and hi - lo > 0
+
+
+def test_youden_threshold_sits_between_classes() -> None:
+    y = np.array([0, 0, 0, 1, 1, 1])
+    p = np.array([0.1, 0.2, 0.3, 0.97, 0.99, 1.0])
+    t = M.youden_threshold(y, p)
+    assert 0.3 < t < 0.97 and t == pytest.approx((0.3 + 0.97) / 2)
