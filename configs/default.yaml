@@ -37,6 +37,12 @@ aalto:
   exclude_globs: ["*TRAJECTORIES*", "*192kHz*"]
   silence_subset_glob: "Silence_AKAI_*"
   max_pairs_per_split: null        # null = all pairs
+  audio_channel: 0                 # MiniPulse files: left = audio, right = sync pulses (README)
+  # folders = the dataset's Train/Val/Test folders. new_music = Train+Val folders (one source
+  # program, re-recorded) for training; the Test folder's different music is split in time into
+  # validation and test with a gap between them (see DECISIONS.md).
+  split_mode: folders
+  new_music_split: {val_fraction: 0.5, gap_seconds: 60}
   max_minutes_per_recording: null  # null = whole recording; configs/test_run.yaml caps it
   # Lag between input and target, measured at n_probes evenly spaced windows; the median is used.
   # Correlation is on a band-passed copy (band_hz) so tape hiss and treble loss don't hide the match.
@@ -155,6 +161,9 @@ random_chains:
   surrogate_params: {n_estimators: 400, max_depth: 4, learning_rate: 0.05, subsample: 0.8}
 
 search:
+  # Detector the effects search, fool test and listening key use: "primary" (chosen on
+  # validation) or a detector name. Roxy chose CLAP, which caught the most real tape (DECISIONS 46).
+  detector: clap_music
   n_trials: 300
   sampler: tpe
   excerpts_per_trial: 24

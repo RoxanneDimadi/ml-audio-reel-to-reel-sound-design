@@ -34,7 +34,8 @@ import pandas as pd
 import soundfile as sf
 
 from tapefool.config import Config
-from tapefool.data.aalto import find_pairs, read_window
+from tapefool.data.aalto import MANIFEST as AALTO_MANIFEST
+from tapefool.data.aalto import audio_channel, find_pairs, read_window, test_window_start
 from tapefool.data.musdb import load_excerpt
 from tapefool.effects.chain import apply_chain
 from tapefool.effects.plugin import PluginUnavailable, apply_preset, load_preset, preset
@@ -42,7 +43,7 @@ from tapefool.embed.run import MUSDB_MANIFEST
 from tapefool.io_audio import rms_dbfs, write_audio
 from tapefool.loudness import normalize
 from tapefool.provenance import set_global_seed, write_run_info
-from tapefool.search.scoring import Scorer, selection
+from tapefool.search.scoring import Scorer, rq2_detectors
 
 log = logging.getLogger(__name__)
 
@@ -65,7 +66,12 @@ def fade(x: np.ndarray, sr: int, ms: float) -> np.ndarray:
 
 
 def raw_windows(
-    path: Path, n: int, seconds: float, cfg: Config, rng: np.random.Generator
+    path: Path,
+    n: int,
+    seconds: float,
+    cfg: Config,
+    rng: np.random.Generator,
+    min_start_s: float = 0.0,
 ) -> list[np.ndarray]:
     """``n`` non-silent, non-overlapping windows at random places in one long recording."""
     sr = int(cfg.get_path("audio.base_sr"))
@@ -73,11 +79,12 @@ def raw_windows(
     silence = float(cfg.get_path("audio.silence_rms_dbfs"))
     with sf.SoundFile(str(path)) as f:
         total = int(f.frames * sr / f.samplerate)
-        starts = np.arange(0, max(1, total - frames), frames)
+        first = int(min_start_s * sr)
+        starts = np.arange(first, max(first + 1, total - frames), frames)
         rng.shuffle(starts)
         out = []
         for s in starts:
-            x = read_window(f, int(s * f.samplerate / sr), frames, sr)
+            x = read_window(f, int(s * f.samplerate / sr), frames, sr, audio_channel(cfg))
             if rms_dbfs(x) >= silence:
                 out.append(x)
             if len(out) == n:
@@ -85,12 +92,19 @@ def raw_windows(
     return out
 
 
-def spread(paths: list[Path], n: int, seconds: float, cfg: Config, rng: np.random.Generator):
+def spread(
+    paths: list[Path],
+    n: int,
+    seconds: float,
+    cfg: Config,
+    rng: np.random.Generator,
+    min_start_s: float = 0.0,
+):
     """``n`` windows spread as evenly as possible over several recordings."""
     if not paths:
         return []
     per = -(-n // len(paths))
-    clips = [(p, x) for p in paths for x in raw_windows(p, per, seconds, cfg, rng)]
+    clips = [(p, x) for p in paths for x in raw_windows(p, per, seconds, cfg, rng, min_start_s)]
     idx = rng.permutation(len(clips))[:n]
     return [clips[i] for i in idx]
 
@@ -128,6 +142,9 @@ def build_clips(cfg: Config, rng: np.random.Generator) -> list[dict[str, Any]]:
         except (PluginUnavailable, KeyError) as exc:
             log.warning("chowtape_plugin: %s; using Aalto CHOWTape test clips instead", exc)
     pairs = [p for p in find_pairs(cfg) if p.split == "test"]
+    # Only the test window of the Test-folder recordings (aalto.split_mode: new_music); the
+    # time offset of the tape output (a few hundred ms) is small next to the gap.
+    t0 = test_window_start(cfg, pd.read_parquet(cfg.path("work") / AALTO_MANIFEST))
     chain = None
     if "optuna_chain" in groups:
         best = cfg.path("outputs") / "rq2/best_chain.json"
@@ -136,7 +153,7 @@ def build_clips(cfg: Config, rng: np.random.Generator) -> list[dict[str, Any]]:
     for cond, rows in groups.items():
         if cond == "chowtape_plugin" and plugin is None:
             paths = [p.target for p in pairs if p.source == "chowtape"]
-            for path, x in spread(paths, per, seconds, cfg, rng):
+            for path, x in spread(paths, per, seconds, cfg, rng, t0):
                 clips.append({"condition": cond, "origin": f"aalto:{path.parent.parent.name}",
                               "audio": x})  # fmt: skip
             continue
@@ -156,7 +173,7 @@ def build_clips(cfg: Config, rng: np.random.Generator) -> list[dict[str, Any]]:
         if cond not in conditions:
             continue
         paths = [getattr(p, role) for p in pairs if p.source == "akai"]
-        got = spread(paths, per, seconds, cfg, rng)
+        got = spread(paths, per, seconds, cfg, rng, t0)
         if len(got) < per:
             raise RuntimeError(f"Only {len(got)} non-silent {cond} windows in the Aalto test split")
         for path, x in got:
@@ -167,15 +184,15 @@ def build_clips(cfg: Config, rng: np.random.Generator) -> list[dict[str, Any]]:
 
 def detector_calls(cfg: Config, audio: list[np.ndarray]) -> tuple[str, np.ndarray, float]:
     """Primary detector's P(tape) on the middle ``audio.clip_seconds`` of each clip."""
-    sel = selection(cfg)
-    scorer = Scorer(cfg, sel["primary"])
+    name = rq2_detectors(cfg)[0]
+    scorer = Scorer(cfg, name)
     sr = int(cfg.get_path("audio.base_sr"))
     n = int(round(float(cfg.get_path("audio.clip_seconds")) * sr))
     mids = []
     for x in audio:
         start = max(0, (len(x) - n) // 2)
         mids.append(np.pad(x[start : start + n], (0, max(0, n - len(x[start : start + n])))))
-    return sel["primary"], scorer.proba(mids), scorer.threshold
+    return name, scorer.proba(mids), scorer.threshold
 
 
 PAGE = """<!doctype html>

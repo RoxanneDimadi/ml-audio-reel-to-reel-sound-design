@@ -44,6 +44,8 @@ def cfg(clean_env: Path, repo_root: Path):
     c["aalto"]["align"].update(probe_seconds=2.0, n_probes=3)
     c["eval"]["bootstrap_iters"] = 50
     c["detector"]["cv_folds"] = 3
+    c["search"]["detector"] = "primary"  # only mel_baseline is trained here
+    c["aalto"]["new_music_split"]["gap_seconds"] = 0  # synthetic Test recordings are 20 s
     c["tracking"]["mlflow_uri"] = f"sqlite:///{clean_env}/mlruns/mlflow.db"
     c["tracking"]["artifact_root"] = str(clean_env / "mlruns/artifacts")
     return c
@@ -51,7 +53,7 @@ def cfg(clean_env: Path, repo_root: Path):
 
 def build_data(root: Path) -> None:
     aalto_root = root / "data/raw/aalto/neural-tape"
-    pairs = (("Train", 0, 20.0), ("Train", 1, 20.0), ("Val", 2, 20.0), ("Test", 3, 10.0))
+    pairs = (("Train", 0, 20.0), ("Train", 1, 20.0), ("Val", 2, 20.0), ("Test", 3, 20.0))
     for split, n, secs in pairs:
         x = music(n, secs)
         for role, y in (("input", x), ("target", tape(x))):
@@ -60,7 +62,7 @@ def build_data(root: Path) -> None:
         "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
         "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
     ):
-        x = music(30, 10.0)
+        x = music(30, 20.0)
         for role, y in (("input", x), ("target", tape(x))):
             write_audio(aalto_root / sub / "Test" / f"{role}_30_.wav", np.stack([y, y]), SR)
     for split, name, seed in (
@@ -102,7 +104,7 @@ def test_embed_and_train_end_to_end(cfg, clean_env: Path) -> None:
     evaluate.run(cfg)
     rq1 = clean_env / "outputs/rq1"
     hyp = json.loads((rq1 / "hypotheses.json").read_text())
-    assert {"H1a", "H1b", "H1c", "H1d", "generalizes"} <= set(hyp)
+    assert {"H1a", "H1b", "H1c", "H1d", "generalizes", "lofi_check"} <= set(hyp)
     assert set(hyp["H1d"]) == {"chowtape", "chowtape_wowflutter"}
     test = pd.read_csv(rq1 / "test_metrics.csv").set_index("model")
     assert (

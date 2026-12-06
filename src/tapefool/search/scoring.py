@@ -33,6 +33,25 @@ def selection(cfg: Config) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def rq2_detectors(cfg: Config) -> tuple[str, str | None]:
+    """(detector the effects search and fool test target, second detector for H2c).
+
+    ``search.detector`` names it, or ``primary`` for the validation-selected primary. The second
+    is the selection's second detector, or the primary if the search targets the second.
+    """
+    sel = selection(cfg)
+    name = str(cfg.get_path("search.detector", "primary") or "primary")
+    target = sel["primary"] if name == "primary" else name
+    if target not in sel["models"]:
+        raise KeyError(
+            f"search.detector '{target}' is not a trained detector: {sorted(sel['models'])}"
+        )
+    second = sel.get("second")
+    if second == target:
+        second = sel["primary"] if sel["primary"] != target else None
+    return target, second
+
+
 class Scorer:
     """P(tape) from one frozen detector for raw audio clips."""
 
@@ -126,4 +145,13 @@ def rq2_dir(cfg: Config) -> Path:
     return out
 
 
-__all__ = ["Pool", "Scorer", "load_pool", "process", "rq2_dir", "selection", "song_bootstrap_ci"]
+__all__ = [
+    "Pool",
+    "Scorer",
+    "load_pool",
+    "process",
+    "rq2_detectors",
+    "rq2_dir",
+    "selection",
+    "song_bootstrap_ci",
+]

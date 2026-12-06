@@ -20,7 +20,7 @@ import numpy as np
 from tapefool.config import Config
 from tapefool.effects.space import from_optuna_params, sample_optuna
 from tapefool.provenance import set_global_seed, write_run_info
-from tapefool.search.scoring import Scorer, load_pool, process, rq2_dir, selection
+from tapefool.search.scoring import Scorer, load_pool, process, rq2_detectors, rq2_dir
 
 log = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ def run(cfg: Config) -> None:
     seed = int(cfg["seed"])
     set_global_seed(seed)
     s = cfg["search"]
-    primary = selection(cfg)["primary"]
+    primary = rq2_detectors(cfg)[0]
     scorer = Scorer(cfg, primary)
     pool = load_pool(cfg, "train")
     rng = np.random.default_rng(seed)

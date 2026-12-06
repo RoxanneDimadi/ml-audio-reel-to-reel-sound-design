@@ -92,7 +92,7 @@ def file_stats(path: Path, clip_level: float = 0.999) -> FileStats:
 
 
 def _probe(
-    path: Path, starts_s: list[float], win_s: float, pad_s: float, sr: int
+    path: Path, starts_s: list[float], win_s: float, pad_s: float, sr: int, channel: int | None = 0
 ) -> list[np.ndarray]:
     """Mono windows (with ``pad_s`` margin either side) at ``sr``, for content comparison."""
     from scipy.signal import resample_poly
@@ -103,7 +103,8 @@ def _probe(
             a = max(0, int((st - pad_s) * f.samplerate))
             f.seek(a)
             x = f.read(int((win_s + 2 * pad_s) * f.samplerate), dtype="float32", always_2d=True)
-            x = np.nan_to_num(x.mean(axis=1))
+            x = x[:, min(channel, x.shape[1] - 1)] if channel is not None else x.mean(axis=1)
+            x = np.nan_to_num(x)
             out.append(resample_poly(x, sr, f.samplerate).astype(np.float32))
     return out
 
@@ -126,7 +127,8 @@ def near_duplicate_inputs(inputs: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     win = min(float(nd.get("window_s", 10.0)), dur / 4)
     lag = min(float(nd.get("max_lag_s", 1.0)), dur / 8)
     starts = [max(lag, f * (dur - win - lag)) for f in fracs]
-    probes = {i: _probe(Path(r.path), starts, win, lag, sr) for i, r in rows.iterrows()}
+    ch = cfg.get_path("aalto.audio_channel", 0)
+    probes = {i: _probe(Path(r.path), starts, win, lag, sr, ch) for i, r in rows.iterrows()}
     n_lag = int(lag * sr)
     found = []
     for i in range(len(rows)):

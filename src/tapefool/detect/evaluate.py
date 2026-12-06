@@ -30,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 from tapefool.config import Config
+from tapefool.data.aalto import resplit
 from tapefool.data.musdb import song_roles
 from tapefool.detect.metrics import all_metrics, negative_only_metrics
 from tapefool.detect.stats import delong_test, grouped_bootstrap, holm, mcnemar, wilson_ci
@@ -137,6 +138,64 @@ def _ci(r: dict[str, Any], key: str) -> str:
     return f"{_fmt(r.get(key))} [{_fmt(r.get(key + '_ci_low'))}, {_fmt(r.get(key + '_ci_high'))}]"
 
 
+def spectral_brightness(x: np.ndarray, sr: int) -> tuple[float, float]:
+    """(95% spectral rolloff in Hz, energy above 8 kHz relative to total in dB) of one clip."""
+    spec = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2
+    freqs = np.fft.rfftfreq(len(x), 1 / sr)
+    total = float(spec.sum()) + 1e-20
+    rolloff = float(freqs[np.searchsorted(np.cumsum(spec), 0.95 * total)])
+    hf = float(spec[freqs >= 8000].sum()) + 1e-20
+    return rolloff, 10 * np.log10(hf / total)
+
+
+def lofi_check(cfg: Config, mus: pd.DataFrame, ids: list[str], name: str, det: Any) -> dict:
+    """Are clean songs called tape darker (less treble) than the rest?
+
+    Spearman correlation of P(tape) with spectral rolloff and with energy above 8 kHz, and the
+    medians for excerpts called tape vs. not (Mann-Whitney U), on unseen clean MUSDB18 excerpts.
+    Writes ``outputs/rq1/lofi_check.csv``.
+    """
+    from scipy import stats
+
+    from tapefool.data.musdb import load_excerpt
+
+    sr = int(cfg.get_path("audio.base_sr"))
+    rows = mus.set_index("excerpt_id").loc[ids].reset_index()
+    p = det.proba(load_embeddings(cfg, name, "musdb", ids))
+    feats = [spectral_brightness(load_excerpt(r, cfg), sr) for r in rows.itertuples()]
+    df = rows[["excerpt_id", "song", "split"]].assign(
+        p_tape=p,
+        called_tape=p >= det.threshold,
+        rolloff_hz=[f[0] for f in feats],
+        hf_db=[f[1] for f in feats],
+    )
+    df.to_csv(cfg.path("outputs") / "rq1" / "lofi_check.csv", index=False)
+    out: dict[str, Any] = {
+        "detector": name,
+        "n": len(df),
+        "n_called_tape": int(df["called_tape"].sum()),
+    }
+    for col in ("rolloff_hz", "hf_db"):
+        rho, p_rho = stats.spearmanr(df["p_tape"], df[col])
+        a, b = df.loc[df["called_tape"], col], df.loc[~df["called_tape"], col]
+        mw = (
+            stats.mannwhitneyu(a, b, alternative="less").pvalue
+            if len(a) and len(b)
+            else float("nan")
+        )
+        out[col] = {
+            "spearman_rho": float(rho),
+            "spearman_p": float(p_rho),
+            "median_called_tape": float(a.median()) if len(a) else float("nan"),
+            "median_called_clean": float(b.median()) if len(b) else float("nan"),
+            "mannwhitney_p_darker": float(mw),
+        }
+    out["top_songs"] = (
+        df.groupby("song")["p_tape"].mean().sort_values(ascending=False).head(10).round(3).to_dict()
+    )
+    return out
+
+
 def run(cfg: Config) -> None:
     seed = int(cfg["seed"])
     set_global_seed(seed)
@@ -149,7 +208,7 @@ def run(cfg: Config) -> None:
     dets = {n: joblib.load(p) for n, p in selection["models"].items()}
     val = pd.read_csv(models_dir / "val_metrics.csv").set_index("model")
 
-    clips = pd.read_parquet(cfg.path("work") / AALTO_MANIFEST)
+    clips = resplit(pd.read_parquet(cfg.path("work") / AALTO_MANIFEST), cfg)
     test = clips[clips["split"] == "test"]
     akai = test[test["source"].isin(AKAI_SOURCES)]
     y, g = akai["label"].to_numpy(), akai[group_col].to_numpy()
@@ -280,6 +339,14 @@ def run(cfg: Config) -> None:
                 musdb_rows.append(
                     {"model": name, "split": split, **m, "fpr_ci_low": lo, "fpr_ci_high": hi}
                 )
+        lofi = None
+        lofi_ids = mus.loc[role.isin(["search", "test"]), "excerpt_id"].tolist()
+        if lofi_ids:
+            from tapefool.search.scoring import rq2_detectors
+
+            target = rq2_detectors(cfg)[0]
+            lofi = lofi_check(cfg, mus, lofi_ids, target, dets[target])
+            hyp["lofi_check"] = lofi
         mt = pd.DataFrame(musdb_rows)
         r = mt[(mt["model"] == primary) & (mt["split"] == "test")]
         if len(r):
@@ -424,6 +491,31 @@ def run(cfg: Config) -> None:
             f"| {r['test']} | {r['a']} | {r['b']} | {_fmt(r['diff'])} | {_fmt(r['p_holm'])} |"
             for r in f1
         ]
+    lf = hyp.get("lofi_check")
+    if lf:
+        lines += [
+            "",
+            f"## Are clean songs called tape darker? (`{lf['detector']}`)",
+            "",
+            f"{lf['n_called_tape']} of {lf['n']} unseen clean MUSDB18 excerpts are called tape. "
+            "Spearman correlation of P(tape) with brightness, and medians for excerpts called "
+            "tape vs. not (Mann-Whitney U, one-sided: called-tape excerpts are darker).",
+            "",
+            "| Measure | Spearman rho (p) | Median, called tape | Median, called clean | p |",
+            "|---|---|---|---|---|",
+        ]
+        for col, label in (
+            ("rolloff_hz", "95% rolloff (Hz)"),
+            ("hf_db", "Energy above 8 kHz (dB)"),
+        ):
+            c = lf[col]
+            lines.append(
+                f"| {label} | {_fmt(c['spearman_rho'])} ({_fmt(c['spearman_p'])}) | "
+                f"{_fmt(c['median_called_tape'])} | {_fmt(c['median_called_clean'])} | "
+                f"{_fmt(c['mannwhitney_p_darker'])} |"
+            )
+        lines += ["", "Songs with the highest mean P(tape): " + "; ".join(
+            f"{k} ({v:.2f})" for k, v in lf["top_songs"].items())]  # fmt: skip
     lines += [
         "",
         "## Hypotheses",

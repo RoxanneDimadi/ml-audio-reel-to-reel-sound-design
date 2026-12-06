@@ -138,3 +138,30 @@ def test_prepare_musdb(cfg, clean_env: Path) -> None:
     pd.testing.assert_frame_equal(
         first, pd.read_parquet(clean_env / "data/manifests/musdb_excerpts.parquet")
     )
+
+
+def test_new_music_split_keeps_passages_apart(repo_root) -> None:
+    from tapefool.config import load_config
+    from tapefool.data.aalto import resplit
+
+    cfg = load_config(repo_root / "configs/default.yaml", env_file=None)
+    rows = []
+    for folder, pair in (("train", "a/train/0"), ("train", "a/train/1"), ("val", "a/val/2")):
+        for t in range(0, 900, 5):
+            for s in ("akai", "akai_input"):
+                rows.append({"pair_id": pair, "split": folder, "source": s, "start_s": float(t),
+                             "cv_group": f"{pair}/b{t // 60:03d}"})  # fmt: skip
+    for pair, src in (("b/test/3", "akai"), ("c/test/3", "akai"), ("d/test/3", "chowtape")):
+        for t in range(0, 900, 5):
+            rows.append({"pair_id": pair, "split": "test", "source": src, "start_s": float(t),
+                         "cv_group": f"{pair}/b{t // 60:03d}"})  # fmt: skip
+    df = resplit(pd.DataFrame(rows), cfg)
+    assert set(df.loc[df["folder_split"] != "test", "split"]) == {"train"}
+    new = df[df["folder_split"] == "test"]
+    assert set(new["split"]) == {"val", "gap", "test"}
+    val, test = new[new["split"] == "val"], new[new["split"] == "test"]
+    assert val["start_s"].max() + 5 <= test["start_s"].min() - 60
+    groups = df[df["split"] != "gap"].groupby("cv_group")["split"].nunique()
+    assert (groups == 1).all()  # no 60 s block in two splits
+    # the same passage at both speeds and in CHOWTape gets one split
+    assert new.groupby("start_s")["split"].nunique().max() == 1

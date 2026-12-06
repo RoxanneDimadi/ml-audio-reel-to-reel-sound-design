@@ -25,7 +25,7 @@ from tapefool.config import Config
 from tapefool.detect.metrics import regression_metrics
 from tapefool.effects.space import flatten, sample_random
 from tapefool.provenance import set_global_seed, write_run_info
-from tapefool.search.scoring import Scorer, load_pool, process, rq2_dir, selection
+from tapefool.search.scoring import Scorer, load_pool, process, rq2_detectors, rq2_dir
 
 log = logging.getLogger(__name__)
 
@@ -66,7 +66,7 @@ def run(cfg: Config) -> None:
     out = rq2_dir(cfg)
     csv = out / "random_chains.csv"
     done = pd.read_csv(csv) if csv.exists() else pd.DataFrame()
-    primary = selection(cfg)["primary"]
+    primary = rq2_detectors(cfg)[0]
     n_total, per = int(rc["n_chains"]), int(rc["excerpts_per_chain"])
 
     rng = np.random.default_rng(seed)

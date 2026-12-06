@@ -28,7 +28,7 @@ from tapefool.effects.plugin import (
 )
 from tapefool.provenance import set_global_seed, write_run_info
 from tapefool.search.optuna_search import storage_url
-from tapefool.search.scoring import Scorer, load_pool, selection
+from tapefool.search.scoring import Scorer, load_pool, rq2_detectors
 
 log = logging.getLogger(__name__)
 
@@ -59,7 +59,7 @@ def run(cfg: Config) -> None:
     set_global_seed(seed)
     sr = int(cfg.get_path("audio.base_sr"))
     space = plugin_search_space(plugin, list(ps.get("tune_params") or []))
-    scorer = Scorer(cfg, selection(cfg)["primary"])
+    scorer = Scorer(cfg, rq2_detectors(cfg)[0])
     pool = load_pool(cfg, "train")
     rng = np.random.default_rng(seed + 1)
     idx = rng.choice(

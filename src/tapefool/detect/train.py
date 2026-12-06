@@ -42,6 +42,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from tapefool.config import Config
+from tapefool.data.aalto import resplit
 from tapefool.data.musdb import song_roles
 from tapefool.detect.metrics import all_metrics, choose_threshold, negative_only_metrics
 from tapefool.detect.stats import grouped_bootstrap
@@ -228,7 +229,7 @@ def run(cfg: Config) -> None:
     d = cfg["detector"]
     index = json.loads((cfg.path("embeddings") / "index.json").read_text(encoding="utf-8"))
     names = index["available"]
-    clips = pd.read_parquet(cfg.path("work") / AALTO_MANIFEST)
+    clips = resplit(pd.read_parquet(cfg.path("work") / AALTO_MANIFEST), cfg)
     akai = clips[clips["source"].isin(AKAI_SOURCES)]
     tr, va = akai[akai["split"] == "train"], akai[akai["split"] == "val"]
     for part, df in (("train", tr), ("val", va)):

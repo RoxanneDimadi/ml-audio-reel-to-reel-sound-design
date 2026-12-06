@@ -76,6 +76,10 @@ def flags(cfg: Config) -> list[str]:
     found = []
     limit = float(cfg.get_path("eval.musdb_fpr_flag_above"))
     sel = read_json(out / "models/selection.json")
+    if sel:
+        from tapefool.search.scoring import rq2_detectors
+
+        sel = {**sel, "primary": rq2_detectors(cfg)[0]}
     val = out / "models/val_metrics.csv"
     if sel and val.exists():
         t = pd.read_csv(val).set_index("model")

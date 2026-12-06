@@ -30,6 +30,7 @@ from tapefool.search.scoring import (
     Scorer,
     load_pool,
     process,
+    rq2_detectors,
     rq2_dir,
     selection,
     song_bootstrap_ci,
@@ -98,7 +99,8 @@ def run(cfg: Config) -> None:
             np.atleast_2d(apply_preset(plugin, x, sr, cfg))[0] for x in pool.clean
         ]
 
-    detectors = [d for d in (sel["primary"], sel.get("second")) if d]
+    target, second = rq2_detectors(cfg)
+    detectors = [d for d in (target, second) if d]
     rows, per_excerpt, f2 = [], [], []
     ci = float(cfg.get_path("eval.ci"))
     for det_name in detectors:
@@ -163,7 +165,7 @@ def run(cfg: Config) -> None:
         r = table[(table["detector"] == det) & (table["condition"] == cond)]
         return r.iloc[0].to_dict() if len(r) else {}
 
-    prim, sec = sel["primary"], sel.get("second")
+    prim, sec = target, second
     pb, pc = get(prim, "unprocessed"), get(prim, "optuna_chain")
     hyp: dict[str, Any] = {
         "H2b": {
