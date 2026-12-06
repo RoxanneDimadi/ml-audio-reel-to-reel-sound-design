@@ -1,7 +1,7 @@
 """P6 random-chains: which effects matter (H2a).
 
 ``random_chains.n_chains`` uniformly random chains (each effect on with ``p_effect_on``) are applied
-to a seeded sample of ``excerpts_per_chain`` MUSDB18 **train** excerpts; the primary detector's mean
+to a seeded sample of ``excerpts_per_chain`` MUSDB18 **train** excerpts; the search detector's mean
 P(tape) is the target. Rows are appended to ``outputs/rq2/random_chains.csv`` as they finish, so an
 interrupted run resumes where it stopped.
 

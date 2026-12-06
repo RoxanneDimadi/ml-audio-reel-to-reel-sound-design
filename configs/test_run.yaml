@@ -12,6 +12,11 @@ aalto:
   # The Akai data is 2 long recordings per split, so cap the minutes taken from each one.
   max_pairs_per_split: 1
   max_minutes_per_recording: 2
+  # The real segments run past 2 minutes, so the test run splits the first 2 minutes instead.
+  new_music_split:
+    segments:
+      - {split: val, start_s: 0.0, end_s: 60.0, part: collage}
+      - {split: test, start_s: 60.0, end_s: 120.0, part: collage}
 musdb:
   max_songs_train: 3
   max_songs_test: 3
@@ -23,6 +28,7 @@ random_chains:
   n_chains: 20
   excerpts_per_chain: 2
 search:
+  detector: primary  # clap_music is not in the test run's embedders
   n_trials: 5
   excerpts_per_trial: 3
   study_name: tape_chain_test_run

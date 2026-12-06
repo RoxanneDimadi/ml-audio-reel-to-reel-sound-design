@@ -1,7 +1,7 @@
 """P6 plugin-search (optional, ``plugins.search.enabled``).
 
 Optuna (TPE, SQLite storage) over a plugin's own parameters, maximizing mean P(tape) from the
-primary detector on MUSDB18 **train** excerpts only. The best settings become preset
+search detector on MUSDB18 **train** excerpts only. The best settings become preset
 ``<name>_tuned`` (``outputs/plugins/<name>_tuned.json``), which ``fool-test`` scores once on the
 test songs beside the by-ear presets. Search space: ``tapefool.effects.plugin.plugin_search_space``.
 

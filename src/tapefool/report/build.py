@@ -5,7 +5,7 @@ Order: flags, a hypothesis summary, then data (inspect, data quality, preprocess
 the Muller et al. (CHI 2019) table that places each step on their scale. A stage that has not run
 yet is listed as missing instead of failing the report, so the report can be built at any point.
 
-Flags (ANALYSIS_PLAN section 8): the primary detector's false-positive rate on unprocessed
+Flags (ANALYSIS_PLAN section 8): the search detector's false-positive rate on unprocessed
 MUSDB18 above ``eval.musdb_fpr_flag_above``, P(tape) near zero on every clean excerpt, and any
 embedder that was skipped.
 """
@@ -87,7 +87,7 @@ def flags(cfg: Config) -> list[str]:
             fpr = t.loc[sel["primary"], "musdb_train_fpr"]
             if pd.notna(fpr) and fpr > limit:
                 found.append(
-                    f"The primary detector (`{sel['primary']}`) calls {fpr:.0%} of unprocessed "
+                    f"The search detector (`{sel['primary']}`) calls {fpr:.0%} of unprocessed "
                     f"MUSDB18 train excerpts tape (above {limit:.0%}), so clean songs already "
                     "look like tape to it; RQ2 fool rates must be read against that."
                 )
@@ -99,7 +99,7 @@ def flags(cfg: Config) -> list[str]:
             r = r.iloc[0]
             if r["fpr"] > limit:
                 found.append(
-                    f"On the MUSDB18 test songs, the primary detector calls {r['fpr']:.0%} of "
+                    f"On the MUSDB18 test songs, the search detector calls {r['fpr']:.0%} of "
                     "unprocessed excerpts tape."
                 )
             per = out / "rq2/fool_test_per_excerpt.csv"

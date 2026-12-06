@@ -84,7 +84,7 @@ STAGES: tuple[Stage, ...] = (
           "Train logistic-regression detectors; select on validation; write selection.json",
           (("{embeddings}/index.json", "embed"),)),
     Stage("eval-baseline", "P5 Evaluation", "tapefool.detect.evaluate:run",
-          "One-time Aalto test evaluation with CIs and significance tests (RQ1)",
+          "One-time evaluation on the held-out half of the unseen Akai music (RQ1)",
           ((SELECTION, "train-detectors"),)),
     Stage("random-chains", "P6 Experimentation", "tapefool.search.random_chains:run",
           "Random effect chains on MUSDB18 train, XGBoost surrogate and SHAP (RQ2)",

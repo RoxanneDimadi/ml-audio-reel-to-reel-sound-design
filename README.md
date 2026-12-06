@@ -56,15 +56,16 @@ A goal of this project is to expand my familiarity with reverse-engineering mixi
 
 | Data | Role |
 |---|---|
-| Akai pairs, train and validation folders | Train the detector (clean input = not tape, Akai output = tape) and select it |
-| Akai pairs, test folder | Grade the detector once on clips it never saw |
-| CHOWTape outputs, test folder | Check whether a popular tape emulation passes as real tape; the plain and wow/flutter versions are reported separately |
+| Akai pairs, Train and Val folders (one source program, re-recorded) | Train the detector (clean input = not tape, Akai output = tape) |
+| Akai pairs, Test folder (different music), first half of the collage and of the continuous piece | Select the detector and set its cutoff |
+| Akai pairs, Test folder, second halves | Grade the detector once on music it never trained on, per part |
+| CHOWTape outputs, Test folder, same test time ranges | Check whether a popular tape emulation passes as real tape; the plain and wow/flutter versions are reported separately |
 | MUSDB18 train songs (100) | Half: extra clean examples for the detectors. Half: Optuna and random-chain effects search |
 | MUSDB18 test songs (50) | Fool test (best chain applied once) and listening-test songs |
 
 **Rules that protect the results:**
 - Half of the MUSDB18 train songs are extra clean examples for the detectors: trained on Aalto inputs alone, they called most ordinary songs tape. The effects search uses the other half, and the test songs are never seen by a detector.
-- Splits are the dataset's own folders. There is no random `train_test_split`; the Akai data is 8 long recordings cut into contiguous 60-second blocks, and cross-validation (`GroupKFold`) and bootstrap intervals resample whole blocks, not single clips. Train, validation and test never share a recording.
+- There is no random `train_test_split`. The dataset's Train and Val folders are the same music re-recorded, so both are used for training, and the Test-folder music is split in time into validation and test (half of the 5-minute collage and half of the 10-minute piece each). Cross-validation (`GroupKFold`) and bootstrap intervals resample whole 60-second blocks, not single clips. Aalto clips use the left channel only; the right channel is a click track of sync pulses.
 - A blocking `data-quality` stage checks duplicates by audio content, missing and unpaired files, NaN/inf values, formats and class balance before any modeling.
 - Every clip is loudness-normalized to −23 LUFS so level cannot act as a feature (hopefully).
 

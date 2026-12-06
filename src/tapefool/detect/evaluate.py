@@ -4,8 +4,8 @@ Uses the detectors, thresholds and calibration frozen by ``train-detectors``; no
 
 - **Aalto test split, Akai clips:** every metric in METRICS.md for every detector, the dummy
   baselines and zero-shot CLAP, with block-bootstrap 95% CIs (``cv_group``), plus a breakdown by
-  tape configuration. The test split is only two recordings (one per tape speed), and the report
-  says so.
+  tape configuration and per part (collage, continuous). The test split is the second half of
+  each part of the unseen Test-folder music, at both tape speeds.
 - **H1a** primary ``balanced_accuracy`` ≥ 0.90. **H1b** DeLong primary vs. ``mel_baseline``, with
   every pairwise detector comparison (DeLong and McNemar) in family F1, Holm-corrected.
 - **H1c** ``fpr`` on unprocessed MUSDB18 *test* excerpts with a Wilson CI (upper bound < 0.10).
@@ -432,10 +432,11 @@ def run(cfg: Config) -> None:
     (out / "hypotheses.json").write_text(json.dumps(hyp, indent=2, default=float), encoding="utf-8")
 
     lines = [
-        "# RQ1: detection on the held-out Aalto test split",
+        "# RQ1: detection on the held-out Aalto test split (second half of the unseen music)",
         "",
         f"Primary detector `{primary}`, second `{second}`; thresholds and calibration frozen "
-        "on validation. The test split is two recordings (one per tape speed), "
+        "on validation. The test split is the second half of each part (collage, continuous) "
+        "at both tape speeds, "
         f"{len(akai)} clips; 95% CIs resample 60 s blocks.",
         "",
         "| Model | Balanced accuracy | ROC AUC | TPR | FPR | EER |",

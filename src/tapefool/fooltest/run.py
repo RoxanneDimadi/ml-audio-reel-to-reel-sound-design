@@ -2,8 +2,8 @@
 
 Every test excerpt is clean, so any "tape" call is a false positive: the **fool rate** is the
 detector's FPR on processed excerpts. Conditions: ``unprocessed``, ``optuna_chain``, every plugin
-preset that loads, and ``<preset>_tuned`` if ``plugin-search`` ran. Each is scored by the primary
-and the second detector.
+preset that loads, and ``<preset>_tuned`` if ``plugin-search`` ran. Each is scored by the search
+detector (``search.detector``) and the other selected detector.
 
 Against ``unprocessed`` (family F2, Holm): McNemar on tape/not-tape calls and Wilcoxon signed-rank
 on paired P(tape) (with rank-biserial r); ``delta_fpr`` with a song-bootstrap 95% CI. Single fool

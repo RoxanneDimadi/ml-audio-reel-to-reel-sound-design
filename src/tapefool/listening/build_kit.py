@@ -11,7 +11,7 @@ Conditions (``listening.conditions``), ``clips_per_condition`` clips each, ``cli
 
 Each MUSDB18 excerpt is used for one condition only, so no clip is the same music as another.
 Every clip is loudness-matched (``loudness.target_lufs``), gets ``fade_ms`` fades, and is saved
-under a random name; the order is shuffled. The key (condition, origin, and the primary
+under a random name; the order is shuffled. The key (condition, origin, and the search
 detector's call on the clip's middle ``audio.clip_seconds``) goes to ``outputs/rq3/key.csv``,
 outside the kit folder. ``listening_test.html`` plays the clips and saves the answers as a CSV
 for ``listening-analyze``.
@@ -191,7 +191,7 @@ def build_clips(cfg: Config, rng: np.random.Generator) -> list[dict[str, Any]]:
 
 
 def detector_calls(cfg: Config, audio: list[np.ndarray]) -> tuple[str, np.ndarray, float]:
-    """Primary detector's P(tape) on the middle ``audio.clip_seconds`` of each clip."""
+    """Search detector's P(tape) on the middle ``audio.clip_seconds`` of each clip."""
     name = rq2_detectors(cfg)[0]
     scorer = Scorer(cfg, name)
     sr = int(cfg.get_path("audio.base_sr"))

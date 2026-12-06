@@ -1,9 +1,9 @@
 """P6 optuna-search: the effects chain that makes clean songs register as tape (RQ2).
 
-TPE (seeded) over the chain space in ``chain.effects``; the objective is the primary detector's mean
-P(tape) on a fixed, seeded set of ``search.excerpts_per_trial`` MUSDB18 **train** excerpts. The
-study is stored in SQLite (``search.storage``), so an interrupted run resumes and only the missing
-trials run. Test songs are never seen here.
+TPE (seeded) over the chain space in ``chain.effects``; the objective is the search detector's
+(``search.detector``) mean P(tape) on a fixed, seeded set of ``search.excerpts_per_trial`` MUSDB18
+**train** excerpts. The study is stored in SQLite (``search.storage``), so an interrupted run
+resumes and only the missing trials run. Test songs are never seen here.
 
 After the search, the best chain is re-scored on **all** train excerpts (its training fool rate,
 used by ANALYSIS_PLAN §7) and written to ``outputs/rq2/best_chain.json``.

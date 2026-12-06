@@ -157,7 +157,7 @@ def run(cfg: Config) -> None:
         "# RQ3: does it sound the same to the human ear?",
         "",
         "Each response sheet is analyzed on its own. Tape rate = share of clips answered "
-        "tape (Wilson 95% CI over clips); the detector column is the primary detector's tape "
+        "tape (Wilson 95% CI over clips); the detector column is the search detector's tape "
         "rate on the same clips. p-values are Holm-adjusted within each sheet (family F3).",
         "",
     ]

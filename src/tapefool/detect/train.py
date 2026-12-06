@@ -2,15 +2,17 @@
 
 For every embedder listed in ``cache/embeddings/index.json``:
 
-1. **Train** on the Aalto ``train`` split, Akai clips only (clean input = 0, Akai output = 1), plus
-   the MUSDB18 train songs picked by ``detector.extra_clean`` as extra clean examples (their own
-   ``musdb/<song>`` groups; a share of them joins validation).
-   ``StandardScaler`` → L2 ``LogisticRegression`` (``class_weight: balanced``). C is tuned over
-   ``detector.C_grid`` by ``GroupKFold`` on ``detector.group_col`` (``cv_group``: recording + 60 s
-   block, shared by the clean and tape versions), so neighbouring clips and the two versions of a
-   passage never sit on both sides of a fold. No random splitting anywhere.
-2. **Validate** on the Aalto ``val`` split: every metric in METRICS.md, with block-bootstrap CIs for
-   ROC AUC and balanced accuracy, and a breakdown by tape configuration.
+1. **Train** on the Aalto ``train`` split (all Train and Val folder recordings after ``resplit``),
+   Akai clips only (clean input = 0, Akai output = 1), plus the MUSDB18 train songs picked by
+   ``detector.extra_clean`` as extra clean examples (their own ``musdb/<song>`` groups; a share of
+   them joins validation). ``StandardScaler`` → L2 ``LogisticRegression`` (``class_weight:
+   balanced``). C is tuned over ``detector.C_grid`` by ``GroupKFold`` on ``detector.group_col``
+   (``cv_group``: recording + 60 s block, shared by the clean and tape versions), so neighbouring
+   clips and the two versions of a passage never sit on both sides of a fold. No random splitting
+   anywhere.
+2. **Validate** on the Aalto ``val`` split (first half of each part of the Test-folder music): every
+   metric in METRICS.md, with block-bootstrap CIs for ROC AUC and balanced accuracy, and a breakdown
+   by tape configuration.
 3. **Threshold** by ``detector.threshold_rule`` (Youden's J) on validation, then frozen.
 4. **Calibration**: if validation ECE > ``detector.ece_poor_above``, Platt scaling is fit on
    validation and both versions are reported; the calibrated one is used downstream.
@@ -191,7 +193,7 @@ def report_md(
         "C",
         "musdb_train_fpr",
     ]
-    lines = ["# Detector validation (Aalto val split)", ""]
+    lines = ["# Detector validation (first half of the unseen Akai music)", ""]
     lines += [
         f"**Primary detector:** `{sel['primary']}`  ",
         f"**Second detector:** `{sel['second']}`",
@@ -389,7 +391,8 @@ def run(cfg: Config) -> None:
     table.to_csv(out / "val_metrics.csv", index=False)
     sel.update(
         {
-            "selected_on": "Aalto val split, ROC AUC (ties: log loss)",
+            "selected_on": "Aalto val split (first half of each new-music part), "
+            "ROC AUC (ties: log loss)",
             "thresholds": {
                 r["model"]: float(r["threshold"]) for r in rows if r["kind"] == "detector"
             },

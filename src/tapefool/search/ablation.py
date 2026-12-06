@@ -1,8 +1,8 @@
 """P6 ablation: how much each effect in the best chain contributes.
 
 Each active effect is switched off in turn and the chain re-scored on every MUSDB18 **train**
-excerpt with the primary detector. Reported: the drop in mean P(tape) and in fool rate versus the
-full chain, each with a song-bootstrap 95% CI.
+excerpt with the search detector (``search.detector``). Reported: the drop in mean P(tape) and
+in fool rate versus the full chain, each with a song-bootstrap 95% CI.
 """
 
 from __future__ import annotations
