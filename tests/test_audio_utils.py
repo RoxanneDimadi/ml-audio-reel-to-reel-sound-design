@@ -56,3 +56,29 @@ def test_md5_verification(tmp_path: Path) -> None:
     assert verify_md5(f, good) == good
     with pytest.raises(ChecksumError):
         verify_md5(f, "0" * 32)
+
+
+def test_embed_retries_non_finite_rows() -> None:
+    from tapefool.embed.base import Embedder
+
+    class Flaky(Embedder):
+        name, dim = "flaky", 2
+        calls = 0
+
+        def _embed(self, batch: np.ndarray) -> np.ndarray:
+            Flaky.calls += 1
+            out = np.ones((len(batch), 2), np.float32)
+            if Flaky.calls == 1:
+                out[1] = np.nan
+            return out
+
+    e = Flaky({"sr": 100})
+    out = e.embed(np.ones((3, 100), np.float32), 100)
+    assert np.isfinite(out).all() and Flaky.calls == 2
+
+    class Broken(Flaky):
+        def _embed(self, batch: np.ndarray) -> np.ndarray:
+            return np.full((len(batch), 2), np.nan, np.float32)
+
+    with pytest.raises(ValueError, match="non-finite"):
+        Broken({"sr": 100}).embed(np.ones((1, 100), np.float32), 100)
