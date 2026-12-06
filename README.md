@@ -2,16 +2,16 @@
 
 **Can studio effects fool a tape detector?**
 
-Thisl project asks whether a machine-learning model can recognize the sound of reel-to-reel tape and whether ordinary studio effects can make clean digital songs register as tape.
+This project asks whether a machine-learning model can recognize the sound of reel-to-reel tape and whether ordinary studio effects can make clean digital songs register as tape.
 
 
-**Contents:** [Introduction](#introduction) · [Background](#background) · [Related work](#related-work) · [Data](#data) · [Setup](#setup) · [Reproducibility](#reproducibility) · [Findings](#findings)
+**Contents:** [Introduction](#introduction) · [Background](#background) · [Data](#data) · [Setup](#setup) · [Workflow](#workflow) · [Steps of the project](#steps-of-the-project) · [Models](#models) · [Findings](#findings) · [Reproducibility](#reproducibility) · [Related work and references](#related-work-and-references)
 
 ---
 
 ## Introduction
 
-Real reel-to-reel tape machines are fairly expensive, and only two companies still make recording tape as of 2020. "Tape warmth" is a saught after effect, and some plugins exist to emulate it. I'll also be testing the plugin-effected audio through my ML model to see if it registers as tape-recorded.
+Real reel-to-reel tape machines are fairly expensive, and only two companies still make recording tape as of 2020. "Tape warmth" is a sought-after effect, and some plugins exist to emulate it. I'll also be testing the plugin-effected audio through my ML model to see if it registers as tape-recorded.
 
 This project trains a classifier on top of frozen pretrained audio models to detect real tape recordings, measures how often it is right, then uses automated search to find the chain of mixing effects that makes clean digital songs register as tape.
 
@@ -32,17 +32,6 @@ A reel-to-reel recorder stores audio as magnetization on moving tape. Its sound 
 - **Noise:** tape hiss, shaped by the tape formulation and equalization.
 
 Studio plugins imitate these with EQ, compression, soft clipping, modulated delay and added noise. This project asks which of those ordinary effects, at which settings, make a model, and then people, call a recording "tape."
-
-## Related work
-
-A goal of this project is to expand my familiarity with reverse-engineering mixing effects. There's a 2024 paper: ST-ITO (Style Transfer with Inference-Time Optimization), that allows you to input mixer plugins and the model will give you the exact tuning of each. I'd like to eventually expand on this project, and specifically reproducing tape was an interesting
-
-- **Reproducing tape.** Chowdhury (DAFx 2019) built a real-time physical model of a Sony TC-260, released as the free CHOW Tape plugin. Mikkonen et al. (DAFx 2023) modeled a reel-to-reel machine as a hysteretic nonlinearity with filtering, a fluctuating delay and additive noise, and released the paired Akai/CHOWTape dataset used here.
-- **Detecting tape and effects.** Preservation researchers have recognized the equalization used to record archival tapes from short digitized samples. Comunità, Stowell and Reiss (JAES 2021) classified 13 guitar distortion effects with CNNs at above 80% accuracy; follow-up work identified effects inside full mixes at up to 97.4%.
-- **Pretrained audio models.** PANNs (Kong et al., 2020) are CNNs pretrained on ~5,800 hours of AudioSet. CLAP (Elizalde et al., 2022; LAION) learns joint audio-text embeddings and supports zero-shot classification; LAION provides a music checkpoint. AFx-Rep, from ST-ITO (Steinmetz et al., ISMIR 2024), is pretrained to recognize which of 63 effect plugins was applied and beat CLAP on zero-shot production-style classification.
-- **Searching effect settings.** DeepAFx-ST (Steinmetz, Bryan & Reiss, JAES 2022) predicts interpretable effect settings to match a reference. ST-ITO searches settings at inference time with a gradient-free optimizer scored by AFx-Rep. This project follows the same pattern with Optuna (Akiba et al., KDD 2019), scored by the tape detector.
-
-
 
 ## Data
 
@@ -105,65 +94,128 @@ Every stage is `mise run <stage>` (for example `mise run data-quality`), and ext
 
 ### Run the project end to end
 
-Run these in order from the repository folder. Each step writes what the next one needs, and re-running a step reuses finished work (downloads resume, embeddings are cached).
+Run these in order from the repository folder. Each step writes what the next one needs, and re-running a step reuses finished work (downloads resume, embeddings are cached). `mise run all` runs every stage in order, and each stage names the stage to run first if its inputs are missing.
 
-| # | Step | With mise | Without mise | Status |
-|---|---|---|---|---|
-| 1 | Install tools (once) | `mise trust && mise install` | `bash setup/setup.sh` (installs Python, packages, `.env`, hooks) | built |
-| 2 | Set up the project | `mise run setup` | (done by setup/setup.sh) | built |
-| 3 | Check the environment | `mise run env-check` | `uv run tapefool env-check` | built |
-| 4 | Download model weights (~2.7 GB) | `mise run fetch-models` | `uv run tapefool fetch-models` | built |
-| 5 | Download datasets (~44 GB) | `mise run download` | `uv run tapefool download` | built |
-| 6 | Data report | `mise run inspect` | `uv run tapefool inspect` | built |
-| 7 | Data-quality gate | `mise run data-quality` | `uv run tapefool data-quality` | built |
-| 8 | Cut and align Aalto clips | `mise run preprocess-aalto` | `uv run tapefool preprocess-aalto` | built |
-| 9 | Pick MUSDB18 excerpts | `mise run prepare-musdb` | `uv run tapefool prepare-musdb` | built |
-| 10 | Embeddings (30-60 min on CPU) | `mise run embed` | `uv run tapefool embed` | built |
-| 11 | Train and select detectors | `mise run train-detectors` | `uv run tapefool train-detectors` | built |
-| 12 | RQ1: grade on the test recordings (once) | `mise run eval-baseline` | `uv run tapefool eval-baseline` | built |
-| 13 | RQ2: random chains + SHAP | `mise run random-chains` | `uv run tapefool random-chains` | built |
-| 14 | RQ2: Optuna chain search | `mise run optuna-search` | `uv run tapefool optuna-search` | built |
-| 15 | RQ2: ablation | `mise run ablation` | `uv run tapefool ablation` | built |
-| 16 | RQ2: plugin parameters (optional) | `mise run plugin-info` | `uv run tapefool plugin-info` | built |
-| 17 | RQ2: tune a plugin (optional) | `mise run plugin-search` | `uv run tapefool plugin-search` | built |
-| 18 | RQ2: fool test on 50 unseen songs | `mise run fool-test` | `uv run tapefool fool-test` | built |
-| 19 | RQ3: build the listening clips | `mise run listening-kit` | `uv run tapefool listening-kit` | built |
-| 20 | RQ3: (you) listen and label the clips | — | — | you |
-| 21 | RQ3: score the labels | `mise run listening-analyze` | `uv run tapefool listening-analyze` | built |
-| 22 | Final report | `mise run report` | `uv run tapefool report` | built |
-
-**Without mise**, the same run in plain bash with uv:
-
-```bash
-git clone https://github.com/RoxanneDimadi/ml-audio-reel-to-reel-sound-design.git
-cd ml-audio-reel-to-reel-sound-design
-export UV_PYTHON_INSTALL_DIR="$PWD/.uv-python"   # same Python location mise uses
-bash setup/setup.sh                              # Python 3.11, packages, .env, git hooks, env check
-uv run tapefool fetch-models
-uv run tapefool download
-uv run tapefool inspect
-uv run tapefool data-quality
-uv run tapefool preprocess-aalto
-uv run tapefool prepare-musdb
-uv run tapefool embed
-uv run tapefool train-detectors
-uv run tapefool eval-baseline
-uv run tapefool random-chains
-uv run tapefool optuna-search
-uv run tapefool ablation
-uv run tapefool plugin-info          # optional: CHOW Tape / other plugin presets
-uv run tapefool plugin-search        # optional
-uv run tapefool fool-test
-uv run tapefool listening-kit        # then listen and label the clips in listening_kit/
-uv run tapefool listening-analyze
-uv run tapefool report
-```
-
-Shortcuts: `uv run tapefool all` runs every stage in order; `uv run tapefool all --config configs/test_run.yaml` is the quick test run; `uv run pytest` runs the unit tests. Each stage checks its inputs and names the stage to run first if something is missing.
+| # | Step | Command |
+|---|---|---|
+| 1 | Install tools (once) | `mise trust && mise install` |
+| 2 | Set up the project | `mise run setup` |
+| 3 | Check the environment | `mise run env-check` |
+| 4 | Download model weights (~2.7 GB) | `mise run fetch-models` |
+| 5 | Download datasets (~44 GB) | `mise run download` |
+| 6 | Data report | `mise run inspect` |
+| 7 | Data-quality gate | `mise run data-quality` |
+| 8 | Cut and align Aalto clips | `mise run preprocess-aalto` |
+| 9 | Pick MUSDB18 excerpts | `mise run prepare-musdb` |
+| 10 | Embeddings (30-60 min on CPU) | `mise run embed` |
+| 11 | Train and select detectors | `mise run train-detectors` |
+| 12 | RQ1: grade on the test recordings (once) | `mise run eval-baseline` |
+| 13 | RQ2: random chains + SHAP | `mise run random-chains` |
+| 14 | RQ2: Optuna chain search | `mise run optuna-search` |
+| 15 | RQ2: ablation | `mise run ablation` |
+| 16 | RQ2: plugin parameters (optional) | `mise run plugin-info` |
+| 17 | RQ2: tune a plugin (optional) | `mise run plugin-search` |
+| 18 | RQ2: fool test on 50 unseen songs (once) | `mise run fool-test` |
+| 19 | RQ3: build the listening clips | `mise run listening-kit` |
+| 20 | RQ3: listen and label the clips in `listening_kit/listening_test.html` | — |
+| 21 | RQ3: score the labels | `mise run listening-analyze` |
+| 22 | Final report | `mise run report` |
 
 ### Plugin presets
 
 Any VST3/AU plugin can be scored as its own condition. Add named presets under `plugins.presets` in `configs/default.yaml` (plugin path plus parameter values; `chowtape_default` pins CHOW Tape Model 2.11.4's default settings), install the plugin and set its path in `.env` (see [setup/README.md](setup/README.md), step 4; CHOW Tape is free), run `mise run plugin-info` to list each plugin's exact parameter names and ranges, and `fool-test` scores every preset on the held-out songs beside unprocessed audio and the Optuna chain, with both detectors. Optionally, `plugin-search` lets Optuna tune the plugin's own knobs on training songs only, and the tuned preset is scored the same way (off in this project: `plugins.search.enabled: false`).
+
+## Workflow
+
+The project follows the pattern of ST-ITO (Steinmetz et al., ISMIR 2024), the study that most shaped its design. ST-ITO uses a frozen pretrained audio model as a judge and a gradient-free optimizer to search effect settings until the processed audio matches a target style. Here the judge is a tape detector and the target is "sounds like tape," so the search finds the studio effects that make the detector say tape. Mikkonen et al. (DAFx 2023) supplied the paired real-tape data that makes training that judge possible.
+
+```
+ Aalto Akai pairs (clean input / tape output)        MUSDB18 clean songs
+                 │                                          │
+      align, cut 5 s clips, left channel,          5 s excerpts, loudness-
+      loudness-normalize                           normalized
+                 │                                          │
+                 └────────────► frozen pretrained ◄─────────┘
+                                audio models
+                                (embeddings)
+                                     │
+                         logistic-regression detectors
+                         (train → select → test once)        RQ1
+                                     │
+            effects chain ──► detector's P(tape) ──► Optuna / random search
+            (EQ, saturation,                         SHAP, ablation        RQ2
+             compression, wow/flutter, hiss)
+                                     │
+                     best chain + CHOW Tape on 50 unseen songs (once)
+                                     │
+                     listening kit: does it sound the same to the human ear?   RQ3
+                                     │
+                                 REPORT.md
+```
+
+Two rules run through every step: the test data is scored once, after the analysis plan is fixed ([docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md)), and every later change is logged in [DECISIONS.md](DECISIONS.md).
+
+## Steps of the project
+
+1. **Frame the problem.** The research questions, hypotheses, metrics, decision rules and the data each test uses were written down before any model was trained ([docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md), [docs/METRICS.md](docs/METRICS.md)).
+2. **Get and check the data.** Both datasets are downloaded and md5-checked. A blocking data-quality stage checks missing and unpaired files, bad values, formats, duplicates by audio content and class balance. It found that the Akai Train and Val folders are the same music re-recorded, so they could not serve as an independent validation set.
+3. **Prepare the clips.** Each Akai tape output is aligned to its clean input (the machine adds about 160 ms of delay at 7.5 IPS), cut into 5-second clips, and loudness-normalized to −23 LUFS so volume cannot give the answer away. Only the left channel is used, because the right channel holds sync clicks. MUSDB18 songs get four 5-second excerpts each.
+4. **Split without leakage.** Training uses every Akai Train and Val recording. The Test folder holds different music (a 5-minute collage and a 10-minute continuous piece), and each part is split in half in time: the first halves select the detector and its cutoff, and the second halves are the one-time test. Cross-validation and confidence intervals resample whole 60-second blocks, never single clips. Half the MUSDB18 train songs are extra clean examples for the detectors; the other half are for the effects search, and the 50 test songs are only used at the end.
+5. **Embed and train (RQ1).** Every clip goes through each frozen pretrained model once, and a logistic regression is trained on top of each. The detectors are compared on the validation halves, then graded once on the test halves, with dummy and mel baselines beside every score.
+6. **Search for the tape sound (RQ2).** A chain of nine studio effects is applied to clean MUSDB18 songs. 2,000 random chains, an XGBoost surrogate and SHAP show which effects raise the detector's P(tape); 300 Optuna trials find the chain that raises it most; an ablation removes each effect in turn to measure its share.
+7. **Fool test (RQ2).** The best chain and the free CHOW Tape plugin (at its default settings) are applied once to 200 excerpts from the 50 unseen MUSDB18 test songs and scored by both the search detector and a second detector it was never optimized against.
+8. **Listening test (RQ3).** A kit of 40 loudness-matched, shuffled 8-second clips (8 each of clean song, Optuna chain, CHOW Tape, real Akai tape and its clean input) asks whether each clip sounds like tape. Each response sheet is compared with the detector's calls on the same clips.
+9. **Report.** `mise run report` gathers every result, flag and hypothesis outcome into `outputs/REPORT.md`.
+
+## Models
+
+All the detectors share one recipe: a **frozen** pretrained audio model turns each 5-second clip into a list of numbers (an embedding), and a small classifier learns which embeddings are tape. The pretrained models are never fine-tuned: there are only 8 long Akai recordings, which is far too little data to retrain a large network without it memorizing them.
+
+| Model | What it is | How it turns audio into features | Why it is here |
+|---|---|---|---|
+| **Mel baseline** | No pretraining | Splits the sound into 128 frequency bands on the mel scale (spaced like human pitch hearing), takes the log energy in each band over time, and keeps each band's mean and standard deviation: 256 numbers | The control. A pretrained model only counts as better if it beats this simple spectrum summary |
+| **PANNs CNN14** (Kong et al., 2020) | A 14-layer convolutional network trained to tag 527 kinds of sound in about 2 million AudioSet clips | Reads a mel spectrogram like an image and pools its last layer into 2,048 numbers | General-purpose sound features, a standard baseline for audio classification |
+| **CLAP, music checkpoint** (LAION; Elizalde et al., 2022) | An audio encoder trained together with a text encoder so that audio and its description land close together | Encodes the clip into 512 numbers in the shared audio-text space | Trained on music, and its link to text also allows a zero-shot check |
+| **Zero-shot CLAP** (reference only) | No training on this data | Compares each clip's CLAP embedding with text prompts such as "a song recorded on analog reel-to-reel tape" | Shows how far a model gets with no tape examples at all |
+
+AFx-Rep, the effects-recognition model from ST-ITO, was planned as a fourth embedding but did not load, so RQ1 compares the three above.
+
+**The classifier on top** is a standardized, L2-regularized logistic regression with balanced class weights. Its strength (C) is tuned by grouped cross-validation on 60-second blocks. The tape/not-tape cutoff is set on the validation halves by Youden's J (the point that maximizes true-positive rate minus false-positive rate) and then frozen. If validation calibration is poor (ECE > 0.05), Platt scaling is added.
+
+**Which detector the effects search uses.** The primary detector is the one with the best validation ROC AUC (the mel baseline). The effects search, fool test and listening key use CLAP instead: it caught real tape on unseen music while calling 0% of clean test songs tape, whereas the mel baseline called 15% of clean songs tape. The mel baseline is then the second detector in the fool test.
+
+**The effects chain** is built with Spotify's pedalboard, in tape-like order: low-frequency bump, high shelf, lowpass, saturation, compressor, wow and flutter, chorus, reverb and hiss. Every effect can be on or off, and each setting has a range in [configs/default.yaml](configs/default.yaml). Optuna's TPE sampler proposes settings, the chain is applied to 24 clean excerpts, and the score is the search detector's mean P(tape).
+
+## Findings
+
+Full tables with 95% bootstrap confidence intervals and baselines are in `outputs/REPORT.md` after `mise run report`. Hypotheses are the pre-registered ones in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md).
+
+**Data.** The data-quality gate passed: no missing or unpaired files and balanced classes (every clean input has its tape copy). It also showed that the Akai Train and Val folders are the same source music, which is why validation and test come from the Test folder's music instead (DECISIONS 44, 47).
+
+**RQ1: detection.** On the held-out half of the unseen Akai music (176 tape and 176 clean clips, graded once):
+
+| Detector | Balanced accuracy [95% CI] | ROC AUC [95% CI] | Clean test songs called tape | CHOWTape clips caught |
+|---|---|---|---|---|
+| Dummy baselines | 0.50–0.51 | 0.50–0.51 | | |
+| Mel baseline | 1.000 [1.000, 1.000] | 1.000 | 15.0% | 0% |
+| CLAP music | 0.918 [0.826, 0.981] | 0.985 [0.940, 1.000] | 0.0% | about 1% |
+| PANNs CNN14 | 0.526 [0.508, 0.554] | 0.618 [0.557, 0.711] | 15.5% | 1–24% |
+| Zero-shot CLAP | 0.906 [0.803, 0.978] | 0.993 [0.971, 1.000] | | |
+
+- Real tape is easy to detect on this machine: the simple mel spectrum summary is perfect, so its fingerprint (rolled-off highs and added hiss) is mostly in the average spectrum. **H1a supported** (≥ 0.90 balanced accuracy).
+- No pretrained model beat the mel baseline (**H1b not supported**). PANNs, trained to tag sound events, barely beats chance. CLAP is close behind mel, and it is the only detector that leaves clean songs alone.
+- The mel baseline calls 15% of clean songs tape, above the 10% limit (**H1c not supported**). The few clean excerpts CLAP did call tape (5 of 395, all from the search songs) were darker, lo-fi-sounding mixes (p = 0.003).
+- Neither detector accepts the CHOWTape emulation as real tape (**H1d supported** for both CHOWTape versions).
+- CLAP is weaker on the collage (0.750 balanced accuracy) than on the continuous piece (1.000).
+
+**RQ2: which effects make a clean song read as tape.**
+- **Hiss matters most.** In the 2,000 random chains, the surrogate model explains about two thirds of the variation in P(tape) (R² 0.645), and hiss has by far the largest SHAP value. The hypothesis that high-frequency rolloff and saturation explain most of it is **not supported (H2a)**.
+- **The best chain** (Optuna, 300 trials) uses a low bump, a high-shelf cut, a lowpass at about 5.4 kHz, heavy saturation, compression, light wow and flutter, and hiss; chorus and reverb are off. Removing hiss drops the fool rate by 0.89, saturation by 0.24, the lowpass by 0.17, and every other effect by under 0.08.
+- **It generalizes.** On 200 excerpts from 50 unseen songs, CLAP calls 90.5% [85.6, 93.8] of the processed songs tape, against 0% unprocessed and 91.8% on the search songs (**H2b supported**).
+- **It transfers.** The mel baseline, never optimized against, goes from 15% to 100% (**H2c supported**).
+- **CHOW Tape at default settings fools neither detector:** CLAP calls 0% of its songs tape and the mel baseline 10%, slightly below unprocessed songs.
+
+**RQ3: does it sound the same to the human ear?** Pending the listening test (H3a, H3b).
 
 ## Reproducibility
 
@@ -177,42 +229,31 @@ Any VST3/AU plugin can be scored as its own condition. Add named presets under `
 - **Quality gates:** pandera schemas for every manifest, automated leakage tests, ruff and pytest on every commit via pre-commit.
 - **Not committed:** audio, datasets, model weights and `.env`.
 
-## Findings
+## Related work and references
 
-Full tables with 95% bootstrap CIs and baselines are written to `outputs/REPORT.md` by `mise run report`. Summary so far:
+**The study that shaped the workflow.** ST-ITO (Steinmetz, Singh, Comunità, Ibnyahya, Yuan, Benetos & Reiss, ISMIR 2024, Queen Mary University of London) matches audio-effect settings to a reference by searching them with a gradient-free optimizer, scored by AFx-Rep, a pretrained model of audio effects. This project follows the same loop: a frozen pretrained model scores the audio, and an optimizer (Optuna) searches effect settings. Here the score is a tape detector instead of style similarity. A longer-term goal is to extend this project toward ST-ITO-style reverse-engineering of mixing effects. https://arxiv.org/abs/2410.21233
 
-- **Data:** `data-quality` passed (no missing or unpaired files, balanced classes). It found that the Akai Train and Val folders are the same music re-recorded, which is why the split uses the Test-folder music for validation and test (DECISIONS 44, 47).
-- **RQ1:** on the held-out half of the unseen Akai music, the mel baseline scores balanced accuracy 1.000, CLAP 0.918 [0.826, 0.981] and PANNs 0.526, against 0.5 for the dummies. CLAP calls none of the 50 clean MUSDB18 test songs tape; the mel baseline calls 15% tape. Neither catches the CHOWTape emulation (about 1% or less).
-- **RQ2:** added tape hiss explains most of what makes CLAP say "tape" (SHAP and ablation). The best Optuna chain makes CLAP call 90.5% [85.6, 93.8] of clean unseen test songs tape (0% unprocessed), and the mel baseline 100% (15% unprocessed). CHOW Tape at its default settings fools neither: CLAP calls 0% of its songs tape and the mel baseline 10% (below the 15% for unprocessed songs).
-- **RQ3:** pending the listening test.
+**Reproducing tape.**
+- Mikkonen, Wright, Moliner & Välimäki (2023). Neural Modeling of Magnetic Tape Recorders. DAFx. They modeled a reel-to-reel machine as a hysteretic nonlinearity with filtering, a fluctuating delay and added noise, and released the paired Akai/CHOWTape dataset this project trains on. https://arxiv.org/abs/2305.16862
+- Chowdhury (2019). Real-Time Physical Modelling for Analog Tape Machines. DAFx. A physical model of a Sony TC-260, released as the free CHOW Tape plugin used in the fool test and listening kit. https://github.com/jatinchowdhury18/AnalogTapeModel
 
-## Build progress
+**Detecting tape and effects.**
+- Comunità, Stowell & Reiss (2021). Guitar Effects Recognition and Parameter Estimation with Convolutional Neural Networks. JAES. CNNs classified 13 guitar distortion effects at above 80% accuracy; follow-up work identified effects inside full mixes at up to 97.4%. Preservation researchers have also recognized the equalization of archival tapes from short digitized samples.
 
-| Step | Content | State |
-|---|---|---|
-| 1 | Environment and scaffold | done |
-| 2 | Analysis plan and metrics definitions | done |
-| 3 | Download, inspect, data quality | done |
-| 4 | Preprocessing (align, segment, normalize, manifests) | done (left channel only) |
-| 5 | Embeddings + detectors | done (leak-free split) |
-| 6 | Test evaluation (RQ1) | done |
-| 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | done, with the CHOW Tape plugin |
-| 8 | Listening kit + analysis (RQ3) | kit built (40 clips); listening test next |
-| 9 | Report + test run | test run done; final report after the listening test |
+**Pretrained audio models.**
+- Kong et al. (2020). PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition. IEEE/ACM TASLP. https://arxiv.org/abs/1912.10211
+- Elizalde et al. (2022). CLAP: Learning Audio Concepts from Natural Language Supervision. LAION music checkpoint: https://github.com/LAION-AI/CLAP
 
-## References
+**Searching effect settings.**
+- Steinmetz, Bryan & Reiss (2022). Style Transfer of Audio Effects with Differentiable Signal Processing (DeepAFx-ST). JAES. Predicts interpretable effect settings to match a reference. https://arxiv.org/abs/2207.08759
+- Akiba et al. (2019). Optuna: A Next-generation Hyperparameter Optimization Framework. KDD. https://arxiv.org/abs/1907.10902
+- Lundberg & Lee (2017). A Unified Approach to Interpreting Model Predictions (SHAP). NeurIPS. https://arxiv.org/abs/1705.07874
+- Carlini & Wagner (2018). Audio Adversarial Examples. IEEE S&P Workshops. Why optimizing against a detector can find blind spots people do not hear, which RQ3 checks. https://arxiv.org/abs/1801.01944
 
-- Steinmetz, Singh, Comunità, Ibnyahya, Yuan, Benetos & Reiss (2024). ST-ITO: Style Transfer with Inference-Time Optimization. ISMIR. Developed by Christian J. Steinmetz, Shubhr Singh, Marco Comunità, Ilias Ibnyahya, Shanxin Yuan, Emmanouil Benetos, and Joshua D. Reiss at Queen Mary University of London. https://arxiv.org/abs/2410.21233
-- Mikkonen, Wright, Moliner & Välimäki (2023). Neural Modeling of Magnetic Tape Recorders. DAFx. https://arxiv.org/abs/2305.16862
-- Chowdhury (2019). Real-Time Physical Modelling for Analog Tape Machines. DAFx. https://github.com/jatinchowdhury18/AnalogTapeModel
-- Kong et al. (2020). PANNs. IEEE/ACM TASLP. https://arxiv.org/abs/1912.10211
-- Elizalde et al. (2022). CLAP. LAION checkpoints: https://github.com/LAION-AI/CLAP
-- Steinmetz, Bryan & Reiss (2022). Style Transfer of Audio Effects with Differentiable Signal Processing. JAES. https://arxiv.org/abs/2207.08759
-- Akiba et al. (2019). Optuna. KDD. https://arxiv.org/abs/1907.10902
-- Comunità, Stowell & Reiss (2021). Guitar Effects Recognition and Parameter Estimation with CNNs. JAES.
-- Carlini & Wagner (2018). Audio Adversarial Examples. IEEE S&P Workshops. https://arxiv.org/abs/1801.01944
-- Lundberg & Lee (2017). A Unified Approach to Interpreting Model Predictions. NeurIPS. https://arxiv.org/abs/1705.07874
-- Muller et al. (2019). How Data Science Workers Work with Data. CHI. https://doi.org/10.1145/3290605.3300356
+**Method.**
+- Muller et al. (2019). How Data Science Workers Work with Data. CHI. Used to describe how "tape" ground truth is constructed; the report places each step on their scale. https://doi.org/10.1145/3290605.3300356
+
+**Data and tools.**
 - Magnetic Tape Recorder Dataset v1.1.0, Aalto University. https://zenodo.org/records/8085482
 - MUSDB18-HQ. https://zenodo.org/records/3338373
 - Spotify pedalboard. https://github.com/spotify/pedalboard

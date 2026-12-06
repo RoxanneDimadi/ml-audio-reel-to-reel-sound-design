@@ -46,7 +46,7 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 |---|---|---|
 | RQ1 | `balanced_accuracy` on the Aalto test split (at the validation threshold); model comparison by `roc_auc` | `tpr`, `fpr`, `tnr`, `precision`, `npv`, `f1`, `mcc`, `cohen_kappa`, `pr_auc`, `eer`, `tpr_at_fpr_{1,5,10}`, `log_loss`, `brier`, `ece`; breakdown by `tape_speed_ips` and `tape_config` |
 | RQ2 | `delta_fpr` (fool rate after − before) on MUSDB18 test excerpts, search detector (`search.detector`, CLAP) | `fpr` with Wilson CI, mean/median P(tape), paired P(tape) shift, second-detector `fpr`; surrogate `r2`, `rmse`, `mae`; mean \|SHAP\| per effect; ablation drops |
-| RQ3 | Each response sheet's "tape" rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-sheet, per-condition rates with Wilson CIs over clips; each sheet's accuracy on the Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa for each listener vs. the detector |
+| RQ3 | Each response sheet's "tape" rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-sheet, per-condition rates with Wilson CIs over clips; each sheet's accuracy on the Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa for each sheet vs. the detector |
 
 ## 5. Decision rules
 
