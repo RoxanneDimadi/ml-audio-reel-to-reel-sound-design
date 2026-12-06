@@ -25,7 +25,7 @@ Because there are so few recordings, each one is cut into contiguous 60-second b
 - Label 1 ("tape") = the Akai 4000D output (`target_*.wav`) of a pair, or a CHOWTape emulation output (evaluation only).
 - Label 0 ("clean") = the pair's input (`input_*.wav`) from the MiniPulse100 subsets: SignalTrain musical passages plus test signals.
 - "Tape" therefore means "went through this one consumer Akai machine," not tape in general.
-- MUSDB18 excerpts are never labeled for training; in the fool test they are all true negatives.
+- Half of the MUSDB18 train songs are labeled clean (0) for detector training and validation; the other train songs (effects search) and all test songs are never used for training. In the fool test they are all true negatives.
 
 ## Preprocessing
 

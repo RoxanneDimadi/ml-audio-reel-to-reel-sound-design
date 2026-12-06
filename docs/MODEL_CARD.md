@@ -23,7 +23,7 @@ Research on what makes audio read as "tape" to a model: measuring detection accu
 
 ## Training data
 
-Aalto Magnetic Tape Recorder Dataset v1.1.0, Akai subsets, train split only. MUSDB18 is never used for training. See [DATA_CARD.md](DATA_CARD.md).
+Aalto Magnetic Tape Recorder Dataset v1.1.0, Akai subsets, train split only, plus 40 MUSDB18 train songs as extra clean examples (10 more in validation). MUSDB18 test songs and the songs used by the effects search are never used for training. See [DATA_CARD.md](DATA_CARD.md).
 
 ## Metrics
 

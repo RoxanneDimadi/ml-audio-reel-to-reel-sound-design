@@ -107,7 +107,7 @@ detector:
   # of MUSDB18 *train* songs (whole songs, seeded) join the clean class, val_fraction of them in
   # validation. The other train songs stay for the effects search; test songs are never used.
   extra_clean:
-    musdb_train_fraction: 0.0
+    musdb_train_fraction: 0.5
     val_fraction: 0.2
   # Zero-shot CLAP: scores clips by comparing CLAP audio embeddings with these text prompts,
   # with no training. Reported beside the detectors as a reference point only.

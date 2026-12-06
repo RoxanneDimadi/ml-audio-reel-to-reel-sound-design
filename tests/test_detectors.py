@@ -243,7 +243,8 @@ def test_song_roles_keep_songs_whole_and_test_untouched(cfg) -> None:
             "split": ["train"] * 80 + ["test"] * 4,
         }
     )
-    assert set(musdb.song_roles(df, cfg)) == {"search", "test"}  # off by default
+    cfg["detector"]["extra_clean"]["musdb_train_fraction"] = 0.0
+    assert set(musdb.song_roles(df, cfg)) == {"search", "test"}  # switched off
     cfg["detector"]["extra_clean"].update(musdb_train_fraction=0.5, val_fraction=0.2)
     role = musdb.song_roles(df, cfg)
     assert (role[df["split"] == "test"] == "test").all()

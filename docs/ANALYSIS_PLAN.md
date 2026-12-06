@@ -34,11 +34,11 @@ No model is trained until `tapefool data-quality` passes. It checks, on the raw 
 | RQ1 headline metrics | Aalto `test` split, Akai inputs and targets; evaluated **once** | `cv_group` |
 | Emulation check (H1d) | Aalto `test` targets of each CHOWTape emulation (`chowtape`, `chowtape_wowflutter`) vs. Akai targets | `cv_group` |
 | Negative-only check (H1c) | Unprocessed MUSDB18 excerpts, `train` and `test` reported separately | `song` |
-| Random chains, Optuna, ablation (H2a) | MUSDB18 `train` songs only | `song` |
+| Random chains, Optuna, ablation (H2a) | The 50 MUSDB18 `train` songs not used by the detectors | `song` |
 | Fool test, transfer (H2b, H2c) | MUSDB18 `test` songs only; touched **once** | `song` |
 | Listening test (RQ3) | MUSDB18 `test` (clean, chain, CHOWTape plugin); Aalto `test` (Akai input and target) | clip, reported per listener |
 
-MUSDB18 audio is **never** used to train a detector. The tape class has no MUSDB18 material, so adding MUSDB18 as "clean" would teach the detector "MUSDB18 = clean."
+Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in validation) are extra **clean** examples for the detectors (`detector.extra_clean`). The first training run (2026-12-06, before any test data was touched) showed why: with only Aalto inputs as clean, every detector called 62 to 98% of clean MUSDB18 songs tape, because it had learned "unlike the Aalto inputs" rather than tape. The other 50 train songs are used only by the effects search, and the 50 test songs only by the fool test and the listening test, so neither is ever seen by a detector. Risk, reported: the detector could learn "MUSDB18-style music = clean"; the effects search shows whether processing can still move it. See DECISIONS.md entry 43.
 
 ## 4. Primary and secondary metrics
 

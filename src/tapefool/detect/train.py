@@ -2,7 +2,9 @@
 
 For every embedder listed in ``cache/embeddings/index.json``:
 
-1. **Train** on the Aalto ``train`` split, Akai clips only (clean input = 0, Akai output = 1).
+1. **Train** on the Aalto ``train`` split, Akai clips only (clean input = 0, Akai output = 1), plus
+   the MUSDB18 train songs picked by ``detector.extra_clean`` as extra clean examples (their own
+   ``musdb/<song>`` groups; a share of them joins validation).
    ``StandardScaler`` → L2 ``LogisticRegression`` (``class_weight: balanced``). C is tuned over
    ``detector.C_grid`` by ``GroupKFold`` on ``detector.group_col`` (``cv_group``: recording + 60 s
    block, shared by the clean and tape versions), so neighbouring clips and the two versions of a

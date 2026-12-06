@@ -59,11 +59,11 @@ A goal of this project is to expand my familiarity with reverse-engineering mixi
 | Akai pairs, train and validation folders | Train the detector (clean input = not tape, Akai output = tape) and select it |
 | Akai pairs, test folder | Grade the detector once on clips it never saw |
 | CHOWTape outputs, test folder | Check whether a popular tape emulation passes as real tape; the plain and wow/flutter versions are reported separately |
-| MUSDB18 train songs (100) | Optuna and random-chain effects search |
+| MUSDB18 train songs (100) | Half: extra clean examples for the detectors. Half: Optuna and random-chain effects search |
 | MUSDB18 test songs (50) | Fool test (best chain applied once) and listening-test songs |
 
 **Rules that protect the results:**
-- MUSDB18 isn't used to train a detector, since then it would probably learn MUSDB18 files are not tape-recorded.
+- Half of the MUSDB18 train songs are extra clean examples for the detectors: trained on Aalto inputs alone, they called most ordinary songs tape. The effects search uses the other half, and the test songs are never seen by a detector.
 - Splits are the dataset's own folders. There is no random `train_test_split`; the Akai data is 8 long recordings cut into contiguous 60-second blocks, and cross-validation (`GroupKFold`) and bootstrap intervals resample whole blocks, not single clips. Train, validation and test never share a recording.
 - A blocking `data-quality` stage checks duplicates by audio content, missing and unpaired files, NaN/inf values, formats and class balance before any modeling.
 - Every clip is loudness-normalized to −23 LUFS so level cannot act as a feature (hopefully).
