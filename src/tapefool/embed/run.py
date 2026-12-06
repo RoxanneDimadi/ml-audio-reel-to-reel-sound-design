@@ -49,6 +49,8 @@ def spec_hash(cfg: Config, spec: dict[str, Any]) -> str:
         "audio": cfg["audio"],
         "loudness": cfg["loudness"],
         "embed": cfg.get("embed", {}),
+        # Which channel the Aalto clips were cut from changes the audio, so it invalidates the cache
+        "aalto_channel": cfg.get_path("aalto.audio_channel", 0),
     }
     blob = json.dumps(payload, sort_keys=True, default=str).encode()
     return hashlib.sha256(blob).hexdigest()[:12]
