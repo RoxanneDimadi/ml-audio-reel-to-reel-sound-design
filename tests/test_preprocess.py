@@ -145,6 +145,7 @@ def test_new_music_split_keeps_passages_apart(repo_root) -> None:
     from tapefool.data.aalto import resplit
 
     cfg = load_config(repo_root / "configs/default.yaml", env_file=None)
+    cfg["aalto"]["split_mode"] = "new_music"
     rows = []
     for folder, pair in (("train", "a/train/0"), ("train", "a/train/1"), ("val", "a/val/2")):
         for t in range(0, 900, 5):
