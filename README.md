@@ -192,13 +192,13 @@ Full tables with 95% bootstrap CIs and baselines are written to `outputs/REPORT.
 |---|---|---|
 | 1 | Environment and scaffold | done |
 | 2 | Analysis plan and metrics definitions | done |
-| 3 | Download, inspect, data quality | code done; data downloading |
-| 4 | Preprocessing (align, segment, normalize, manifests) | code done; run on the real data |
-| 5 | Embeddings + detectors | code done; run on the real data |
-| 6 | Test evaluation (RQ1) | code done |
-| 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | code done |
-| 8 | Listening kit + analysis (RQ3) | code done |
-| 9 | Report + test run | code done; full run on the laptop next |
+| 3 | Download, inspect, data quality | done |
+| 4 | Preprocessing (align, segment, normalize, manifests) | done (left channel only) |
+| 5 | Embeddings + detectors | done (leak-free split) |
+| 6 | Test evaluation (RQ1) | done |
+| 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | done; fool test re-run with the CHOW Tape plugin |
+| 8 | Listening kit + analysis (RQ3) | kit being built; listening test next |
+| 9 | Report + test run | test run done; final report after the listening test |
 
 ## References
 

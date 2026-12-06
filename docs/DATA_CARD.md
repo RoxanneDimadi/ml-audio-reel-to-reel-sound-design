@@ -10,7 +10,7 @@ Composition is from `inspect` and `data-quality`.
 | Link | https://zenodo.org/records/8085482 (DOI 10.5281/zenodo.8085482) | https://zenodo.org/records/3338373 |
 | Archives | `neural-tape-audio_AKAI.tar` (11.5 GB, md5 `71d03a5339f3276223ec293effe0e161`), `neural-tape-audio_CHOWTAPE.tar` (9.5 GB, md5 `c7f13311ede24e0f1e9ff75e129d8c99`) | `musdb18hq.zip` (22.7 GB) |
 | License | CC BY 4.0, attribution required | Non-commercial, educational use only; MedleyDB tracks CC BY-NC-SA 4.0 |
-| Role | Detector training (Train + Val folders), selection and evaluation (first and second halves of each part of the Test folder's new music); CHOWTape emulation check | Effects search (100 train songs); fool test and listening stimuli (50 test songs) |
+| Role | Detector training (Train + Val folders), selection and evaluation (first and second halves of each part of the Test folder's new music); CHOWTape emulation check | Extra clean examples for the detectors (40 train songs, 10 more in validation); effects search (the other 50 train songs); fool test and listening stimuli (50 test songs) |
 
 ## Composition
 
