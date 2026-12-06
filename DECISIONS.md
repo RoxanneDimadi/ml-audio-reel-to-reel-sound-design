@@ -57,5 +57,5 @@ Every place where the implementation differs from the build spec, or where the s
 - ~~Aalto folder casing, sample rates, mono vs. stereo, and how tape configuration appears in subset names~~ Resolved in step 3: see `outputs/data_report.md` and entries 24 and 25.
 - Whether AFx-Rep weights download automatically via `load_param_model`, and the exact `get_param_embeds` signature (step 5). The current wrapper in `embed/afxrep.py` is unverified.
 - CLAP input-length handling for 5-second clips (step 5).
-- CHOWTape VST3 parameter names in the installed version (step 7).
-- Whether the primary detector's FPR on unprocessed MUSDB18 is above 50%, or P(tape) is near zero for every song (step 6); flag prominently if so.
+- ~~CHOWTape VST3 parameter names in the installed version (step 7).~~ Resolved: CHOW Tape Model 2.11.4 has 54 parameters, listed by `plugin-info` in `outputs/plugins/chowtape_default_params.txt`; the `chowtape_default` preset uses its defaults.
+- ~~Whether the search detector's FPR on unprocessed MUSDB18 is above 50%, or P(tape) is near zero for every song (step 6).~~ Resolved: CLAP calls 2.6% of the search songs and 0% of the test songs tape, with P(tape) not uniformly zero; no flag.
