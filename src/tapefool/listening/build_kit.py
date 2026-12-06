@@ -35,7 +35,7 @@ import soundfile as sf
 
 from tapefool.config import Config
 from tapefool.data.aalto import MANIFEST as AALTO_MANIFEST
-from tapefool.data.aalto import audio_channel, find_pairs, read_window, test_window_start
+from tapefool.data.aalto import audio_channel, find_pairs, read_window, test_segments
 from tapefool.data.musdb import load_excerpt
 from tapefool.effects.chain import apply_chain
 from tapefool.effects.plugin import PluginUnavailable, apply_preset, load_preset, preset
@@ -71,7 +71,7 @@ def raw_windows(
     seconds: float,
     cfg: Config,
     rng: np.random.Generator,
-    min_start_s: float = 0.0,
+    segments: list[tuple[float, float]] | None = None,
 ) -> list[np.ndarray]:
     """``n`` non-silent, non-overlapping windows at random places in one long recording."""
     sr = int(cfg.get_path("audio.base_sr"))
@@ -79,8 +79,16 @@ def raw_windows(
     silence = float(cfg.get_path("audio.silence_rms_dbfs"))
     with sf.SoundFile(str(path)) as f:
         total = int(f.frames * sr / f.samplerate)
-        first = int(min_start_s * sr)
-        starts = np.arange(first, max(first + 1, total - frames), frames)
+        starts = np.arange(0, max(1, total - frames), frames)
+        if segments:
+            starts = np.array(
+                [
+                    s
+                    for s in starts
+                    if any(a * sr <= s and s + frames <= b * sr for a, b in segments)
+                ],
+                dtype=int,
+            )
         rng.shuffle(starts)
         out = []
         for s in starts:
@@ -98,13 +106,13 @@ def spread(
     seconds: float,
     cfg: Config,
     rng: np.random.Generator,
-    min_start_s: float = 0.0,
+    segments: list[tuple[float, float]] | None = None,
 ):
     """``n`` windows spread as evenly as possible over several recordings."""
     if not paths:
         return []
     per = -(-n // len(paths))
-    clips = [(p, x) for p in paths for x in raw_windows(p, per, seconds, cfg, rng, min_start_s)]
+    clips = [(p, x) for p in paths for x in raw_windows(p, per, seconds, cfg, rng, segments)]
     idx = rng.permutation(len(clips))[:n]
     return [clips[i] for i in idx]
 
@@ -144,7 +152,7 @@ def build_clips(cfg: Config, rng: np.random.Generator) -> list[dict[str, Any]]:
     pairs = [p for p in find_pairs(cfg) if p.split == "test"]
     # Only the test window of the Test-folder recordings (aalto.split_mode: new_music); the
     # time offset of the tape output (a few hundred ms) is small next to the gap.
-    t0 = test_window_start(cfg, pd.read_parquet(cfg.path("work") / AALTO_MANIFEST))
+    t0 = test_segments(cfg, pd.read_parquet(cfg.path("work") / AALTO_MANIFEST))  # test ranges
     chain = None
     if "optuna_chain" in groups:
         best = cfg.path("outputs") / "rq2/best_chain.json"

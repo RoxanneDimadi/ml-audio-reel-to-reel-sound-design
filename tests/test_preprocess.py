@@ -146,6 +146,7 @@ def test_new_music_split_keeps_passages_apart(repo_root) -> None:
 
     cfg = load_config(repo_root / "configs/default.yaml", env_file=None)
     cfg["aalto"]["split_mode"] = "new_music"
+    cfg["aalto"]["new_music_split"]["segments"] = None
     rows = []
     for folder, pair in (("train", "a/train/0"), ("train", "a/train/1"), ("val", "a/val/2")):
         for t in range(0, 900, 5):
@@ -166,3 +167,30 @@ def test_new_music_split_keeps_passages_apart(repo_root) -> None:
     assert (groups == 1).all()  # no 60 s block in two splits
     # the same passage at both speeds and in CHOWTape gets one split
     assert new.groupby("start_s")["split"].nunique().max() == 1
+
+
+def test_new_music_segments_split_by_part(repo_root) -> None:
+    from tapefool.config import load_config
+    from tapefool.data.aalto import resplit, test_segments
+
+    cfg = load_config(repo_root / "configs/default.yaml", env_file=None)
+    cfg["aalto"]["split_mode"] = "new_music"
+    cfg["aalto"]["new_music_split"]["segments"] = [
+        {"split": "val", "start_s": 0, "end_s": 150, "part": "collage"},
+        {"split": "test", "start_s": 152, "end_s": 298.5, "part": "collage"},
+        {"split": "val", "start_s": 300, "end_s": 600, "part": "continuous"},
+        {"split": "test", "start_s": 605, "end_s": 900, "part": "continuous"},
+    ]
+    rows = [
+        {"pair_id": "b/test/3", "split": "test", "source": s, "start_s": float(t), "cv_group": "x"}
+        for t in range(0, 900, 5)
+        for s in ("akai", "akai_input")
+    ]
+    df = resplit(pd.DataFrame(rows), cfg)
+    got = df.groupby(["split", "part"]).size() // 2
+    assert got[("val", "collage")] == 30 and got[("test", "collage")] == 28
+    assert got[("val", "continuous")] == 60 and got[("test", "continuous")] == 59
+    assert set(df.loc[df["split"] == "gap", "start_s"]) == {150.0, 295.0, 600.0}
+    groups = df[df["split"] != "gap"].groupby("cv_group")["split"].nunique()
+    assert (groups == 1).all()
+    assert test_segments(cfg, df) == [(152.0, 298.5), (605.0, 900.0)]

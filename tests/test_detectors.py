@@ -46,6 +46,7 @@ def cfg(clean_env: Path, repo_root: Path):
     c["detector"]["cv_folds"] = 3
     c["search"]["detector"] = "primary"  # only mel_baseline is trained here
     c["aalto"]["new_music_split"]["gap_seconds"] = 0  # synthetic Test recordings are 20 s
+    c["aalto"]["new_music_split"]["segments"] = None  # cut the synthetic Test music in half
     c["tracking"]["mlflow_uri"] = f"sqlite:///{clean_env}/mlruns/mlflow.db"
     c["tracking"]["artifact_root"] = str(clean_env / "mlruns/artifacts")
     return c

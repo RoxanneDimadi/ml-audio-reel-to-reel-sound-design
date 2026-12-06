@@ -335,25 +335,44 @@ def resplit(clips: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     df.loc[old, "split"] = "train"
     df.loc[old, "cv_group"] = "train_music/b" + block[old]
     new = df["folder_split"] == "test"
+    starts = df["start_s"]
+    df.loc[new, "cv_group"] = "test_music/b" + block[new]
+    if ns.get("segments"):
+        # Explicit segments of the Test-folder music, e.g. at source-clip boundaries. A clip goes
+        # to a segment's split only if it lies wholly inside it; everything else is "gap".
+        df.loc[new, "split"] = "gap"
+        df["part"] = ""
+        for seg in ns["segments"]:
+            a, b = float(seg["start_s"]), float(seg["end_s"])
+            inside = new & (starts >= a) & (starts + clip_s <= b)
+            df.loc[inside, "split"] = str(seg["split"])
+            df.loc[inside, "part"] = str(seg.get("part", ""))
+            label = f"test_music/{seg.get('part', '')}/{seg['split']}/b"
+            df.loc[inside, "cv_group"] = label + block[inside]
+        return df
     akai_end = df[new & df["source"].isin(["akai", "akai_input"])].groupby("pair_id")["start_s"]
     end = float(akai_end.max().median()) + clip_s if len(akai_end) else 0.0
     # An explicit cut (seconds, placed at a source-clip boundary) wins over the fraction
     cut = float(ns["cut_seconds"]) if ns.get("cut_seconds") else float(ns["val_fraction"]) * end
-    starts = df["start_s"]
     df.loc[new & (starts + clip_s <= cut), "split"] = "val"
     df.loc[new & (starts + clip_s > cut) & (starts < cut + float(ns["gap_seconds"])), "split"] = (
         "gap"
     )
     df.loc[new & (starts >= cut + float(ns["gap_seconds"])), "split"] = "test"
-    df.loc[new, "cv_group"] = "test_music/b" + block[new]
     return df
 
 
-def test_window_start(cfg: Config, clips: pd.DataFrame) -> float:
-    """First second of the test window inside Test-folder recordings (0 in ``folders`` mode)."""
+def test_segments(cfg: Config, clips: pd.DataFrame) -> list[tuple[float, float]]:
+    """Time ranges (s) of the Test-folder recordings that belong to the test split."""
+    if cfg.get_path("aalto.split_mode", "folders") == "folders":
+        return [(0.0, float("inf"))]
+    ns = cfg.get_path("aalto.new_music_split")
+    if ns.get("segments"):
+        return [(float(s["start_s"]), float(s["end_s"])) for s in ns["segments"]
+                if s["split"] == "test"]  # fmt: skip
     df = resplit(clips, cfg)
-    t = df[(df["split"] == "test") & (df.get("folder_split", df["split"]) == "test")]
-    return float(t["start_s"].min()) if len(t) and "folder_split" in df else 0.0
+    t = df[(df["split"] == "test") & (df["folder_split"] == "test")]
+    return [(float(t["start_s"].min()), float("inf"))] if len(t) else []
 
 
 def run(cfg: Config) -> None:

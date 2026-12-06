@@ -88,6 +88,8 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 
 - Post-test finding (DECISIONS 44): the Akai validation inputs are the same music as the training inputs, so validation scores and thresholds are optimistic; the test piece is the only new music. Reported as a limitation; the test is not re-run.
 
+- Redo (DECISIONS 45 and 47): Aalto clips use the left channel only (the right channel is a sync-pulse track). Training uses all Akai Train and Val recordings (one source program); the Test-folder program is split into validation and test, each half of the 5-minute collage and of the 10-minute continuous piece, with test scores reported per part. Validation and test share no collage clips but do share the continuous piece (different passages).
+
 ## 9. Ground truth (Muller et al., CHI 2019)
 
 "Tape" means "went through this Akai 4000D machine" (or the CHOWTape emulation, for evaluation only). Every labeling and processing choice is in `configs/default.yaml` and `DECISIONS.md`; the report places each step on Muller et al.'s scale (discovery, capture, curation, design, creation).

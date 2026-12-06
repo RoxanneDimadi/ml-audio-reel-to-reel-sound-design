@@ -259,9 +259,16 @@ def run(cfg: Config) -> None:
     table = pd.DataFrame(rows)
 
     by_cfg = []
+    # Breakdowns: each tape configuration, and each part of the test music (e.g. collage vs.
+    # continuous piece) when the split defines parts
+    subsets = [
+        (c, akai["tape_config"].to_numpy() == c) for c in sorted(akai["tape_config"].unique())
+    ]
+    if "part" in akai.columns:
+        parts = akai["part"].fillna("").to_numpy()
+        subsets += [(f"{pt} (both speeds)", parts == pt) for pt in sorted(set(parts)) if pt]
     for name, p in probs.items():
-        for cfg_name in sorted(akai["tape_config"].unique()):
-            mask = akai["tape_config"].to_numpy() == cfg_name
+        for cfg_name, mask in subsets:
             mm = all_metrics(y[mask], p[mask], dets[name].threshold, [0.05], 10)
             by_cfg.append(
                 {
@@ -441,7 +448,7 @@ def run(cfg: Config) -> None:
         )
     lines += [
         "",
-        "## By tape configuration",
+        "## By tape configuration and part of the test music",
         "",
         "| Model | Tape | Bal. acc. | ROC AUC | TPR | FPR |",
         "|---|---|---|---|---|---|",
