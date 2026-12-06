@@ -194,7 +194,63 @@ plugins:
   presets:
     - name: chowtape_default
       path: ${CHOWTAPE_VST3_PATH:-}
-      params: {}                    # empty = the plugin's own defaults
+      # CHOW Tape Model 2.11.4 defaults, pinned so a plugin update can't change the condition.
+      # compression_release is left out: its default (200.00 ms) is not one of the values the plugin accepts
+      # when set from outside (nearest 199.42 / 200.48 ms); it stays at the plugin's default.
+      params:
+        input_gain: 0.0
+        output_gain: 0.0
+        dry_wet: 100.0
+        input_filters_on_off: false
+        input_low_cut: 20.0
+        input_high_cut: 22000.0
+        input_cut_makeup: false
+        tone_on_off: true
+        tone_bass: 0.0
+        tone_treble: 0.0
+        tone_transition_frequency: 500.0
+        compression_on_off: false
+        compression_amount: 0.0
+        compression_attack: 5.0
+        tape_on_off: true
+        tape_drive: 0.5
+        tape_saturation: 0.5
+        tape_bias: 0.5
+        tape_mode: "NR4"
+        oversampling_factor: 2.0
+        oversampling_mode: "Min. Phase"
+        oversampling_factor_render: 2.0
+        oversampling_mode_render: "Min. Phase"
+        oversampling_render_like_real_time: true
+        loss_on_off: true
+        tape_speed: 15.0
+        tape_spacing: 0.1
+        tape_thickness: 0.1
+        playhead_gap: 1.0
+        azimuth: 0.0
+        wow_flutter_on_off: true
+        flutter_rate: 0.3
+        flutter_depth: 0.0
+        wow_rate: 0.25
+        wow_depth: 0.0
+        wow_variance: 0.0
+        wow_drift: 0.0
+        degrade_point1x: false
+        degrade_on_off: false
+        degrade_depth: 0.0
+        degrade_amount: 0.0
+        degrade_variance: 0.0
+        degrade_envelope: 0.0
+        chew_on_off: false
+        chew_depth: 0.0
+        chew_freq: 0.0
+        chew_variance: 0.0
+        mid_side_mode: false
+        stereo_balance: 0.0
+        stereo_makeup: true
+        mix_group: "N/A"
+        bypass: false
+        program: "Default"
     # - name: chowtape_by_ear
     #   path: ${CHOWTAPE_VST3_PATH:-}
     #   params: {<parameter name>: <value>, ...}
