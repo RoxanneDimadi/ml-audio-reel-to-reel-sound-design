@@ -14,6 +14,9 @@ from tapefool.detect import evaluate, train
 from tapefool.embed import run as embed_run
 from tapefool.fooltest import run as fooltest
 from tapefool.io_audio import write_audio
+from tapefool.listening import analyze as listening_analyze
+from tapefool.listening import build_kit
+from tapefool.report import build as report
 from tapefool.search import ablation, optuna_search, plugin_search, random_chains
 
 SR = 44100
@@ -158,6 +161,56 @@ def run_rq2(cfg, root: Path) -> None:
     (rq2 / "best_chain.json").write_text(json.dumps(best))
     with pytest.raises(fooltest.FoolTestLocked):
         fooltest.run(cfg)
+    run_rq3_and_report(cfg, root)
+
+
+def run_rq3_and_report(cfg, root: Path) -> None:
+    cfg["listening"].update(clips_per_condition=1, clip_seconds=4.0)
+    build_kit.run(cfg)
+    key = pd.read_csv(root / "outputs/rq3/key.csv")
+    assert sorted(key["condition"]) == sorted(cfg["listening"]["conditions"])
+    assert key["clip"].is_unique and key["detector_tape"].isin([True, False]).all()
+    stim = sorted((root / "listening_kit/stimuli").glob("*.wav"))
+    assert len(stim) == len(key)
+    page = (root / "listening_kit/listening_test.html").read_text()
+    assert all(c in page for c in key["clip"]) and "condition" not in page
+    chow = key[key["condition"] == "chowtape_plugin"]["origin"].iloc[0]
+    assert chow.startswith("aalto:")  # no plugin here, so the dataset clips stand in
+
+    listening_analyze.run(cfg)  # no sheets yet: explains what to do
+    assert "No response sheets" in (root / "outputs/rq3/rq3_report.md").read_text()
+
+    sheets = root / "listening_responses"
+    answers = np.where(key["condition"].isin(["akai_target", "optuna_chain"]), "tape", "digital")
+    pd.DataFrame({"clip": key["clip"], "answer": answers}).to_csv(sheets / "a.csv", index=False)
+    listening_analyze.run(cfg)
+    res = pd.read_csv(root / "outputs/rq3/listening_results.csv").set_index("condition")
+    assert res.loc["akai_target", "tape_rate"] == 1 and res.loc["akai_input", "tape_rate"] == 0
+    rq3 = json.loads((root / "outputs/rq3/rq3.json").read_text())["sheets"][0]
+    assert rq3["akai"]["balanced_accuracy"] == 1 and "H3a" in rq3 and "H3b" in rq3
+    with pytest.raises(build_kit.KitLocked):
+        build_kit.run(cfg)
+
+    report.run(cfg)
+    md = (root / "outputs/REPORT.md").read_text()
+    for part in ("## Flags", "| H1a |", "| H3b |", "RQ2", "Muller", "fool test"):
+        assert part in md
+
+
+def test_listening_sheet_rejects_bad_answers(tmp_path: Path) -> None:
+    key = pd.DataFrame({"clip": ["c1", "c2"], "condition": ["clean_musdb"] * 2,
+                        "detector_tape": [False, True]})  # fmt: skip
+    (tmp_path / "s.csv").write_text("clip,answer\nc1,maybe\nc2,tape\n")
+    with pytest.raises(ValueError, match="tape or digital"):
+        listening_analyze.read_sheet(tmp_path / "s.csv", key)
+    (tmp_path / "s.csv").write_text("clip,answer\nzzz,tape\n")
+    with pytest.raises(ValueError, match="not in key.csv"):
+        listening_analyze.read_sheet(tmp_path / "s.csv", key)
+
+
+def test_fade_ramps_both_ends() -> None:
+    y = build_kit.fade(np.ones(1000, np.float32), 1000, 50)
+    assert y[0] == 0 and y[-1] == 0 and y[500] == 1
 
 
 def test_select_never_picks_mel_as_second() -> None:

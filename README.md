@@ -126,10 +126,10 @@ Run these in order from the repository folder. Each step writes what the next on
 | 16 | RQ2: plugin parameters (optional) | `mise run plugin-info` | `uv run tapefool plugin-info` | built |
 | 17 | RQ2: tune a plugin (optional) | `mise run plugin-search` | `uv run tapefool plugin-search` | built |
 | 18 | RQ2: fool test on 50 unseen songs | `mise run fool-test` | `uv run tapefool fool-test` | built |
-| 19 | RQ3: build the listening clips | `mise run listening-kit` | `uv run tapefool listening-kit` | coming in build step 8 |
+| 19 | RQ3: build the listening clips | `mise run listening-kit` | `uv run tapefool listening-kit` | built |
 | 20 | RQ3: (you) listen and label the clips | — | — | you |
-| 21 | RQ3: score the labels | `mise run listening-analyze` | `uv run tapefool listening-analyze` | coming in build step 8 |
-| 22 | Final report | `mise run report` | `uv run tapefool report` | coming in build step 9 |
+| 21 | RQ3: score the labels | `mise run listening-analyze` | `uv run tapefool listening-analyze` | built |
+| 22 | Final report | `mise run report` | `uv run tapefool report` | built |
 
 **Without mise**, the same run in plain bash with uv:
 
@@ -197,8 +197,8 @@ Data findings from `inspect` and `data-quality` (class balance, duplicates, leak
 | 5 | Embeddings + detectors | code done; run on the real data |
 | 6 | Test evaluation (RQ1) | code done |
 | 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | code done |
-| 8 | Listening kit + analysis (RQ3) | |
-| 9 | Report + test run | |
+| 8 | Listening kit + analysis (RQ3) | code done |
+| 9 | Report + test run | code done; full run on the laptop next |
 
 ## References
 
