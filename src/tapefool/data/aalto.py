@@ -337,7 +337,8 @@ def resplit(clips: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     new = df["folder_split"] == "test"
     akai_end = df[new & df["source"].isin(["akai", "akai_input"])].groupby("pair_id")["start_s"]
     end = float(akai_end.max().median()) + clip_s if len(akai_end) else 0.0
-    cut = float(ns["val_fraction"]) * end
+    # An explicit cut (seconds, placed at a source-clip boundary) wins over the fraction
+    cut = float(ns["cut_seconds"]) if ns.get("cut_seconds") else float(ns["val_fraction"]) * end
     starts = df["start_s"]
     df.loc[new & (starts + clip_s <= cut), "split"] = "val"
     df.loc[new & (starts + clip_s > cut) & (starts < cut + float(ns["gap_seconds"])), "split"] = (

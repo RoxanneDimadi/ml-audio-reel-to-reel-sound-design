@@ -42,7 +42,7 @@ aalto:
   # program, re-recorded) for training; the Test folder's different music is split in time into
   # validation and test with a gap between them (see DECISIONS.md).
   split_mode: folders
-  new_music_split: {val_fraction: 0.5, gap_seconds: 60}
+  new_music_split: {val_fraction: 0.5, cut_seconds: null, gap_seconds: 60}
   max_minutes_per_recording: null  # null = whole recording; configs/test_run.yaml caps it
   # Lag between input and target, measured at n_probes evenly spaced windows; the median is used.
   # Correlation is on a band-passed copy (band_hz) so tape hiss and treble loss don't hide the match.
