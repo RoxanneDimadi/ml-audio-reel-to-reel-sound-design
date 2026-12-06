@@ -183,7 +183,7 @@ Full tables with 95% bootstrap CIs and baselines are written to `outputs/REPORT.
 
 - **Data:** `data-quality` passed (no missing or unpaired files, balanced classes). It found that the Akai Train and Val folders are the same music re-recorded, which is why the split uses the Test-folder music for validation and test (DECISIONS 44, 47).
 - **RQ1:** on the held-out half of the unseen Akai music, the mel baseline scores balanced accuracy 1.000, CLAP 0.918 [0.826, 0.981] and PANNs 0.526, against 0.5 for the dummies. CLAP calls none of the 50 clean MUSDB18 test songs tape; the mel baseline calls 15% tape. Neither catches the CHOWTape emulation (about 1% or less).
-- **RQ2:** added tape hiss explains most of what makes CLAP say "tape" (SHAP and ablation). The best Optuna chain makes CLAP call 90.5% [85.6, 93.8] of clean unseen test songs tape (0% unprocessed), and the mel baseline 100% (15% unprocessed). CHOW Tape at its default settings is scored beside it.
+- **RQ2:** added tape hiss explains most of what makes CLAP say "tape" (SHAP and ablation). The best Optuna chain makes CLAP call 90.5% [85.6, 93.8] of clean unseen test songs tape (0% unprocessed), and the mel baseline 100% (15% unprocessed). CHOW Tape at its default settings fools neither: CLAP calls 0% of its songs tape and the mel baseline 10% (below the 15% for unprocessed songs).
 - **RQ3:** pending the listening test.
 
 ## Build progress
@@ -196,8 +196,8 @@ Full tables with 95% bootstrap CIs and baselines are written to `outputs/REPORT.
 | 4 | Preprocessing (align, segment, normalize, manifests) | done (left channel only) |
 | 5 | Embeddings + detectors | done (leak-free split) |
 | 6 | Test evaluation (RQ1) | done |
-| 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | done; fool test re-run with the CHOW Tape plugin |
-| 8 | Listening kit + analysis (RQ3) | kit being built; listening test next |
+| 7 | Effects module, random chains, Optuna, ablation, fool test (RQ2) | done, with the CHOW Tape plugin |
+| 8 | Listening kit + analysis (RQ3) | kit built (40 clips); listening test next |
 | 9 | Report + test run | test run done; final report after the listening test |
 
 ## References
