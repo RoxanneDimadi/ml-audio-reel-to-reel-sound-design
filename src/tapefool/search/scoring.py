@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from tapefool.config import Config
-from tapefool.data.musdb import load_excerpt
+from tapefool.data.musdb import load_excerpt, song_roles
 from tapefool.effects.chain import apply_chain
 from tapefool.effects.space import Chain
 from tapefool.embed.base import build_embedder
@@ -80,7 +80,8 @@ class Pool:
 
 def load_pool(cfg: Config, split: str) -> Pool:
     df = pd.read_parquet(cfg.path("work") / MUSDB_MANIFEST)
-    df = df[df["split"] == split].reset_index(drop=True)
+    role = song_roles(df, cfg)
+    df = df[(df["split"] == split) & role.isin(["search", "test"])].reset_index(drop=True)
     if df.empty:
         raise RuntimeError(f"No MUSDB18 {split} excerpts; run `tapefool prepare-musdb`")
     rows = list(df.itertuples())

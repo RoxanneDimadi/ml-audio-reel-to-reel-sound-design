@@ -103,6 +103,12 @@ detector:
   fixed_threshold: 0.5
   calibration: none                 # none | platt | isotonic (fit on val only, if ECE is poor)
   ece_poor_above: 0.05
+  # Extra clean examples so the detectors learn tape, not "unlike the Aalto inputs": this share
+  # of MUSDB18 *train* songs (whole songs, seeded) join the clean class, val_fraction of them in
+  # validation. The other train songs stay for the effects search; test songs are never used.
+  extra_clean:
+    musdb_train_fraction: 0.0
+    val_fraction: 0.2
   # Zero-shot CLAP: scores clips by comparing CLAP audio embeddings with these text prompts,
   # with no training. Reported beside the detectors as a reference point only.
   zero_shot_clap:

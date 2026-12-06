@@ -233,3 +233,37 @@ def test_zero_shot_prefers_tape_prompts(cfg, clean_env: Path) -> None:
              logit_scale=10.0)  # fmt: skip
     p = train.zero_shot_proba(cfg, np.array([[1, 0, 0, 0], [0, 0, 1, 0]], np.float32))
     assert p[0] > 0.9 and p[1] < 0.1
+
+
+def test_song_roles_keep_songs_whole_and_test_untouched(cfg) -> None:
+    songs = [f"s{i:02d}" for i in range(20)]
+    df = pd.DataFrame(
+        {
+            "song": [s for s in songs for _ in range(4)] + ["t1"] * 4,
+            "split": ["train"] * 80 + ["test"] * 4,
+        }
+    )
+    assert set(musdb.song_roles(df, cfg)) == {"search", "test"}  # off by default
+    cfg["detector"]["extra_clean"].update(musdb_train_fraction=0.5, val_fraction=0.2)
+    role = musdb.song_roles(df, cfg)
+    assert (role[df["split"] == "test"] == "test").all()
+    per_song = df.assign(role=role).groupby("song")["role"].nunique()
+    assert (per_song == 1).all()
+    counts = df.assign(role=role).drop_duplicates("song")["role"].value_counts()
+    assert counts["search"] == 10 and counts["detector_train"] == 8
+    assert counts["detector_val"] == 2
+    assert role.equals(musdb.song_roles(df, cfg))  # seeded
+
+
+def test_training_with_extra_clean_songs(cfg, clean_env: Path) -> None:
+    build_data(clean_env)
+    cfg["detector"]["extra_clean"].update(musdb_train_fraction=1.0, val_fraction=0.5)
+    quality.run(cfg)
+    aalto.run(cfg)
+    musdb.run(cfg)
+    embed_run.run(cfg)
+    train.run(cfg)
+    report_md = (clean_env / "outputs/models/val_report.md").read_text()
+    assert "Extra clean examples" in report_md
+    table = pd.read_csv(clean_env / "outputs/models/val_metrics.csv").set_index("model")
+    assert table.loc["mel_baseline", "roc_auc"] > 0.5

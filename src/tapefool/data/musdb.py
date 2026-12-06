@@ -46,6 +46,30 @@ def song_rng(seed: int, song: str) -> np.random.Generator:
     return np.random.default_rng([seed, zlib.crc32(song.encode("utf-8"))])
 
 
+def song_roles(df: pd.DataFrame, cfg: Config) -> pd.Series:
+    """Role of each excerpt: ``test``, ``search``, ``detector_train`` or ``detector_val``.
+
+    ``detector.extra_clean.musdb_train_fraction`` of the MUSDB18 *train* songs (seeded, whole
+    songs) become extra clean examples for the detectors; ``val_fraction`` of those go to
+    validation. The rest stay for the effects search. Test songs are never used by detectors.
+    """
+    ec = cfg.get_path("detector.extra_clean", {}) or {}
+    frac = float(ec.get("musdb_train_fraction", 0.0) or 0.0)
+    val_frac = float(ec.get("val_fraction", 0.0) or 0.0)
+    role = pd.Series(np.where(df["split"] == "train", "search", "test"), index=df.index)
+    songs = sorted(df.loc[df["split"] == "train", "song"].unique())
+    n_det = int(round(frac * len(songs)))
+    if n_det == 0:
+        return role
+    rng = np.random.default_rng([int(cfg["seed"]), zlib.crc32(b"detector_songs")])
+    picked = [songs[i] for i in rng.permutation(len(songs))[:n_det]]
+    n_val = int(round(val_frac * n_det))
+    val, tr = set(picked[:n_val]), set(picked[n_val:])
+    role[df["song"].isin(tr) & (df["split"] == "train")] = "detector_train"
+    role[df["song"].isin(val) & (df["split"] == "train")] = "detector_val"
+    return role
+
+
 def pick_songs(dirs: list[Path], cap: int | None, seed: int, split: str) -> list[Path]:
     if not cap or cap >= len(dirs):
         return dirs
@@ -128,7 +152,7 @@ def run(cfg: Config) -> None:
     print(md)
 
 
-__all__ = ["MusdbError", "load_excerpt", "pick_songs", "run", "song_rng"]
+__all__ = ["song_roles", "MusdbError", "load_excerpt", "pick_songs", "run", "song_rng"]
 
 
 def load_excerpt(

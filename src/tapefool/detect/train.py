@@ -40,6 +40,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from tapefool.config import Config
+from tapefool.data.musdb import song_roles
 from tapefool.detect.metrics import all_metrics, choose_threshold, negative_only_metrics
 from tapefool.detect.stats import grouped_bootstrap
 from tapefool.embed.run import AALTO_MANIFEST, MUSDB_MANIFEST, embed_dir
@@ -235,13 +236,40 @@ def run(cfg: Config) -> None:
     g_tr, g_va = tr[d["group_col"]].to_numpy(), va[d["group_col"]].to_numpy()
     musdb_path = cfg.path("work") / MUSDB_MANIFEST
     musdb = pd.read_parquet(musdb_path) if musdb_path.exists() else None
+    if musdb is not None:
+        musdb = musdb.assign(role=song_roles(musdb, cfg))
+    # Clean songs the detectors never see: the effects-search songs.
     mus_train_ids = (
-        musdb.loc[musdb["split"] == "train", "excerpt_id"].tolist() if musdb is not None else []
+        musdb.loc[musdb["role"] == "search", "excerpt_id"].tolist() if musdb is not None else []
     )
+    extra = {
+        part: musdb[musdb["role"] == f"detector_{part}"] if musdb is not None else pd.DataFrame()
+        for part in ("train", "val")
+    }
+    mus_ids = {part: df["excerpt_id"].tolist() for part, df in extra.items() if len(df)}
+    if mus_ids:
+        y_tr = np.concatenate([y_tr, np.zeros(len(extra["train"]), int)])
+        g_tr = np.concatenate([g_tr, ("musdb/" + extra["train"]["song"]).to_numpy()])
+        y_va = np.concatenate([y_va, np.zeros(len(extra["val"]), int)])
+        g_va = np.concatenate([g_va, ("musdb/" + extra["val"]["song"]).to_numpy()])
+    cfg_va = np.concatenate([va["tape_config"].to_numpy(), np.full(len(extra["val"]), "musdb")])
+
+    def features(name: str, part: str, aalto_df: pd.DataFrame) -> np.ndarray:
+        X = load_embeddings(cfg, name, "aalto", aalto_df["clip_id"].tolist())
+        if part in mus_ids:
+            X = np.vstack([X, load_embeddings(cfg, name, "musdb", mus_ids[part])])
+        return X
 
     out = cfg.path("outputs") / "models"
     out.mkdir(parents=True, exist_ok=True)
     rows, by_cfg, notes = [], [], []
+    if mus_ids:
+        notes.append(
+            f"Extra clean examples: {len(extra['train'])} MUSDB18 train excerpts in training, "
+            f"{len(extra['val'])} in validation ({extra['train']['song'].nunique()} + "
+            f"{extra['val']['song'].nunique()} songs); `musdb_train_fpr` uses only the "
+            f"{len(mus_train_ids)} excerpts of songs kept for the effects search."
+        )
     notes.append(
         f"Class balance: train {int(y_tr.sum())} tape / {int((1 - y_tr).sum())} clean; "
         f"val {int(y_va.sum())} tape / {int((1 - y_va).sum())} clean."
@@ -262,8 +290,8 @@ def run(cfg: Config) -> None:
         rows.append({"model": kind, "kind": "baseline", "threshold": 0.5, **m})
 
     for name in names:
-        X_tr = load_embeddings(cfg, name, "aalto", tr["clip_id"].tolist())
-        X_va = load_embeddings(cfg, name, "aalto", va["clip_id"].tolist())
+        X_tr = features(name, "train", tr)
+        X_va = features(name, "val", va)
         with mlflow_run(cfg, "train-detectors", run_name=name, embedder=name):
             search = fit_detector(X_tr, y_tr, g_tr, cfg)
             pipe = search.best_estimator_
@@ -315,8 +343,10 @@ def run(cfg: Config) -> None:
             )
             log_metrics({f"val_{k}": v for k, v in row.items() if isinstance(v, float)})
             joblib.dump(det, out / f"{name}.joblib")
-            for cfg_name in sorted(va["tape_config"].unique()):
-                mask = va["tape_config"].to_numpy() == cfg_name
+            for cfg_name in sorted(set(cfg_va)):
+                mask = cfg_va == cfg_name
+                if len(set(y_va[mask])) < 2:
+                    continue
                 mm = all_metrics(y_va[mask], det.proba(X_va[mask]), det.threshold, [0.05], 10)
                 by_cfg.append(
                     {
@@ -337,7 +367,11 @@ def run(cfg: Config) -> None:
         notes.append(f"{skipped} not trained: {why}")
     table = pd.DataFrame(rows)
     sel = select(table)
-    musdb_fpr = table.loc[table["model"] == sel["primary"], "musdb_train_fpr"]
+    musdb_fpr = (
+        table.loc[table["model"] == sel["primary"], "musdb_train_fpr"]
+        if "musdb_train_fpr" in table.columns
+        else pd.Series(dtype=float)
+    )
     flag_above = float(cfg.get_path("eval.musdb_fpr_flag_above"))
     if len(musdb_fpr) and pd.notna(musdb_fpr.iloc[0]) and musdb_fpr.iloc[0] > flag_above:
         notes.insert(
