@@ -45,7 +45,19 @@ def run_stage(name: str, config_path: str | None) -> None:
     stage.load()(cfg)
 
 
+def tolerate_unencodable_output() -> None:
+    """Replace characters the console cannot encode instead of crashing.
+
+    On Windows, output redirected to a file or pipe (``> stage.log``, ``| tee``) uses cp1252,
+    which has no ``≥``; a stage that prints its report would fail after doing its work.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    tolerate_unencodable_output()
     load_env()
     args = build_parser().parse_args(argv)
     logging.basicConfig(

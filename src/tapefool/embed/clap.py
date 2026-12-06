@@ -6,6 +6,7 @@ Also exposes text embeddings for the zero-shot prompts.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,21 @@ import numpy as np
 from tapefool.embed.base import Embedder, WeightsMissing
 
 IGNORABLE_KEYS = ("position_ids",)
+
+
+def import_laion_clap() -> Any:
+    """Import laion_clap without letting it read this program's command line.
+
+    ``laion_clap.training.data`` calls ``argparse.parse_args()`` at import time, so under
+    ``tapefool embed`` it rejects ``embed`` and exits. Hide the arguments while importing.
+    """
+    argv = sys.argv
+    sys.argv = argv[:1]
+    try:
+        import laion_clap
+    finally:
+        sys.argv = argv
+    return laion_clap
 
 
 def load_clap_weights(module: object, ckpt: Path) -> None:
@@ -53,8 +69,7 @@ class ClapMusic(Embedder):
                 f"{spec.get('checkpoint_url', 'https://huggingface.co/lukewys/laion_clap')} "
                 "to CLAP_CHECKPOINT_PATH; `tapefool fetch-models` does this."
             )
-        import laion_clap
-
+        laion_clap = import_laion_clap()
         self.model = laion_clap.CLAP_Module(
             enable_fusion=False, amodel=spec.get("amodel", "HTSAT-base"), device=device
         )
