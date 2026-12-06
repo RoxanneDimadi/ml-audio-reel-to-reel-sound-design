@@ -30,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 from tapefool.config import Config
+from tapefool.data.musdb import song_roles
 from tapefool.detect.metrics import all_metrics, negative_only_metrics
 from tapefool.detect.stats import delong_test, grouped_bootstrap, holm, mcnemar, wilson_ci
 from tapefool.detect.train import AKAI_SOURCES, load_embeddings, zero_shot_proba
@@ -263,8 +264,11 @@ def run(cfg: Config) -> None:
     musdb_rows = []
     if musdb_path.exists():
         mus = pd.read_parquet(musdb_path)
+        role = song_roles(mus, cfg)
         for split in ("train", "test"):
-            ids = mus.loc[mus["split"] == split, "excerpt_id"].tolist()
+            # Train songs the detectors trained or validated on are left out (detector.extra_clean).
+            ids = mus.loc[(mus["split"] == split) & role.isin(["search", "test"]), "excerpt_id"]
+            ids = ids.tolist()
             if not ids:
                 continue
             for name, det in dets.items():
@@ -384,6 +388,8 @@ def run(cfg: Config) -> None:
         lines += [
             "",
             "## Clean songs (unprocessed MUSDB18; all true negatives)",
+            "",
+            "Train rows use only the songs kept for the effects search, never seen by a detector.",
             "",
             "| Model | Split | FPR [95% Wilson CI] | Mean P(tape) |",
             "|---|---|---|---|",
