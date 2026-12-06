@@ -35,6 +35,8 @@ Because there are so few recordings, each one is cut into contiguous 60-second b
 
 ## Known gaps
 
+- **Validation is the same music as training.** The Akai train and val clean inputs are re-recordings of one source program (correlation about 0.91 between files), while the test input is different music (about 0.08), played at both tape speeds. So validation never measured new music, every detector scored about 1.000 there, and the validation thresholds did not transfer to the test piece. Found after the one-time test (DECISIONS 44); `data-quality` now flags such near-duplicates (`outputs/near_duplicates.csv`).
+
 - The "tape" clips are short musical passages through one consumer machine, not complete commercial songs recorded on tape. Results describe this machine's sound.
 - The dataset does not say exactly which SignalTrain passages went into the MiniPulse100 recordings. Duplicate content across pairs and speeds is checked by audio hash (`content_group`) in `data-quality`.
 - Only two test recordings, so test results describe two recordings and are reported per tape speed.

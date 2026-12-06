@@ -86,6 +86,8 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 - If the primary detector's `fpr` on unprocessed MUSDB18 is > 0.50, or P(tape) is near zero for every song, this is flagged at the top of the report. The effects search is only meaningful if clean songs score low but not uniformly zero. This is reported, not fixed by training on MUSDB18.
 - If AFx-Rep cannot load, RQ1 compares PANNs, CLAP and the mel baseline only.
 
+- Post-test finding (DECISIONS 44): the Akai validation inputs are the same music as the training inputs, so validation scores and thresholds are optimistic; the test piece is the only new music. Reported as a limitation; the test is not re-run.
+
 ## 9. Ground truth (Muller et al., CHI 2019)
 
 "Tape" means "went through this Akai 4000D machine" (or the CHOWTape emulation, for evaluation only). Every labeling and processing choice is in `configs/default.yaml` and `DECISIONS.md`; the report places each step on Muller et al.'s scale (discovery, capture, curation, design, creation).

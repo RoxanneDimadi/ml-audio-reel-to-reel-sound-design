@@ -91,6 +91,67 @@ def file_stats(path: Path, clip_level: float = 0.999) -> FileStats:
     )
 
 
+def _probe(
+    path: Path, starts_s: list[float], win_s: float, pad_s: float, sr: int
+) -> list[np.ndarray]:
+    """Mono windows (with ``pad_s`` margin either side) at ``sr``, for content comparison."""
+    from scipy.signal import resample_poly
+
+    out = []
+    with sf.SoundFile(str(path)) as f:
+        for st in starts_s:
+            a = max(0, int((st - pad_s) * f.samplerate))
+            f.seek(a)
+            x = f.read(int((win_s + 2 * pad_s) * f.samplerate), dtype="float32", always_2d=True)
+            x = np.nan_to_num(x.mean(axis=1))
+            out.append(resample_poly(x, sr, f.samplerate).astype(np.float32))
+    return out
+
+
+def near_duplicate_inputs(inputs: pd.DataFrame, cfg: Config) -> pd.DataFrame:
+    """Cross-split pairs of clean inputs that hold the same music without being identical files.
+
+    Byte-level hashing misses re-recordings or re-renders of the same material. Each input is
+    probed with ``quality.near_duplicate.window_s`` windows at fixed fractions of the shortest
+    file; for every pair of inputs in different splits, the best normalized cross-correlation
+    within ``max_lag_s`` is taken per window, and the median over windows is reported.
+    """
+    nd = cfg.get_path("quality.near_duplicate", {}) or {}
+    sr = int(nd.get("sr", 8000))
+    fracs = list(nd.get("positions", [0.1, 0.4, 0.7]))
+    rows = inputs.reset_index(drop=True)
+    if len(rows) < 2 or rows["split"].nunique() < 2:
+        return pd.DataFrame()
+    dur = float((rows["frames"] / rows["sr"]).min())
+    win = min(float(nd.get("window_s", 10.0)), dur / 4)
+    lag = min(float(nd.get("max_lag_s", 1.0)), dur / 8)
+    starts = [max(lag, f * (dur - win - lag)) for f in fracs]
+    probes = {i: _probe(Path(r.path), starts, win, lag, sr) for i, r in rows.iterrows()}
+    n_lag = int(lag * sr)
+    found = []
+    for i in range(len(rows)):
+        for j in range(i + 1, len(rows)):
+            if rows.loc[i, "split"] == rows.loc[j, "split"]:
+                continue
+            scores = []
+            for a, b in zip(probes[i], probes[j], strict=True):
+                ref = a[n_lag : len(a) - n_lag]
+                if len(ref) < 16 or len(b) < len(ref):
+                    continue
+                num = np.correlate(b, ref, mode="valid")
+                energy = np.convolve(b**2, np.ones(len(ref)), mode="valid")
+                denom = np.sqrt(energy * float(ref @ ref)) + 1e-12
+                scores.append(float(np.max(np.abs(num / denom))))
+            if scores:
+                found.append(
+                    {"a": f"{rows.loc[i, 'subset']}/{rows.loc[i, 'split']}/{rows.loc[i, 'number']}",
+                     "b": f"{rows.loc[j, 'subset']}/{rows.loc[j, 'split']}/{rows.loc[j, 'number']}",
+                     "split_a": rows.loc[i, "split"], "split_b": rows.loc[j, "split"],
+                     "corr": float(np.median(scores))}
+                )  # fmt: skip
+    return pd.DataFrame(found)
+
+
 def check_aalto(cfg: Config, rep: QualityReport) -> pd.DataFrame:
     a = cfg["aalto"]
     root = cfg.path("data") / a["raw_subdir"]
@@ -180,6 +241,17 @@ def check_aalto(cfg: Config, rep: QualityReport) -> pd.DataFrame:
             f"GROUP LEAKAGE: {len(leaked)} identical clean input(s) appear in more than one "
             "split. Training and test would share audio. See content_groups.csv."
         )
+    # Near-duplicates: the same music re-recorded or re-rendered (not byte-identical)
+    min_corr = float(cfg.get_path("quality.near_duplicate.min_corr", 0.5))
+    near = near_duplicate_inputs(inputs, cfg)
+    near_hits = near[near["corr"] >= min_corr] if len(near) else near
+    if len(near_hits):
+        splits = sorted({f"{r.split_a}/{r.split_b}" for r in near_hits.itertuples()})
+        rep.warnings.append(
+            f"NEAR-DUPLICATE CONTENT: {len(near_hits)} pair(s) of clean inputs in different splits "
+            f"hold the same music (correlation >= {min_corr}; splits {', '.join(splits)}). "
+            "Scores on those splits are not measured on new music. See near_duplicates.csv."
+        )
     target_dups = df[df["role"] == "target"].groupby("content_hash").size()
     if int((target_dups > 1).sum()):
         rep.warnings.append(f"{int((target_dups > 1).sum())} byte-identical target recordings")
@@ -201,6 +273,7 @@ def check_aalto(cfg: Config, rep: QualityReport) -> pd.DataFrame:
         "class_balance": balance.to_dict(orient="records"),
         "reused_inputs": n_dup_groups,
         "leaked_groups": list(leaked.index),
+        "near_duplicates": near.to_dict(orient="records") if len(near) else [],
         "clipped_files": clipped.sort_values("clipped_fraction", ascending=False)[
             ["subset", "split", "number", "role", "clipped_fraction"]
         ].to_dict(orient="records"),
@@ -294,6 +367,9 @@ def run(cfg: Config) -> None:
     out.mkdir(parents=True, exist_ok=True)
     if not groups.empty:
         groups.to_csv(out / "content_groups.csv", index=False)
+    near = pd.DataFrame(rep.sections.get("aalto", {}).get("near_duplicates", []))
+    if len(near):
+        near.to_csv(out / "near_duplicates.csv", index=False)
     payload = {"blocking": rep.blocking, "warnings": rep.warnings, **rep.sections}
     (out / "data_quality.json").write_text(
         json.dumps(payload, indent=2, default=str), encoding="utf-8"

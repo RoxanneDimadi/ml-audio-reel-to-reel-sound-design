@@ -88,6 +88,10 @@ embedders:
   - {name: clap_music, sr: 48000, checkpoint: "${CLAP_CHECKPOINT_PATH:-cache/models/music_audioset_epoch_15_esc_90.14.pt}", checkpoint_url: "https://huggingface.co/lukewys/laion_clap/resolve/main/music_audioset_epoch_15_esc_90.14.pt", amodel: HTSAT-base}
   - {name: afxrep, sr: 48000, optional: true}
 
+quality:
+  # Clean inputs in different splits that hold the same music (re-recordings, not identical files)
+  near_duplicate: {min_corr: 0.5, window_s: 10.0, max_lag_s: 1.0, positions: [0.1, 0.4, 0.7], sr: 8000}
+
 detector:
   classifier: logistic_regression
   group_col: cv_group               # GroupKFold unit: recording + contiguous 60 s block

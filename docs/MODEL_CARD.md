@@ -31,6 +31,8 @@ Aalto Magnetic Tape Recorder Dataset v1.1.0, Akai subsets, train split only, plu
 
 ## Limitations
 
+- Thresholds were chosen on validation audio that is the same music as the training audio, so they are tuned to familiar material. On the new test piece CLAP still ranks the tape copy above its clean input 96% of the time (ROC AUC 0.94), but at the validation cutoff it calls 40% of the clean input tape. The test piece is also darker (about 3 dB less energy above 8 kHz) than the training music.
+
 - Trained on one consumer tape machine and short passages; full songs are out of distribution.
 - Optimizing effects against the detector can find blind spots that people do not hear (Carlini & Wagner, 2018); the listening test (RQ3) checks this.
 - Loudness is normalized, so level cues are removed by design.
