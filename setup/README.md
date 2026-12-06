@@ -66,6 +66,8 @@ Open `.env` and check these values:
 | `CLAP_CHECKPOINT_PATH` | Where the LAION CLAP music checkpoint is saved | `./cache/models/…` |
 | `CHOWTAPE_VST3_PATH` | Path to the CHOW Tape Model VST3 (free from chowdsp.com), if installed; blank skips it. On Windows use the binary inside the bundle: `C:/Program Files/Common Files/VST3/CHOWTapeModel.vst3/Contents/x86_64-win/CHOWTapeModel.vst3` (pedalboard cannot load the bundle folder itself) | blank |
 
+**Optional: CHOW Tape plugin.** The fool test and the listening test score the free CHOW Tape Model plugin beside the Optuna chain. Download it from https://chowdsp.com/products.html#tape (or the releases of https://github.com/jatinchowdhury18/AnalogTapeModel), run the installer with VST3 ticked, keep the default location, and set `CHOWTAPE_VST3_PATH` as in the table above. Install it before `fool-test` and `listening-kit` (step 6); `plugin-info` should then list its 54 parameters. Without it, `fool-test` reports the preset as unavailable and the listening kit uses the dataset's CHOWTape recordings instead.
+
 The CLI reads `.env` itself. Variables you export in your shell take precedence over `.env`, and `.env` over `configs/default.yaml`.
 
 ## Step 5: Download model weights and re-check
