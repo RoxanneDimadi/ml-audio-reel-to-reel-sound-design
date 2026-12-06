@@ -8,7 +8,7 @@ Positive class = **tape**. Metric names refer to [`METRICS.md`](METRICS.md).
 |---|---|---|
 | RQ1 Detection | How accurately can a frozen pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | **H1a** The primary detector reaches `balanced_accuracy` ≥ 0.90 on the Aalto test split. **H1b** It beats the `mel_baseline` detector on `roc_auc` (DeLong). **H1c** Its `fpr` on unprocessed MUSDB18 test excerpts is < 0.10. **H1d** Its `tpr` on CHOWTape test clips is lower than its `tpr` on Akai test clips, for each of the two CHOWTape emulations (plain and wow/flutter), reported separately. |
 | RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and does the best chain generalize to unseen songs and a second detector? | **H2a** In the random-chain study, low-pass/high-shelf rolloff and saturation have the two largest mean \|SHAP\| values; reverb ranks in the bottom half. **H2b** On the 50 MUSDB18 test songs, the best chain raises the primary detector's `fpr` (fool rate) from < 0.10 to > 0.70. **H2c** The second detector's `fpr` also rises significantly (partial transfer), but less than the primary's. |
-| RQ3 Perception | Does it sound the same to the human ear? | **H3a** Listeners label `optuna_chain` clips as tape less often than the search detector does. **H3b** The listener-vs-detector gap is smaller for `chowtape_plugin` than for `optuna_chain`. |
+| RQ3 Perception | Does it sound the same to the human ear? | **H3a** Responses label `optuna_chain` clips as tape less often than the search detector does. **H3b** The response-vs-detector gap is smaller for `chowtape_plugin` than for `optuna_chain`. |
 
 ## 2. Data quality gate and grouping (before any modeling)
 
@@ -46,7 +46,7 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 |---|---|---|
 | RQ1 | `balanced_accuracy` on the Aalto test split (at the validation threshold); model comparison by `roc_auc` | `tpr`, `fpr`, `tnr`, `precision`, `npv`, `f1`, `mcc`, `cohen_kappa`, `pr_auc`, `eer`, `tpr_at_fpr_{1,5,10}`, `log_loss`, `brier`, `ece`; breakdown by `tape_speed_ips` and `tape_config` |
 | RQ2 | `delta_fpr` (fool rate after − before) on MUSDB18 test excerpts, search detector (`search.detector`, CLAP) | `fpr` with Wilson CI, mean/median P(tape), paired P(tape) shift, second-detector `fpr`; surrogate `r2`, `rmse`, `mae`; mean \|SHAP\| per effect; ablation drops |
-| RQ3 | Each listener's "tape" rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-listener, per-condition rates with Wilson CIs over clips; each listener's accuracy on the Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa for each listener vs. the detector |
+| RQ3 | Each response sheet's "tape" rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-sheet, per-condition rates with Wilson CIs over clips; each listener's accuracy on the Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa for each listener vs. the detector |
 
 ## 5. Decision rules
 
@@ -58,7 +58,7 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 - **Multiple comparisons:** Holm-Bonferroni within each family:
   - F1: pairwise detector comparisons on the Aalto test split (DeLong for `roc_auc`, McNemar for classifications).
   - F2: fool-test comparisons, {chain, CHOWTape plugin} × {search detector, second detector} vs. unprocessed (McNemar and Wilcoxon).
-  - F3: per-response-sheet tests (exact binomial vs. 0.5 per condition, exact McNemar listener vs. detector).
+  - F3: per-response-sheet tests (exact binomial vs. 0.5 per condition, exact McNemar response vs. detector).
 - **Confidence intervals:** bootstrap 95% percentile intervals (2,000 iterations) resampling blocks (`cv_group`) or songs; Wilson intervals for single proportions.
 - **Effect sizes:** reported for every test (AUC difference, `delta_fpr`, rank-biserial r, odds ratios).
 
@@ -73,8 +73,8 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 | H2a | Mean \|SHAP\| ranking from the surrogate (only if surrogate CV `r2` > mean baseline) | Rolloff and saturation ranked 1–2; reverb in the bottom half |
 | H2b | McNemar (unprocessed vs. chain classifications) and Wilcoxon signed-rank on paired P(tape) (family F2) | Holm-adjusted p < 0.05, `fpr` before < 0.10, after > 0.70 |
 | H2c | Same tests on the second detector | Second-detector `fpr` rises significantly; its `delta_fpr` < primary's |
-| H3a | Per listener: tape rate on `optuna_chain` clips vs. the detector's tape rate on the same clips (Wilson CIs over clips; exact McNemar) | Each listener's tape rate falls below the detector's |
-| H3b | Per listener: gap (detector rate − listener rate) for `chowtape_plugin` vs. `optuna_chain` | Each listener shows a smaller gap for CHOWTape |
+| H3a | Per response sheet: tape rate on `optuna_chain` clips vs. the detector's tape rate on the same clips (Wilson CIs over clips; exact McNemar) | Each listener's tape rate falls below the detector's |
+| H3b | Per response sheet: gap (detector rate − response rate) for `chowtape_plugin` vs. `optuna_chain` | Each response sheet shows a smaller gap for CHOWTape |
 
 ## 7. What counts as "generalizes"
 

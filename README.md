@@ -21,7 +21,7 @@ This project trains a classifier on top of frozen pretrained audio models to det
 |---|---|---|
 | RQ1 Detection | How accurately can a pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | The best model reaches ≥ 90% balanced accuracy on never seen Akai clips, beats the average log-mel baseline, keeps the false-positive rate on clean songs under 10%, and catches CHOWTape clips less often than real tape. |
 | RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and can the best chain fool a second detector? | High-frequency rolloff and saturation explain most of the rise in P(tape). On 50 unseen songs the optimized chain raises the false-positive rate (the "fool rate") from < 10% to > 70%, and partly transfers to a second detector. |
-| RQ3 Perception | Does it sound the same to humans? | Listeners are also fooled by the effects chain. |
+| RQ3 Perception | Does it sound the same to the human ear? | People call the chain's clips tape less often than the detector does. |
 
 
 ## Background
@@ -163,7 +163,7 @@ Shortcuts: `uv run tapefool all` runs every stage in order; `uv run tapefool all
 
 ### Plugin presets
 
-Any VST3/AU plugin can be scored as its own condition. Add named presets under `plugins.presets` in `configs/default.yaml` (plugin path plus parameter values, e.g. your by-ear CHOW Tape settings), run `mise run plugin-info` to list each plugin's exact parameter names and ranges, and `fool-test` scores every preset on the held-out songs beside unprocessed audio and the Optuna chain, with both detectors. Optionally, `plugin-search` lets Optuna tune the plugin's own knobs on training songs only, and the tuned preset is scored the same way.
+Any VST3/AU plugin can be scored as its own condition. Add named presets under `plugins.presets` in `configs/default.yaml` (plugin path plus parameter values; `chowtape_default` pins CHOW Tape Model 2.11.4's default settings), run `mise run plugin-info` to list each plugin's exact parameter names and ranges, and `fool-test` scores every preset on the held-out songs beside unprocessed audio and the Optuna chain, with both detectors. Optionally, `plugin-search` lets Optuna tune the plugin's own knobs on training songs only, and the tuned preset is scored the same way (off in this project: `plugins.search.enabled: false`).
 
 ## Reproducibility
 
@@ -179,13 +179,12 @@ Any VST3/AU plugin can be scored as its own condition. Add named presets under `
 
 ## Findings
 
-**Results are pending.** No model has been trained or evaluated yet. This section will report, with 95% bootstrap confidence intervals and the baselines beside every score:
+Full tables with 95% bootstrap CIs and baselines are written to `outputs/REPORT.md` by `mise run report`. Summary so far:
 
-- **RQ1:** detection metrics for each pretrained model on the held-out Akai clips; CHOWTape vs. real-tape recall; the false-alarm rate on clean MUSDB18 songs.
-- **RQ2:** which effects matter most (SHAP and ablation), the best chain in plain units, the fool rate on 50 unseen songs, and transfer to a second detector, beside each plugin preset (for example CHOW Tape at default, by-ear and tuned settings).
-- **RQ3:** how often listeners call each condition "tape," and how well they agree with the detector.
-
-Data findings from `inspect` and `data-quality` (class balance, duplicates, leakage) will be added once the download finishes.
+- **Data:** `data-quality` passed (no missing or unpaired files, balanced classes). It found that the Akai Train and Val folders are the same music re-recorded, which is why the split uses the Test-folder music for validation and test (DECISIONS 44, 47).
+- **RQ1:** on the held-out half of the unseen Akai music, the mel baseline scores balanced accuracy 1.000, CLAP 0.918 [0.826, 0.981] and PANNs 0.526, against 0.5 for the dummies. CLAP calls none of the 50 clean MUSDB18 test songs tape; the mel baseline calls 15% tape. Neither catches the CHOWTape emulation (about 1% or less).
+- **RQ2:** added tape hiss explains most of what makes CLAP say "tape" (SHAP and ablation). The best Optuna chain makes CLAP call 90.5% [85.6, 93.8] of clean unseen test songs tape (0% unprocessed), and the mel baseline 100% (15% unprocessed). CHOW Tape at its default settings is scored beside it.
+- **RQ3:** pending the listening test.
 
 ## Build progress
 

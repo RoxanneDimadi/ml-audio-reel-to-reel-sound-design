@@ -7,7 +7,7 @@ Validation metrics are in `outputs/models/val_report.md`, test metrics with CIs 
 ## Model details
 
 - **Type:** frozen pretrained audio embedding + L2-regularized logistic regression (`StandardScaler` → `LogisticRegression`, class-balanced).
-- **Candidate embeddings:** average log-mel baseline (128 bands, mean + std); PANNs CNN14 (2048-d); LAION CLAP music checkpoint (512-d); AFx-Rep from ST-ITO (1024-d), if it loads. Plus zero-shot CLAP (no training: compares each clip with text prompts such as "a song recorded on analog reel-to-reel tape"), reported as a reference point only and never used as the primary or second detector.
+- **Candidate embeddings:** average log-mel baseline (128 bands, mean + std); PANNs CNN14 (2048-d); LAION CLAP music checkpoint (512-d); AFx-Rep from ST-ITO (1024-d) was planned but did not load, so RQ1 compares the other three (ANALYSIS_PLAN section 8). Plus zero-shot CLAP (no training: compares each clip with text prompts such as "a song recorded on analog reel-to-reel tape"), reported as a reference point only and never used as the primary or second detector.
 - **Selection:** on the first half of each part of the unseen Akai Test music plus 10 MUSDB18 train songs. Primary detector = best validation ROC AUC; second detector = best remaining pretrained embedder. The effects search (RQ2) and listening stimuli use the detector named by `search.detector` (CLAP music, which calls the fewest clean songs tape); the fool test also reports the other one.
 - **Threshold:** Youden's J on validation, then frozen.
 
