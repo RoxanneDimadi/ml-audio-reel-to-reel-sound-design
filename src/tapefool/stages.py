@@ -34,7 +34,11 @@ class Stage:
         for template, producer in self.requires:
             path = Path(
                 template.format(
-                    data=cfg.path("data"), cache=cfg.path("cache"), outputs=cfg.path("outputs")
+                    data=cfg.path("data"),
+                    cache=cfg.path("cache"),
+                    outputs=cfg.path("outputs"),
+                    work=cfg.path("work"),
+                    embeddings=cfg.path("embeddings"),
                 )
             )
             if not path.exists():
@@ -47,8 +51,8 @@ class Stage:
         return getattr(importlib.import_module(module), func)
 
 
-AALTO_MANIFEST = "{data}/manifests/aalto_clips.parquet"
-MUSDB_MANIFEST = "{data}/manifests/musdb_excerpts.parquet"
+AALTO_MANIFEST = "{work}/manifests/aalto_clips.parquet"
+MUSDB_MANIFEST = "{work}/manifests/musdb_excerpts.parquet"
 SELECTION = "{outputs}/models/selection.json"
 BEST_CHAIN = "{outputs}/rq2/best_chain.json"
 
@@ -78,7 +82,7 @@ STAGES: tuple[Stage, ...] = (
            (MUSDB_MANIFEST, "prepare-musdb"))),
     Stage("train-detectors", "P4 Modeling", "tapefool.detect.train:run",
           "Train logistic-regression detectors; select on validation; write selection.json",
-          (("{cache}/embeddings", "embed"),)),
+          (("{embeddings}/index.json", "embed"),)),
     Stage("eval-baseline", "P5 Evaluation", "tapefool.detect.evaluate:run",
           "One-time Aalto test evaluation with CIs and significance tests (RQ1)",
           ((SELECTION, "train-detectors"),)),

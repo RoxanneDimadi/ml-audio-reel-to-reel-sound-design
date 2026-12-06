@@ -79,3 +79,10 @@ def test_hash_ignores_machine_paths(
 def test_missing_config_file(clean_env: Path) -> None:
     with pytest.raises(ConfigError, match="not found"):
         load_config(clean_env / "nope.yaml", env_file=None)
+
+
+def test_test_run_never_shares_output_folders(clean_env: Path, repo_root: Path) -> None:
+    default = load_config(repo_root / "configs/default.yaml", env_file=None)
+    test_run = load_config(repo_root / "configs/test_run.yaml", env_file=None)
+    for key in ("work", "embeddings", "outputs", "listening_kit"):
+        assert test_run.path(key) != default.path(key), key

@@ -40,7 +40,7 @@ MUSDB_MANIFEST = "manifests/musdb_excerpts.parquet"
 
 
 def embed_dir(cfg: Config, name: str) -> Path:
-    return cfg.path("cache") / "embeddings" / name
+    return cfg.path("embeddings") / name
 
 
 def spec_hash(cfg: Config, spec: dict[str, Any]) -> str:
@@ -81,7 +81,7 @@ def embed_all(
 
 def datasets(cfg: Config) -> Iterable[tuple[str, list[str], Callable[[int], np.ndarray]]]:
     sr = int(cfg.get_path("audio.base_sr"))
-    aalto = pd.read_parquet(cfg.path("data") / AALTO_MANIFEST)
+    aalto = pd.read_parquet(cfg.path("work") / AALTO_MANIFEST)
     paths = aalto["path"].tolist()
 
     def load_aalto(i: int) -> np.ndarray:
@@ -90,7 +90,7 @@ def datasets(cfg: Config) -> Iterable[tuple[str, list[str], Callable[[int], np.n
         return x[0]
 
     yield "aalto", aalto["clip_id"].tolist(), load_aalto
-    musdb_path = cfg.path("data") / MUSDB_MANIFEST
+    musdb_path = cfg.path("work") / MUSDB_MANIFEST
     if musdb_path.exists():
         musdb = pd.read_parquet(musdb_path)
         rows = list(musdb.itertuples())
@@ -142,7 +142,7 @@ def run(cfg: Config) -> None:
 
     if "mel_baseline" not in index["available"]:
         raise EmbedderUnavailable("The mel baseline must always be available; see the log.")
-    root = cfg.path("cache") / "embeddings"
+    root = cfg.path("embeddings")
     (root / "index.json").write_text(json.dumps(index, indent=2), encoding="utf-8")
     write_run_info(cfg.path("outputs") / "embed_run", cfg, "embed", index)
     print(f"Embeddings: {', '.join(index['available'])}")

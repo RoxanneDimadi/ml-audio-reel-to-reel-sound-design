@@ -1,6 +1,13 @@
 # Test run: a fast end-to-end run of every stage on a small slice of the data (`mise run test-run`). Values here override configs/default.yaml (deep merge; lists replace).
 extends: default.yaml
 
+# Separate folders, so a test run never overwrites the real manifests, embeddings or results.
+paths:
+  work: ${DATA_DIR:-data}/test_run
+  embeddings: ${CACHE_DIR:-cache}/embeddings_test_run
+  outputs: ${OUTPUTS_DIR:-outputs}/test_run
+  listening_kit: listening_kit_test_run
+
 aalto:
   # The Akai data is 2 long recordings per split, so cap the minutes taken from each one.
   max_pairs_per_split: 1

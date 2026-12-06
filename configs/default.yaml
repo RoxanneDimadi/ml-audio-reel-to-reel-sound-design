@@ -10,6 +10,10 @@ paths:
   data: ${DATA_DIR:-data}
   cache: ${CACHE_DIR:-cache}
   outputs: ${OUTPUTS_DIR:-outputs}
+  # Derived data: manifests and processed clips (work), cached embeddings (embeddings).
+  # configs/test_run.yaml points these elsewhere so a test run never overwrites a real run.
+  work: ${DATA_DIR:-data}
+  embeddings: ${CACHE_DIR:-cache}/embeddings
   listening_kit: listening_kit
 
 tracking:

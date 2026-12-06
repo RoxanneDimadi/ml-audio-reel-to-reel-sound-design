@@ -16,7 +16,8 @@ For every complete input/target pair found by ``data.layout``:
    written by ``data-quality``); ``cv_group`` = content_group + index of the contiguous
    ``audio.group_block_seconds`` block. The same passage gets the same groups in every version.
 5. **Validate.** pandera schema plus leakage tests (no pair_id or content_group in two splits),
-   then write ``data/manifests/aalto_clips.parquet`` and ``outputs/preprocess_aalto.{md,json}``.
+   then write ``<paths.work>/manifests/aalto_clips.parquet`` and
+   ``outputs/preprocess_aalto.{md,json}``.
 
 Akai subsets give clean (label 0) and tape (label 1) clips for every split. CHOWTape subsets are
 evaluation-only: only their targets (label 1) in ``aalto.chowtape_splits`` are cut, one source per
@@ -298,7 +299,7 @@ def run(cfg: Config) -> None:
     if not pairs:
         raise PreprocessError("No complete Aalto pairs found. Run `tapefool download` first.")
     groups = content_groups(cfg)
-    out_root = cfg.path("data") / "processed" / "aalto"
+    out_root = cfg.path("work") / "processed" / "aalto"
     rows: list[dict[str, Any]] = []
     infos = []
     for pair in tqdm(pairs, desc="aalto pairs"):
@@ -317,7 +318,7 @@ def run(cfg: Config) -> None:
     df = validate_aalto(pd.DataFrame(rows))
     if not (df["source"] == "akai_input").any():
         raise PreprocessError("No clean clips survived preprocessing; see preprocess_aalto.md")
-    manifest = cfg.path("data") / MANIFEST
+    manifest = cfg.path("work") / MANIFEST
     manifest.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(manifest, index=False)
 

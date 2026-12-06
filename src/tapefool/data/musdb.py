@@ -10,7 +10,7 @@ For each song (``musdb.max_songs_train`` / ``max_songs_test``, a seeded sample w
 
 No audio is written: later stages read the window from the original files (MUSDB18 is never
 copied or uploaded). The manifest is validated (no song in both splits) and written to
-``data/manifests/musdb_excerpts.parquet``, with a summary in ``outputs/prepare_musdb.md``.
+``<paths.work>/manifests/musdb_excerpts.parquet``, with a summary in ``outputs/prepare_musdb.md``.
 MUSDB18 is never used to train a detector.
 """
 
@@ -102,7 +102,7 @@ def run(cfg: Config) -> None:
                 short.append(f"{split}/{d.name} ({n_ok} loud-enough windows)")
             rows += r
     df = validate_musdb(pd.DataFrame(rows))
-    manifest = cfg.path("data") / MANIFEST
+    manifest = cfg.path("work") / MANIFEST
     manifest.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(manifest, index=False)
 

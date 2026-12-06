@@ -220,9 +220,9 @@ def run(cfg: Config) -> None:
     seed = int(cfg["seed"])
     set_global_seed(seed)
     d = cfg["detector"]
-    index = json.loads((cfg.path("cache") / "embeddings/index.json").read_text(encoding="utf-8"))
+    index = json.loads((cfg.path("embeddings") / "index.json").read_text(encoding="utf-8"))
     names = index["available"]
-    clips = pd.read_parquet(cfg.path("data") / AALTO_MANIFEST)
+    clips = pd.read_parquet(cfg.path("work") / AALTO_MANIFEST)
     akai = clips[clips["source"].isin(AKAI_SOURCES)]
     tr, va = akai[akai["split"] == "train"], akai[akai["split"] == "val"]
     for part, df in (("train", tr), ("val", va)):
@@ -230,7 +230,7 @@ def run(cfg: Config) -> None:
             raise TrainingError(f"Aalto {part} split lacks one of the classes")
     y_tr, y_va = tr["label"].to_numpy(), va["label"].to_numpy()
     g_tr, g_va = tr[d["group_col"]].to_numpy(), va[d["group_col"]].to_numpy()
-    musdb_path = cfg.path("data") / MUSDB_MANIFEST
+    musdb_path = cfg.path("work") / MUSDB_MANIFEST
     musdb = pd.read_parquet(musdb_path) if musdb_path.exists() else None
     mus_train_ids = (
         musdb.loc[musdb["split"] == "train", "excerpt_id"].tolist() if musdb is not None else []
