@@ -10,7 +10,7 @@ Every result of the project in one place: the data, the detectors (RQ1), the eff
 
 - **Real tape from this Akai machine is easy for a model to detect.** On music the detectors never trained on, the simple mel-spectrum baseline labels all 352 test clips correctly. CLAP gets 323 of 352 right (balanced accuracy 0.918), and PANNs only 185 of 352 (0.526), barely above chance.
 - **Only CLAP leaves clean songs alone.** It calls 0 of 200 clean MUSDB18 test excerpts tape, while the mel baseline calls 30 of them (15%) tape. That is why CLAP is the detector the effects search tries to fool.
-- **Neither detector accepts the CHOWTape emulation as real tape.** The mel baseline catches 0 of 179 CHOWTape clips, CLAP 2 of 179.
+- **Neither detector accepts the CHOWTape emulation as real tape.** The mel baseline catches 0 of 176 CHOWTape clips, CLAP 2 of 176.
 - **Added hiss is what makes a song read as tape.** In the random chains and the ablation, hiss dominates; rolloff and saturation matter far less than expected.
 - **The best effects chain fools both detectors on songs it never saw.** CLAP calls 181 of 200 processed test excerpts tape (0 before processing), and the mel baseline, never optimized against, calls all 200 tape (30 before). CHOW Tape at its default settings fools neither.
 - **By ear, I could not pick out the tape sound in these short, loudness-matched clips.** I called 1 of 8 real tape clips tape and 3 of 8 of their clean inputs tape. No condition differed significantly from a coin flip.
@@ -43,7 +43,7 @@ Every result of the project in one place: the data, the detectors (RQ1), the eff
 | Train | All Akai Train + Val recordings, both speeds, plus 160 clean excerpts from 40 MUSDB18 train songs | 1,914 | 2,074 | 70 |
 | Validation | First half of the Test folder's collage (0–148 s) and continuous piece (299–595 s), both speeds, plus 40 clean excerpts from 10 MUSDB18 train songs | 176 | 216 | 18 |
 | Test (graded once) | Second half of the collage (148–298 s) and of the continuous piece (600–900 s), both speeds | 176 | 176 | |
-| CHOWTape check | CHOWTape outputs over the same test time ranges, plain and wow/flutter versions | 179 + 179 | | |
+| CHOWTape check | CHOWTape outputs over the same test time ranges, plain and wow/flutter versions | 176 + 176 | | |
 
 **MUSDB18-HQ.** 100 train songs and 50 test songs, four 5-second excerpts per song (395 train excerpts, since 4 songs had fewer loud windows; 200 test excerpts). Train songs are split by song: 40 for detector training, 10 for validation, 50 for the effects search. Test songs are used only at the end, in the fool test and the listening test.
 
@@ -133,13 +133,13 @@ CLAP's errors are almost all in the collage of short 3.4-second snippets; on the
 
 **Are CLAP's false alarms lo-fi mixes?** Of the 395 unseen clean excerpts, CLAP called 5 tape. They are much darker than the rest: median 95% rolloff 590 Hz vs. 2,174 Hz, and energy above 8 kHz −43.5 dB vs. −23.8 dB (Mann-Whitney one-sided p = 0.003 for both). Darkness does not predict P(tape) across all songs, though (Spearman ρ 0.03 and 0.06, not significant). So CLAP's rare mistakes are dark, lo-fi-sounding mixes, but being dark alone is not enough to read as tape.
 
-**CHOWTape emulation vs. real tape** (test time ranges, 179 clips per emulation):
+**CHOWTape emulation vs. real tape** (test time ranges, 176 clips per emulation):
 
 | Model | Plain CHOWTape caught | Wow/flutter CHOWTape caught | Real Akai tape caught | Difference vs. Akai [95% CI], plain / wow-flutter |
 |---|---|---|---|---|
-| Mel baseline | 0 of 179 (0.000) | 0 of 179 (0.000) | 176 of 176 (1.000) | −1.000 [−1.000, −1.000] / −1.000 [−1.000, −1.000] |
-| PANNs CNN14 | 43 of 179 (0.239) | 2 of 179 (0.011) | 47 of 176 (0.267) | −0.028 [−0.376, 0.334] / −0.256 [−0.531, −0.028] |
-| CLAP music | 2 of 179 (0.011) | 2 of 179 (0.011) | 159 of 176 (0.903) | −0.892 [−0.983, −0.763] / −0.892 [−0.983, −0.763] |
+| Mel baseline | 0 of 176 (0.000) | 0 of 176 (0.000) | 176 of 176 (1.000) | −1.000 [−1.000, −1.000] / −1.000 [−1.000, −1.000] |
+| PANNs CNN14 | 42 of 176 (0.239) | 2 of 176 (0.011) | 47 of 176 (0.267) | −0.028 [−0.376, 0.334] / −0.256 [−0.531, −0.028] |
+| CLAP music | 2 of 176 (0.011) | 2 of 176 (0.011) | 159 of 176 (0.903) | −0.892 [−0.983, −0.763] / −0.892 [−0.983, −0.763] |
 
 **Generalization.** The primary detector's test ROC AUC (1.000) is inside its validation interval [0.998, 1.000], and its test balanced accuracy is above 0.90.
 
@@ -271,8 +271,20 @@ TP = tape called tape, FN = tape called digital, FP = digital called tape, TN = 
 | CLAP music | Same songs + Optuna chain | | | 181 | 19 | 19 of 200 (10%) | 181 of 200 (90.5%) |
 | Mel baseline | Clean songs, no effects | | | 30 | 170 | 170 of 200 (85%) | 30 of 200 (15%) |
 | Mel baseline | Same songs + Optuna chain | | | 200 | 0 | 0 of 200 (0%) | 200 of 200 (100%) |
+| CLAP music | Same songs + CHOW Tape plugin | | | 0 | 200 | 200 of 200 (100%) | 0 of 200 (0%) |
+| Mel baseline | Same songs + CHOW Tape plugin | | | 20 | 180 | 180 of 200 (90%) | 20 of 200 (10%) |
 
-The Optuna chain was tuned against CLAP; the mel baseline rows show it transfers to a model it never saw. PANNs was not used in the fool test.
+The Optuna chain was tuned against CLAP; the mel baseline rows show it transfers to a model it never saw. The CHOW Tape plugin (version 2.11.4, default settings) tricks neither detector: the mel baseline calls fewer processed songs tape (20) than unprocessed ones (30). PANNs was not used in the fool test.
+
+### How often the CHOWTape emulation in the Aalto dataset passed as real tape
+
+The Aalto dataset also has the same test music run through CHOWTape instead of the Akai machine (176 clips per version). These clips are an emulation, not real tape, so every clip called tape is a clip the detector was tricked by.
+
+| Model | Plain CHOWTape called tape | Wow/flutter CHOWTape called tape | Real Akai tape called tape (same music) |
+|---|---|---|---|
+| Mel baseline | 0 of 176 (0%) | 0 of 176 (0%) | 176 of 176 (100%) |
+| PANNs CNN14 | 42 of 176 (24%) | 2 of 176 (1%) | 47 of 176 (27%) |
+| CLAP music | 2 of 176 (1%) | 2 of 176 (1%) | 159 of 176 (90%) |
 
 ### How well I did by ear (out of 8 per condition)
 
