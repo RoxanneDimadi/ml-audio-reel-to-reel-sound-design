@@ -148,12 +148,17 @@ def hypotheses(cfg: Config) -> list[str]:
     lines += [f"| {h} | {claim} | {verdict(d)} |" for h, claim, d in rows]
     sheets = rq3.get("sheets") or []
     for h, claim in (
-        ("H3a", "The ear calls Optuna-chain clips tape less often than the detector"),
-        ("H3b", "The ear-detector gap is smaller for the CHOWTape plugin"),
-        ("H3c", "The ear tells real tape, tape-like effects and digital apart (above 1/3)"),
+        ("H3a", "By ear, I call Optuna-chain clips tape less often than the detector"),
+        ("H3b", "My ear-detector gap is smaller for the CHOWTape plugin"),
+        ("H3c", "By ear, I tell real tape, tape-like effects and digital apart (above 1/3)"),
     ):
         res = [s[h]["supported"] for s in sheets if h in s]
-        text = f"supported on {sum(res)} of {len(res)} response sheets" if res else "not run"
+        if not res:
+            text = "not run"
+        elif len(res) == 1:
+            text = "supported" if res[0] else "not supported"
+        else:
+            text = f"supported on {sum(res)} of {len(res)} answer sheets"
         lines.append(f"| {h} | {claim} | {text} |")
     return lines
 
