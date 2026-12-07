@@ -80,17 +80,19 @@ mise run test-run                 # fast end-to-end run with configs/test_run.ya
 
 Every stage is `mise run <stage>` (for example `mise run data-quality`), and extra arguments go to the stage: `mise run all --config configs/test_run.yaml`. `mise tasks` lists them all; `mise run test` (unit tests), `mise run lint` and `mise run mlflow` are there too.
 
-| Phase | Stages | Artifact |
-|---|---|---|
-| P0 Environment | `env-check`, `fetch-models` | pass/fail table; `cache/models/weights.json` |
-| P1 Problem framing | (manual) | [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md), [docs/METRICS.md](docs/METRICS.md) |
-| P2 Data acquisition and understanding | `download`, `inspect`, `data-quality` | `outputs/data_report.md`, `outputs/data_quality.md` |
-| P3 Data preparation | `preprocess-aalto`, `prepare-musdb` | validated manifests, leakage tests |
-| P4 Modeling | `embed`, `train-detectors` | `outputs/models/selection.json`, [docs/MODEL_CARD.md](docs/MODEL_CARD.md) |
-| P5 Evaluation (RQ1) | `eval-baseline` | `outputs/rq1/` |
-| P6 Experimentation (RQ2) | `random-chains`, `optuna-search`, `ablation`, `plugin-info`, `plugin-search` (optional), `fool-test` | `outputs/rq2/`, `outputs/plugins/` |
-| P7 Human evaluation (RQ3) | `listening-kit`, `listening-analyze` | `listening_kit/`, `outputs/rq3/` |
-| P8 Reporting | `report`, `all` | `outputs/REPORT.md` |
+| Phase | Stages | Code | What the code does | Artifact |
+|---|---|---|---|---|
+| P0 Environment | `env-check`, `fetch-models` | [`envcheck.py`](src/tapefool/envcheck.py)<br>[`models.py`](src/tapefool/models.py)<br>[`fetch.py`](src/tapefool/fetch.py) | Checks Python, packages and paths; downloads the PANNs and CLAP weights | pass/fail table; `cache/models/weights.json` |
+| P1 Problem framing | (manual) | — | Hypotheses, metrics, decision rules and which data each test uses, fixed before training | [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md), [docs/METRICS.md](docs/METRICS.md) |
+| P2 Data acquisition and understanding | `download`, `inspect`, `data-quality` | [`data/download.py`](src/tapefool/data/download.py)<br>[`data/layout.py`](src/tapefool/data/layout.py)<br>[`data/inspect.py`](src/tapefool/data/inspect.py)<br>[`data/quality.py`](src/tapefool/data/quality.py) | Downloads and md5-checks both datasets, finds their folder layout, reports composition, and blocks on missing files, bad values, duplicates or imbalance | `outputs/data_report.md`, `outputs/data_quality.md` |
+| P3 Data preparation | `preprocess-aalto`, `prepare-musdb` | [`data/aalto.py`](src/tapefool/data/aalto.py)<br>[`data/musdb.py`](src/tapefool/data/musdb.py)<br>[`data/schemas.py`](src/tapefool/data/schemas.py)<br>[`loudness.py`](src/tapefool/loudness.py)<br>[`io_audio.py`](src/tapefool/io_audio.py) | Aligns each tape output to its input, cuts left-channel 5 s clips, builds the leak-free split, picks MUSDB18 excerpts and song roles, loudness-normalizes, validates manifests | validated manifests, leakage tests |
+| P4 Modeling | `embed`, `train-detectors` | [`embed/run.py`](src/tapefool/embed/run.py)<br>[`embed/base.py`](src/tapefool/embed/base.py)<br>[`embed/melbaseline.py`](src/tapefool/embed/melbaseline.py)<br>[`embed/panns.py`](src/tapefool/embed/panns.py)<br>[`embed/clap.py`](src/tapefool/embed/clap.py)<br>[`embed/afxrep.py`](src/tapefool/embed/afxrep.py)<br>[`detect/train.py`](src/tapefool/detect/train.py) | Turns every clip into embeddings with each frozen model (cached), trains a logistic regression on each, picks the cutoff on validation | `outputs/models/selection.json`, [docs/MODEL_CARD.md](docs/MODEL_CARD.md) |
+| P5 Evaluation (RQ1) | `eval-baseline` | [`detect/evaluate.py`](src/tapefool/detect/evaluate.py)<br>[`detect/metrics.py`](src/tapefool/detect/metrics.py)<br>[`detect/stats.py`](src/tapefool/detect/stats.py) | Grades every detector once on the test halves: metrics, bootstrap CIs, DeLong and McNemar tests, CHOWTape check, clean-song false alarms | `outputs/rq1/` |
+| P6 Experimentation (RQ2) | `random-chains`, `optuna-search`, `ablation`, `plugin-info`, `plugin-search` (optional), `fool-test` | [`effects/chain.py`](src/tapefool/effects/chain.py)<br>[`effects/custom.py`](src/tapefool/effects/custom.py)<br>[`effects/space.py`](src/tapefool/effects/space.py)<br>[`effects/plugin.py`](src/tapefool/effects/plugin.py)<br>[`search/scoring.py`](src/tapefool/search/scoring.py)<br>[`search/random_chains.py`](src/tapefool/search/random_chains.py)<br>[`search/optuna_search.py`](src/tapefool/search/optuna_search.py)<br>[`search/ablation.py`](src/tapefool/search/ablation.py)<br>[`search/plugin_search.py`](src/tapefool/search/plugin_search.py)<br>[`fooltest/run.py`](src/tapefool/fooltest/run.py) | The effects chain: pedalboard built-ins (`chain.py`) plus numpy saturation, wow/flutter and hiss (`custom.py`), knob ranges (`space.py`) and CHOW Tape via `pedalboard.load_plugin` (`plugin.py`). `scoring.py` applies a chain and gets the detector's P(tape); the search files run random chains + SHAP, Optuna and the ablation; `fooltest/run.py` scores the best chain and CHOW Tape once on unseen songs | `outputs/rq2/`, `outputs/plugins/` |
+| P7 Human evaluation (RQ3) | `listening-kit`, `listening-analyze` | [`listening/build_kit.py`](src/tapefool/listening/build_kit.py)<br>[`listening/analyze.py`](src/tapefool/listening/analyze.py) | Builds the shuffled, loudness-matched clips and `listening_test.html`; scores each response sheet against the detector | `listening_kit/`, `outputs/rq3/` |
+| P8 Reporting | `report`, `all` | [`report/build.py`](src/tapefool/report/build.py) | Gathers every result, flag and hypothesis into one report | `outputs/REPORT.md` |
+
+Shared by every stage: [`cli.py`](src/tapefool/cli.py) (the `tapefool` command), [`stages.py`](src/tapefool/stages.py) (which stage runs which code, and its inputs), [`config.py`](src/tapefool/config.py) (reads [configs/default.yaml](configs/default.yaml) and `.env`), [`provenance.py`](src/tapefool/provenance.py) (seeds and `run_info.json`) and [`tracking.py`](src/tapefool/tracking.py) (MLflow logging). Unit tests are in [tests/](tests/).
 
 ### Run the project end to end
 
