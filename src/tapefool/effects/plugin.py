@@ -118,7 +118,7 @@ def plugin_search_space(plugin: Any, tune: list[str]) -> dict[str, dict[str, Any
             continue
         if r["type"] == "bool" or isinstance(r["value"], bool):
             space[r["name"]] = {"kind": "bool"}
-        elif r["choices"] and not isinstance(r["value"], (int, float)):
+        elif r["choices"] and not isinstance(r["value"], int | float):
             space[r["name"]] = {"kind": "choice", "choices": r["choices"]}
         elif r["min"] is not None and r["max"] is not None and r["max"] > r["min"]:
             space[r["name"]] = {"kind": "float", "low": float(r["min"]), "high": float(r["max"])}
