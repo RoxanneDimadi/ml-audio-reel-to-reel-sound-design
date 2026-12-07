@@ -13,7 +13,7 @@ Every result of the project in one place: the data, the detectors (RQ1), the eff
 - **Neither detector accepts the CHOWTape emulation as real tape.** The mel baseline catches 0 of 176 CHOWTape clips, CLAP 2 of 176.
 - **Added hiss is what makes a song read as tape.** In the random chains and the ablation, hiss dominates; rolloff and saturation matter far less than expected.
 - **The best effects chain fools both detectors on songs it never saw.** CLAP calls 181 of 200 processed test excerpts tape (0 before processing), and the mel baseline, never optimized against, calls all 200 tape (30 before). CHOW Tape at its default settings fools neither.
-- **By ear, I could not pick out the tape sound in these short, loudness-matched clips.** I called 1 of 8 real tape clips tape and 3 of 8 of their clean inputs tape. No condition differed significantly from a coin flip.
+- **By ear, I recognized clean audio but not the tape sound.** With three answers I got 19 of 40 clips right (48%, chance 33%, not significant after correction): 13 of 16 clean clips, but only 2 of 8 real tape and 4 of 16 tape-like effects clips. Real tape and the effects mostly sounded digital to me, and I could not tell them apart from each other.
 
 ## How to read the numbers
 
@@ -218,7 +218,7 @@ Without hiss, the chain almost stops working (from 91.8% to about 3% called tape
 
 ## RQ3: does it sound the same to the human ear?
 
-I took the listening test: 40 shuffled, loudness-matched 8-second clips, 8 of each condition, answered without knowing which was which. This first pass offered two answers, tape or digital. The detector column is CLAP's call on the same clips.
+I took the listening test twice on the same 40 shuffled, loudness-matched 8-second clips, 8 of each condition, without knowing which was which. The first pass offered two answers (tape or digital); the second offered three (real tape, tape-like effects or digital). Each answer sheet is analyzed on its own. The detector columns are CLAP's calls on the same clips. In the tape-rate columns, "tape" counts both real tape and tape-like effects answers.
 
 **Where the 40 clips came from.** All clips are music. The 16 Akai clips are short instrumental passages from the Aalto dataset's held-out test recordings (a collage of short snippets and one continuous piece), the same time ranges the detectors were graded on, not commercial songs with vocals. The 24 MUSDB18 clips are full-band commercial-style songs, so the two sources can sound different regardless of tape.
 
@@ -229,6 +229,34 @@ I took the listening test: 40 shuffled, loudness-matched 8-second clips, 8 of ea
 | Clean MUSDB18 song | 8 | MUSDB18-HQ test songs, unprocessed |
 | Optuna chain | 8 | MUSDB18-HQ test songs through the best effects chain |
 | CHOW Tape | 8 | MUSDB18-HQ test songs through the CHOW Tape plugin (2.11.4, default settings), not the dataset's pre-made CHOWTape files |
+
+### Second pass: three answers
+
+| Condition | Right answer | I said real tape | I said tape-like effects | I said digital | I got right | Tape rate (real tape + effects) [95% CI] | CLAP called tape | Gap (CLAP − me) | McNemar p (Holm) |
+|---|---|---|---|---|---|---|---|---|---|
+| Real Akai tape | real tape | 2 | 2 | 4 | 2 of 8 | 0.50 [0.22, 0.78] | 8 of 8 | +0.50 | 1 |
+| Akai clean input | digital | 2 | 0 | 6 | 6 of 8 | 0.25 [0.07, 0.59] | 0 of 8 | −0.25 | 1 |
+| Clean MUSDB18 song | digital | 1 | 0 | 7 | 7 of 8 | 0.12 [0.02, 0.47] | 0 of 8 | −0.12 | 1 |
+| Optuna chain | tape-like effects | 2 | 3 | 3 | 3 of 8 | 0.62 [0.31, 0.86] | 8 of 8 | +0.38 | 1 |
+| CHOW Tape | tape-like effects | 2 | 1 | 5 | 1 of 8 | 0.38 [0.14, 0.69] | 0 of 8 | −0.38 | 1 |
+| **All 40 clips** | | **9** | **6** | **25** | **19 of 40** | | | | |
+
+**By what the clip really was** (rows = truth, columns = my answer):
+
+| Truth | Real tape | Tape-like effects | Digital | Clips |
+|---|---|---|---|---|
+| Real tape | 2 | 2 | 4 | 8 |
+| Tape-like effects (chain + CHOW Tape) | 4 | 4 | 8 | 16 |
+| Digital (Akai input + clean song) | 3 | 0 | 13 | 16 |
+
+- **Right label overall:** 19 of 40 (0.475 [0.33, 0.63]) against 1/3 by chance. The one-sided binomial p is 0.044 on its own but 0.485 after the Holm correction across the RQ3 tests, so **H3c is not supported**.
+- **Clean audio is what I recognized:** 13 of 16 digital clips were called digital. Real tape and the effects were mostly heard as digital, and when I did hear tape I could not tell real tape from tape-like effects.
+- **Real tape vs. its clean input, by ear** (tape or effects answers count as tape): 4 tape caught, 4 missed, 2 raw called tape, 6 raw correct: TPR 0.50, FPR 0.25, balanced accuracy 0.625.
+- **Agreement with CLAP:** 27 of 40 clips (0.675), Cohen's kappa 0.32.
+- **H3a not supported:** I called 5 of 8 chain clips tape or tape-like, CLAP 8 of 8; the predicted direction, but McNemar Holm p = 1. **H3b supported:** my gap is −0.38 for CHOW Tape vs. +0.38 for the chain.
+- None of the per-condition tape rates differs significantly from a coin flip (Holm p ≥ 0.70).
+
+### First pass: two answers
 
 | Condition | What the clip really is | I called tape | Tape rate [95% CI] | p vs. coin flip (Holm) | CLAP called tape | Gap (CLAP − me) | McNemar p (Holm) |
 |---|---|---|---|---|---|---|---|
@@ -241,7 +269,6 @@ I took the listening test: 40 shuffled, loudness-matched 8-second clips, 8 of ea
 - **Real tape vs. its clean input, by ear:** 1 tape caught, 7 missed, 3 raw called tape, 5 raw correct: TPR 0.125, FPR 0.375, balanced accuracy 0.375 (below chance).
 - **Agreement with CLAP:** 16 of 40 clips (0.40), Cohen's kappa −0.25. CLAP and I were listening for different things.
 - With 8 clips per condition, none of my rates differs significantly from a coin flip or from CLAP's.
-- The page now asks for three answers (real tape, tape-like effects or digital) on the same clips. The right-label rate against chance (1/3) is hypothesis H3c, scored once those answers are in.
 
 ## All hypotheses
 
@@ -254,9 +281,9 @@ I took the listening test: 40 shuffled, loudness-matched 8-second clips, 8 of ea
 | H2a | Rolloff and saturation matter most; reverb matters little | **Not supported** | Hiss ranks first by far; lowpass ranks 7th, saturation 3rd, reverb 4th |
 | H2b | The chain raises the fool rate from < 10% to > 70% on unseen songs | **Supported** | CLAP 0.0% → 90.5%, Holm p < 10⁻³³ |
 | H2c | The chain also fools the second detector, but less | **Supported** | Mel baseline 15% → 100%: a rise of 0.850 vs. CLAP's 0.905 |
-| H3a | By ear, I call the chain's clips tape less often than the detector | **Not supported** | 3 of 8 vs. 8 of 8, the predicted direction, but Holm p = 0.56 |
-| H3b | My ear-detector gap is smaller for CHOW Tape than for the chain | **Supported** (the rule has no significance test) | −0.50 vs. +0.62 |
-| H3c | By ear, I tell real tape, tape-like effects and digital apart above chance | Not run yet | Needs the three-answer pass |
+| H3a | By ear, I call the chain's clips tape less often than the detector | **Not supported** (both passes) | Three answers: 5 of 8 vs. 8 of 8, Holm p = 1. Two answers: 3 of 8 vs. 8 of 8, Holm p = 0.56. The predicted direction both times, but not significant |
+| H3b | My ear-detector gap is smaller for CHOW Tape than for the chain | **Supported** (both passes; the rule has no significance test) | Three answers: −0.38 vs. +0.38. Two answers: −0.50 vs. +0.62 |
+| H3c | By ear, I tell real tape, tape-like effects and digital apart above chance | **Not supported** | 19 of 40 right (0.475) vs. 1/3; p = 0.044 alone, Holm p = 0.485 |
 
 ## Limitations
 
@@ -304,7 +331,7 @@ PANNs was not used in the fool test.
 
 CHOW Tape fools neither model: to the mel baseline the processed songs look *less* like tape than the clean ones.
 
-**The dataset's CHOWTape clips.** The Aalto dataset also ran the same test music through CHOWTape instead of the Akai machine (176 clips per version). These are an emulation, so a "tape" call means the model was fooled.
+**The dataset's CHOWTape clips.** This is a second, separate CHOW Tape test. The Aalto dataset ships its own CHOW Tape versions of the Akai test music: its authors fed the same clean input into the CHOW Tape plugin instead of the real Akai machine, once plain and once with wow and flutter on. So for the same 176 passages of music there are three versions: real Akai tape, plain CHOW Tape and wow/flutter CHOW Tape. The table counts how many of each version every model called tape. For real tape (right column) that is a correct catch; for the two CHOW Tape versions it means the model was fooled. The mel baseline and CLAP catch nearly all the real tape but almost never take CHOW Tape for it (H1d). PANNs barely tells real tape from clean audio at all, so its CHOW Tape numbers say little.
 
 | Model | Plain CHOWTape called tape | Wow/flutter CHOWTape called tape | Real Akai tape called tape (same music) |
 |---|---|---|---|
@@ -314,7 +341,18 @@ CHOW Tape fools neither model: to the mel baseline the processed songs look *les
 
 ### 4. How well I did by ear (out of 8 per condition)
 
-From my first, two-answer pass (tape or digital). The right answer is "tape" only for real Akai tape; every other clip is digital, including the two with tape-like effects. CLAP's calls on the same clips are shown for comparison.
+Second pass, three answers (the right answer for the chain and CHOW Tape is "tape-like effects"). CLAP only says tape or digital, so its column counts a "tape" call as right for real tape, the chain and CHOW Tape.
+
+| Condition | Right answer | I said real tape | I said tape-like effects | I said digital | I got right | CLAP got right (tape vs. digital) |
+|---|---|---|---|---|---|---|
+| Real Akai tape | real tape | 2 | 2 | 4 | 2 of 8 | 8 of 8 |
+| Akai clean input | digital | 2 | 0 | 6 | 6 of 8 | 8 of 8 |
+| Clean MUSDB18 song | digital | 1 | 0 | 7 | 7 of 8 | 8 of 8 |
+| Optuna chain | tape-like effects | 2 | 3 | 3 | 3 of 8 | 8 of 8 |
+| CHOW Tape | tape-like effects | 2 | 1 | 5 | 1 of 8 | 0 of 8 |
+| **All 40 clips** | | **9** | **6** | **25** | **19 of 40 (48%)** | **32 of 40 (80%)** |
+
+First pass, two answers (the right answer is "tape" only for real Akai tape; every other clip, including the two with tape-like effects, is digital):
 
 | Condition | Right answer | I said tape | I said digital | I got right | CLAP got right |
 |---|---|---|---|---|---|
@@ -325,4 +363,4 @@ From my first, two-answer pass (tape or digital). The right answer is "tape" onl
 | CHOW Tape | digital | 4 | 4 | 4 of 8 | 8 of 8 |
 | **All 40 clips** | | **16** | **24** | **18 of 40 (45%)** | **32 of 40 (80%)** |
 
-In the same terms as the model table, with real tape as the positive class: I scored TP 1, FN 7, FP 15, TN 17; CLAP scored TP 8, FN 0, FP 8, TN 24 (all 8 of its false alarms were the Optuna chain). These tables will be updated with the three-answer pass.
+In the same terms as the model table, with real tape as the positive class: I scored TP 1, FN 7, FP 15, TN 17; CLAP scored TP 8, FN 0, FP 8, TN 24 (all 8 of its false alarms were the Optuna chain).

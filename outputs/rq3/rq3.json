@@ -23,6 +23,39 @@
         "supported": true
       },
       "unanswered": 0
+    },
+    {
+      "sheet": "responses_2026-12-07T04-35-01-557Z",
+      "n_clips": 40,
+      "three_answers": true,
+      "agreement_with_detector": 0.675,
+      "kappa_with_detector": 0.3157894736842105,
+      "akai": {
+        "tpr": 0.5,
+        "fpr": 0.25,
+        "balanced_accuracy": 0.625
+      },
+      "H3a": {
+        "tape_rate": 0.625,
+        "detector_tape_rate": 1.0,
+        "mcnemar_p_holm": 1.0,
+        "supported": false
+      },
+      "H3b": {
+        "gap_chowtape_plugin": -0.375,
+        "gap_optuna_chain": 0.375,
+        "supported": true
+      },
+      "H3c": {
+        "accuracy": 0.475,
+        "ci_low": 0.329354701126789,
+        "ci_high": 0.6250263789330753,
+        "n": 40,
+        "binomial_p": 0.04408645990448156,
+        "binomial_p_holm": 0.4849510589492972,
+        "supported": false
+      },
+      "unanswered": 0
     }
   ]
 }

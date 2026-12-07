@@ -219,21 +219,21 @@ Running `mise run report` regenerates the same tables in `outputs/REPORT.md`. Hy
 - **It transfers.** The mel baseline, never optimized against, goes from 15% to 100% (**H2c supported**).
 - **CHOW Tape at default settings fools neither detector:** CLAP calls 0% of its songs tape and the mel baseline 10%, slightly below unprocessed songs.
 
-**RQ3: does it sound the same to the human ear?** My first pass offered two answers (tape or digital). Share of the 8 clips per condition I answered "tape," beside CLAP's calls on the same clips:
+**RQ3: does it sound the same to the human ear?** I took the listening test twice on the same 40 clips. The second pass offered three answers (real tape, tape-like effects or digital); the first offered two (tape or digital). Clips I got right, out of 8 per condition, beside CLAP's calls on the same clips:
 
-| Condition | Answered tape [Wilson 95% CI] | CLAP called tape |
-|---|---|---|
-| Clean MUSDB18 song | 0.62 [0.31, 0.86] | 0.00 |
-| Optuna chain | 0.38 [0.14, 0.69] | 1.00 |
-| CHOW Tape (default) | 0.50 [0.22, 0.78] | 0.00 |
-| Real Akai tape | 0.12 [0.02, 0.47] | 1.00 |
-| Akai clean input | 0.38 [0.14, 0.69] | 0.00 |
+| Condition | Right answer | Three answers: I got right | Two answers: I got right | CLAP called tape |
+|---|---|---|---|---|
+| Real Akai tape | real tape | 2 of 8 | 1 of 8 | 8 of 8 |
+| Akai clean input | digital | 6 of 8 | 5 of 8 | 0 of 8 |
+| Clean MUSDB18 song | digital | 7 of 8 | 3 of 8 | 0 of 8 |
+| Optuna chain | tape-like effects (digital in the two-answer pass) | 3 of 8 | 5 of 8 | 8 of 8 |
+| CHOW Tape (default) | tape-like effects (digital in the two-answer pass) | 1 of 8 | 4 of 8 | 0 of 8 |
+| **All 40** | | **19 of 40** | **18 of 40** | |
 
-- By my ear, the tape sound was not recognizable in these short, loudness-matched clips: real Akai tape was answered "tape" less often than its own clean input (balanced accuracy 0.375), and no condition differs significantly from a coin flip (exact binomial, Holm). Agreement with CLAP is low (Cohen's kappa −0.25).
-- The chain fools CLAP on every clip but I answered "tape" on 3 of 8; the direction matches H3a, but with 8 clips the difference is not significant (exact McNemar, Holm p = 0.56), so **H3a is not supported**.
-- My ear-vs-detector gap is smaller for CHOW Tape than for the chain (**H3b supported** by the pre-registered rule, which has no significance test).
-- So the detector hears something I did not pick out by ear: the chain's hiss and filtering read as tape to CLAP, while by ear the conditions were hard to tell apart.
-- The page now asks for one of three answers (real tape, tape-like effects or digital) on the same clips, to test whether the ear can also separate real tape from tape-like effects (H3c). "Tape" in H3a and H3b then counts both real tape and tape-like effects.
+- With three answers I got 19 of 40 right (0.475) against 1/3 by chance: p = 0.044 on its own, but Holm p = 0.485 across the RQ3 tests, so **H3c is not supported**. I recognized clean audio (13 of 16), but real tape and the effects mostly sounded digital, and I could not tell real tape from tape-like effects.
+- The chain fools CLAP on every clip, while I heard 5 of 8 as tape or tape-like (3 of 8 in the first pass); the direction matches H3a, but with 8 clips it is not significant (Holm p = 1 and 0.56), so **H3a is not supported**.
+- My ear-vs-detector gap is smaller for CHOW Tape than for the chain in both passes (**H3b supported** by the pre-registered rule, which has no significance test).
+- So the detector hears something I did not pick out by ear: the chain's hiss and filtering read as tape to CLAP, while by ear the tape sound was hard to recognize in short, loudness-matched clips. Full counts, the confusion matrix and p-values are in [docs/RESULTS.md](docs/RESULTS.md#rq3-does-it-sound-the-same-to-the-human-ear).
 
 ## Reproducibility
 
