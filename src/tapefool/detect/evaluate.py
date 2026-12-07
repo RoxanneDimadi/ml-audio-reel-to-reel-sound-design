@@ -431,10 +431,14 @@ def run(cfg: Config) -> None:
         ct.to_csv(out / "chowtape_check.csv", index=False)
     (out / "hypotheses.json").write_text(json.dumps(hyp, indent=2, default=float), encoding="utf-8")
 
+    search_name = str(cfg.get_path("search.detector", "primary") or "primary")
+    if search_name == "primary":
+        search_name = primary
     lines = [
         "# RQ1: detection on the held-out Aalto test split (second half of the unseen music)",
         "",
-        f"Primary detector `{primary}`, second `{second}`; thresholds and calibration frozen "
+        f"Primary detector `{primary}`, second `{second}`; the effects search and listening "
+        f"test use `{search_name}` (`search.detector`). Thresholds and calibration frozen "
         "on validation. The test split is the second half of each part (collage, continuous) "
         "at both tape speeds, "
         f"{len(akai)} clips; 95% CIs resample 60 s blocks.",

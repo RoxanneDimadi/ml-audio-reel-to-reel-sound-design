@@ -11,7 +11,8 @@ For each song (``musdb.max_songs_train`` / ``max_songs_test``, a seeded sample w
 No audio is written: later stages read the window from the original files (MUSDB18 is never
 copied or uploaded). The manifest is validated (no song in both splits) and written to
 ``<paths.work>/manifests/musdb_excerpts.parquet``, with a summary in ``outputs/prepare_musdb.md``.
-MUSDB18 is never used to train a detector.
+Half the train songs become extra clean examples for the detectors (``song_roles``); the other
+train songs and all test songs are never used to train a detector.
 """
 
 from __future__ import annotations
@@ -138,7 +139,8 @@ def run(cfg: Config) -> None:
         "",
         f"{m['excerpts_per_song']} non-overlapping {clip_s} s excerpts per song, "
         f"mixture RMS ≥ {m['min_excerpt_rms_dbfs']} dBFS, seed {seed}.",
-        "No song appears in both splits. MUSDB18 is never used to train a detector.",
+        "No song appears in both splits. Half the train songs are extra clean examples for the "
+        "detectors; the other train songs and all test songs never train a detector.",
         "",
     ]
     if short:

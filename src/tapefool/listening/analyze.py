@@ -192,10 +192,10 @@ def run(cfg: Config) -> None:
     lines = [
         "# RQ3: does it sound the same to the human ear?",
         "",
-        "Each response sheet is analyzed on its own. Tape rate = share of clips answered "
-        "real tape or tape-like effects (Wilson 95% CI over clips); the detector column is the "
-        "search detector's tape rate on the same clips. p-values are Holm-adjusted within each "
-        "sheet (family F3).",
+        "My answers are analyzed one answer sheet at a time. Tape rate = share of clips I "
+        "answered real tape or tape-like effects (Wilson 95% CI over clips); the detector column "
+        "is the search detector's tape rate on the same clips. p-values are Holm-adjusted "
+        "within each answer sheet (family F3).",
         "",
     ]
     for summary in summaries:

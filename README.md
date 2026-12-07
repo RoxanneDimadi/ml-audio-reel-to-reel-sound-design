@@ -190,7 +190,9 @@ AFx-Rep, the effects-recognition model from ST-ITO, was planned as a fourth embe
 
 ## Findings
 
-Full tables with 95% bootstrap confidence intervals and baselines are in `outputs/REPORT.md` after `mise run report`. Hypotheses are the pre-registered ones in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md).
+**Every result, with the full confusion counts and all metrics, is in [docs/RESULTS.md](docs/RESULTS.md).** A summary:
+
+Running `mise run report` regenerates the same tables in `outputs/REPORT.md`. Hypotheses are the pre-registered ones in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md).
 
 **Data.** The data-quality gate passed: no missing or unpaired files and balanced classes (every clean input has its tape copy). It also showed that the Akai Train and Val folders are the same source music, which is why validation and test come from the Test folder's music instead.
 

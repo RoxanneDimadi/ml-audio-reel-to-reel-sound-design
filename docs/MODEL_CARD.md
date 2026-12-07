@@ -27,7 +27,7 @@ Aalto Magnetic Tape Recorder Dataset v1.1.0, Akai subsets, Train and Val folders
 
 ## Metrics
 
-Test = second half of each part of the unseen Akai music, graded once (definitions in [METRICS.md](METRICS.md); full tables in `outputs/rq1/rq1_report.md`).
+Test = second half of each part of the unseen Akai music, graded once (definitions in [METRICS.md](METRICS.md); full tables in [RESULTS.md](RESULTS.md)).
 
 | Detector | Balanced acc. [95% CI] | ROC AUC [95% CI] | Clean MUSDB18 test songs called tape | CHOWTape caught |
 |---|---|---|---|---|

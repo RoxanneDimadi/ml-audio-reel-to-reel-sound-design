@@ -16,18 +16,13 @@ Final Project Proposal Detecting and Mimicking the Reel-to-Reel Tape Sound.md
 How the tape detector works, at four depths.md
 TapeModel_DAFx.pdf
 DECISIONS.md
-data/*
-cache/*
-outputs/*
-mlruns/*
-listening_kit/*
+data/
+cache/
+outputs/
+mlruns/
+listening_kit/
 listening_responses/
 responses_*.csv
-!data/.gitkeep
-!cache/.gitkeep
-!outputs/.gitkeep
-!mlruns/.gitkeep
-!listening_kit/.gitkeep
 *.wav
 *.flac
 *.mp3
