@@ -11,16 +11,14 @@ htmlcov/
 # Machine-specific settings (never commit)
 .env
 
-# Data, caches, outputs, weights and audio (never commit)
+# Data, caches, weights and audio (never commit). Exceptions below: the readable outputs, the
+# MLflow runs table and the listening kit.
 Final Project Proposal Detecting and Mimicking the Reel-to-Reel Tape Sound.md
 How the tape detector works, at four depths.md
 TapeModel_DAFx.pdf
 DECISIONS.md
 data/
 cache/
-outputs/
-mlruns/
-listening_kit/
 listening_responses/
 responses_*.csv
 *.wav
@@ -32,6 +30,30 @@ responses_*.csv
 *.pth
 *.ckpt
 *.db
+*.joblib
+
+# outputs/: only readable reports and tables (no models, databases, test runs or the listening key)
+outputs/**
+!outputs/**/
+!outputs/**/*.md
+!outputs/**/*.csv
+!outputs/**/*.json
+!outputs/**/*.txt
+outputs/superseded_*/
+outputs/test_run/
+outputs/rq3/key.csv
+
+# mlruns/: only the exported runs table
+mlruns/**
+!mlruns/runs.csv
+
+# listening_kit/: the page and its clips (see listening_kit/README.md for credits)
+listening_kit/**
+!listening_kit/**/
+!listening_kit/listening_test.html
+!listening_kit/README.md
+# (clips: added once the license question is settled)
+listening_kit_test_run/
 
 # OS / editors
 .DS_Store
