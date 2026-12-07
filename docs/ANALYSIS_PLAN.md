@@ -36,7 +36,7 @@ No model is trained until `tapefool data-quality` passes. It checks, on the raw 
 | Negative-only check (H1c) | Unprocessed MUSDB18 excerpts, `train` and `test` reported separately | `song` |
 | Random chains, Optuna, ablation (H2a) | The 50 MUSDB18 `train` songs not used by the detectors | `song` |
 | Fool test, transfer (H2b, H2c) | MUSDB18 `test` songs only; touched **once** | `song` |
-| Listening test (RQ3) | MUSDB18 `test` (clean, chain, CHOWTape plugin); Akai input and target from the test time ranges | clip, reported per response sheet |
+| Listening test (RQ3) | MUSDB18 `test` (clean, chain, CHOWTape plugin); Akai input and target from the test time ranges | clip (one listener: the author) |
 
 Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in validation) are extra **clean** examples for the detectors (`detector.extra_clean`). The first training run (2026-12-06, before any test data was touched) showed why: with only Aalto inputs as clean, every detector called 62 to 98% of clean MUSDB18 songs tape, because it had learned "unlike the Aalto inputs" rather than tape. The other 50 train songs are used only by the effects search, and the 50 test songs only by the fool test and the listening test, so neither is ever seen by a detector. Risk, reported: the detector could learn "MUSDB18-style music = clean"; the effects search shows whether processing can still move it. See DECISIONS.md entry 43.
 
@@ -46,7 +46,7 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 |---|---|---|
 | RQ1 | `balanced_accuracy` on the Aalto test split (at the validation threshold); model comparison by `roc_auc` | `tpr`, `fpr`, `tnr`, `precision`, `npv`, `f1`, `mcc`, `cohen_kappa`, `pr_auc`, `eer`, `tpr_at_fpr_{1,5,10}`, `log_loss`, `brier`, `ece`; breakdown by `tape_speed_ips` and `tape_config` |
 | RQ2 | `delta_fpr` (fool rate after − before) on MUSDB18 test excerpts, search detector (`search.detector`, CLAP) | `fpr` with Wilson CI, mean/median P(tape), paired P(tape) shift, second-detector `fpr`; surrogate `r2`, `rmse`, `mae`; mean \|SHAP\| per effect; ablation drops |
-| RQ3 | Each response sheet's "tape" rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-sheet, per-condition rates with Wilson CIs over clips; each sheet's accuracy on the Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa for each sheet vs. the detector |
+| RQ3 | My "tape" rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-condition rates with Wilson CIs over clips; my accuracy on the Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa vs. the detector |
 
 ## 5. Decision rules
 
@@ -73,8 +73,8 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 | H2a | Mean \|SHAP\| ranking from the surrogate (only if surrogate CV `r2` > mean baseline) | Rolloff and saturation ranked 1–2; reverb in the bottom half |
 | H2b | McNemar (unprocessed vs. chain classifications) and Wilcoxon signed-rank on paired P(tape) (family F2) | Holm-adjusted p < 0.05, `fpr` before < 0.10, after > 0.70 |
 | H2c | Same tests on the second detector | Second-detector `fpr` rises significantly; its `delta_fpr` < primary's |
-| H3a | Per response sheet: tape rate on `optuna_chain` clips vs. the detector's tape rate on the same clips (Wilson CIs over clips; exact McNemar) | Each sheet's tape rate falls below the detector's |
-| H3b | Per response sheet: gap (detector rate − response rate) for `chowtape_plugin` vs. `optuna_chain` | Each response sheet shows a smaller gap for CHOWTape |
+| H3a | My tape rate on `optuna_chain` clips vs. the detector's tape rate on the same clips (Wilson CIs over clips; exact McNemar) | My tape rate falls below the detector's |
+| H3b | Gap (detector rate − my rate) for `chowtape_plugin` vs. `optuna_chain` | The gap is smaller for CHOWTape |
 
 ## 7. What counts as "generalizes"
 

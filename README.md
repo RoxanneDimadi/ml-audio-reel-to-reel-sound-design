@@ -21,7 +21,7 @@ This project trains a classifier on top of frozen pretrained audio models to det
 |---|---|---|
 | RQ1 Detection | How accurately can a pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | The best model reaches ≥ 90% balanced accuracy on never seen Akai clips, beats the average log-mel baseline, keeps the false-positive rate on clean songs under 10%, and catches CHOWTape clips less often than real tape. |
 | RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and can the best chain fool a second detector? | High-frequency rolloff and saturation explain most of the rise in P(tape). On 50 unseen songs the optimized chain raises the false-positive rate (the "fool rate") from < 10% to > 70%, and partly transfers to a second detector. |
-| RQ3 Perception | Does it sound the same to the human ear? | People call the chain's clips tape less often than the detector does. |
+| RQ3 Perception | Does it sound the same to the human ear? | By ear, I call the chain's clips tape less often than the detector does. |
 
 
 ## Background
@@ -89,7 +89,7 @@ Every stage is `mise run <stage>` (for example `mise run data-quality`), and ext
 | P4 Modeling | `embed`, `train-detectors` | [`embed/run.py`](src/tapefool/embed/run.py)<br>[`embed/base.py`](src/tapefool/embed/base.py)<br>[`embed/melbaseline.py`](src/tapefool/embed/melbaseline.py)<br>[`embed/panns.py`](src/tapefool/embed/panns.py)<br>[`embed/clap.py`](src/tapefool/embed/clap.py)<br>[`embed/afxrep.py`](src/tapefool/embed/afxrep.py)<br>[`detect/train.py`](src/tapefool/detect/train.py) | Turns every clip into embeddings with each frozen model (cached), trains a logistic regression on each, picks the cutoff on validation | `outputs/models/selection.json`, [docs/MODEL_CARD.md](docs/MODEL_CARD.md) |
 | P5 Evaluation (RQ1) | `eval-baseline` | [`detect/evaluate.py`](src/tapefool/detect/evaluate.py)<br>[`detect/metrics.py`](src/tapefool/detect/metrics.py)<br>[`detect/stats.py`](src/tapefool/detect/stats.py) | Grades every detector once on the test halves: metrics, bootstrap CIs, DeLong and McNemar tests, CHOWTape check, clean-song false alarms | `outputs/rq1/` |
 | P6 Experimentation (RQ2) | `random-chains`, `optuna-search`, `ablation`, `plugin-info`, `plugin-search` (optional), `fool-test` | [`effects/chain.py`](src/tapefool/effects/chain.py)<br>[`effects/custom.py`](src/tapefool/effects/custom.py)<br>[`effects/space.py`](src/tapefool/effects/space.py)<br>[`effects/plugin.py`](src/tapefool/effects/plugin.py)<br>[`search/scoring.py`](src/tapefool/search/scoring.py)<br>[`search/random_chains.py`](src/tapefool/search/random_chains.py)<br>[`search/optuna_search.py`](src/tapefool/search/optuna_search.py)<br>[`search/ablation.py`](src/tapefool/search/ablation.py)<br>[`search/plugin_search.py`](src/tapefool/search/plugin_search.py)<br>[`fooltest/run.py`](src/tapefool/fooltest/run.py) | The effects chain: pedalboard built-ins (`chain.py`) plus numpy saturation, wow/flutter and hiss (`custom.py`), knob ranges (`space.py`) and CHOW Tape via `pedalboard.load_plugin` (`plugin.py`). `scoring.py` applies a chain and gets the detector's P(tape); the search files run random chains + SHAP, Optuna and the ablation; `fooltest/run.py` scores the best chain and CHOW Tape once on unseen songs | `outputs/rq2/`, `outputs/plugins/` |
-| P7 Human evaluation (RQ3) | `listening-kit`, `listening-analyze` | [`listening/build_kit.py`](src/tapefool/listening/build_kit.py)<br>[`listening/analyze.py`](src/tapefool/listening/analyze.py) | Builds the shuffled, loudness-matched clips and `listening_test.html`; scores each response sheet against the detector | `listening_kit/`, `outputs/rq3/` |
+| P7 Human evaluation (RQ3) | `listening-kit`, `listening-analyze` | [`listening/build_kit.py`](src/tapefool/listening/build_kit.py)<br>[`listening/analyze.py`](src/tapefool/listening/analyze.py) | Builds the shuffled, loudness-matched clips and `listening_test.html`; scores my answers against the detector | `listening_kit/`, `outputs/rq3/` |
 | P8 Reporting | `report`, `all` | [`report/build.py`](src/tapefool/report/build.py) | Gathers every result, flag and hypothesis into one report | `outputs/REPORT.md` |
 
 Shared by every stage: [`cli.py`](src/tapefool/cli.py) (the `tapefool` command), [`stages.py`](src/tapefool/stages.py) (which stage runs which code, and its inputs), [`config.py`](src/tapefool/config.py) (reads [configs/default.yaml](configs/default.yaml) and `.env`), [`provenance.py`](src/tapefool/provenance.py) (seeds and `run_info.json`) and [`tracking.py`](src/tapefool/tracking.py) (MLflow logging). Unit tests are in [tests/](tests/).
@@ -166,7 +166,7 @@ Two rules run through every step: the test data is scored once, after the analys
 5. **Embed and train (RQ1).** Every clip goes through each frozen pretrained model once, and a logistic regression is trained on top of each. The detectors are compared on the validation halves, then graded once on the test halves, with dummy and mel baselines beside every score.
 6. **Search for the tape sound (RQ2).** A chain of nine studio effects is applied to clean MUSDB18 songs. 2,000 random chains, an XGBoost surrogate and SHAP show which effects raise the detector's P(tape); 300 Optuna trials find the chain that raises it most; an ablation removes each effect in turn to measure its share.
 7. **Fool test (RQ2).** The best chain and the free CHOW Tape plugin (at its default settings) are applied once to 200 excerpts from the 50 unseen MUSDB18 test songs and scored by both the search detector and a second detector it was never optimized against.
-8. **Listening test (RQ3).** A kit of 40 loudness-matched, shuffled 8-second clips (8 each of clean song, Optuna chain, CHOW Tape, real Akai tape and its clean input) asks whether each clip sounds like tape. Each response sheet is compared with the detector's calls on the same clips.
+8. **Listening test (RQ3).** A kit of 40 loudness-matched, shuffled 8-second clips (8 each of clean song, Optuna chain, CHOW Tape, real Akai tape and its clean input) asks whether each clip sounds like tape. I took the test myself, and my answers are compared with the detector's calls on the same clips.
 9. **Report.** `mise run report` gathers every result, flag and hypothesis outcome into `outputs/REPORT.md`.
 
 ## Models
@@ -217,7 +217,7 @@ Full tables with 95% bootstrap confidence intervals and baselines are in `output
 - **It transfers.** The mel baseline, never optimized against, goes from 15% to 100% (**H2c supported**).
 - **CHOW Tape at default settings fools neither detector:** CLAP calls 0% of its songs tape and the mel baseline 10%, slightly below unprocessed songs.
 
-**RQ3: does it sound the same to the human ear?** Share of the 8 clips per condition answered "tape," beside CLAP's calls on the same clips:
+**RQ3: does it sound the same to the human ear?** Share of the 8 clips per condition I answered "tape," beside CLAP's calls on the same clips:
 
 | Condition | Answered tape [Wilson 95% CI] | CLAP called tape |
 |---|---|---|
@@ -227,9 +227,9 @@ Full tables with 95% bootstrap confidence intervals and baselines are in `output
 | Real Akai tape | 0.12 [0.02, 0.47] | 1.00 |
 | Akai clean input | 0.38 [0.14, 0.69] | 0.00 |
 
-- By ear, the tape sound was not recognizable in these short, loudness-matched clips: real Akai tape was answered "tape" less often than its own clean input (balanced accuracy 0.375), and no condition differs significantly from a coin flip (exact binomial, Holm). Agreement with CLAP is low (Cohen's kappa −0.25).
-- The chain fools CLAP on every clip but was answered "tape" on 3 of 8; the direction matches H3a, but with 8 clips the difference is not significant (exact McNemar, Holm p = 0.56), so **H3a is not supported**.
-- The response-vs-detector gap is smaller for CHOW Tape than for the chain (**H3b supported** by the pre-registered rule, which has no significance test).
+- By my ear, the tape sound was not recognizable in these short, loudness-matched clips: real Akai tape was answered "tape" less often than its own clean input (balanced accuracy 0.375), and no condition differs significantly from a coin flip (exact binomial, Holm). Agreement with CLAP is low (Cohen's kappa −0.25).
+- The chain fools CLAP on every clip but I answered "tape" on 3 of 8; the direction matches H3a, but with 8 clips the difference is not significant (exact McNemar, Holm p = 0.56), so **H3a is not supported**.
+- My ear-vs-detector gap is smaller for CHOW Tape than for the chain (**H3b supported** by the pre-registered rule, which has no significance test).
 - So the detector hears something people did not pick out here: the chain's hiss and filtering read as tape to CLAP, while by ear the conditions were hard to tell apart.
 
 ## Reproducibility
