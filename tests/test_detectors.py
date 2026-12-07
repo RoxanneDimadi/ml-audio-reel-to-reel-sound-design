@@ -134,7 +134,8 @@ def run_rq2(cfg, root: Path) -> None:
     random_chains.run(cfg)
     rc = pd.read_csv(rq2 / "random_chains.csv")
     assert len(rc) == 6 and rc["mean_p_tape"].between(0, 1).all()
-    random_chains.run(cfg)  # resumes: nothing left to score
+    assert not (rq2 / "random_chains.partial.csv").exists()
+    random_chains.run(cfg)  # a finished table is scored again, not resumed
     assert len(pd.read_csv(rq2 / "random_chains.csv")) == 6
     assert "surrogate_beats_baseline" in json.loads((rq2 / "h2a.json").read_text())
 

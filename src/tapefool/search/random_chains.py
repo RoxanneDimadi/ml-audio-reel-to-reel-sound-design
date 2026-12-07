@@ -2,8 +2,9 @@
 
 ``random_chains.n_chains`` uniformly random chains (each effect on with ``p_effect_on``) are applied
 to a seeded sample of ``excerpts_per_chain`` MUSDB18 **train** excerpts; the search detector's mean
-P(tape) is the target. Rows are appended to ``outputs/rq2/random_chains.csv`` as they finish, so an
-interrupted run resumes where it stopped.
+P(tape) is the target. Rows are appended to ``outputs/rq2/random_chains.partial.csv`` as they
+finish, so an interrupted run resumes where it stopped; the finished table is renamed to
+``random_chains.csv``. A finished table is never resumed from, so a fresh clone scores every chain.
 
 An XGBoost surrogate predicts mean P(tape) from the chain settings (``<effect>.on`` plus each
 setting, NaN when the effect is off). Its K-fold ``r2``/``rmse``/``mae`` are reported against a
@@ -65,7 +66,8 @@ def run(cfg: Config) -> None:
     rc = cfg["random_chains"]
     out = rq2_dir(cfg)
     csv = out / "random_chains.csv"
-    done = pd.read_csv(csv) if csv.exists() else pd.DataFrame()
+    partial = out / "random_chains.partial.csv"
+    done = pd.read_csv(partial) if partial.exists() else pd.DataFrame()
     primary = rq2_detectors(cfg)[0]
     n_total, per = int(rc["n_chains"]), int(rc["excerpts_per_chain"])
 
@@ -95,9 +97,13 @@ def run(cfg: Config) -> None:
                 }
             )
             if len(rows) >= 25 or i == n_total - 1:
-                pd.DataFrame(rows).to_csv(csv, mode="a", header=not csv.exists(), index=False)
+                pd.DataFrame(rows).to_csv(
+                    partial, mode="a", header=not partial.exists(), index=False
+                )
                 rows = []
-        done = pd.read_csv(csv)
+    if partial.exists():
+        partial.replace(csv)
+    done = pd.read_csv(csv)
 
     feats = done.drop(columns=["chain_id", "mean_p_tape", "fpr"])
     y = done["mean_p_tape"].to_numpy()

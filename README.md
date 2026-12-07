@@ -245,7 +245,7 @@ Running `mise run report` regenerates the same tables in `outputs/REPORT.md`. Hy
 - **Tracking:** MLflow (local SQLite store in `mlruns/`) logs params, metrics, config hash and git commit for every run. Browse with `mise run mlflow`.
 - **Provenance:** every output folder has `run_info.json` (config hash, git commit, time, seed, package versions, device).
 - **Quality gates:** pandera schemas for every manifest, automated leakage tests, ruff and pytest on every commit via pre-commit.
-- **Committed results:** the readable reports and tables in `outputs/`, a table of every MLflow run in `mlruns/runs.csv`, and the listening page (`listening_kit/`, credits in its README; its clips are rebuilt locally).
+- **Committed results:** the readable reports and tables in `outputs/`, a table of every MLflow run in `mlruns/runs.csv`, and the listening page (`listening_kit/`, credits in its README; its clips are rebuilt locally). These are a record of my run: running the pipeline again overwrites them, and no stage treats them as finished work (an interrupted random-chains run resumes only from its own uncommitted `random_chains.partial.csv`).
 - **Not committed:** audio, datasets, model weights and trained detectors, databases and `.env`.
 
 ## Related work and references

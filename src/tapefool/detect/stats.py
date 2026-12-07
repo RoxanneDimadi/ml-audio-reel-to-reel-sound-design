@@ -1,6 +1,6 @@
 """Uncertainty and significance (docs/METRICS.md, "Uncertainty and significance").
 
-Every helper is unit-tested against reference values in tests/test_stats.py.
+Every helper is unit-tested against reference values in tests/test_metrics_stats.py.
 """
 
 from __future__ import annotations

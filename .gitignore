@@ -41,6 +41,7 @@ outputs/**
 !outputs/**/*.txt
 outputs/superseded_*/
 outputs/test_run/
+outputs/**/*.partial.csv
 outputs/rq3/key.csv
 
 # mlruns/: only the exported runs table

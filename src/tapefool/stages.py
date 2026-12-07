@@ -54,6 +54,9 @@ class Stage:
 AALTO_MANIFEST = "{work}/manifests/aalto_clips.parquet"
 MUSDB_MANIFEST = "{work}/manifests/musdb_excerpts.parquet"
 SELECTION = "{outputs}/models/selection.json"
+# selection.json is committed as a record; the trained detector is not, so check for it too
+DETECTOR = "{outputs}/models/mel_baseline.joblib"
+TRAINED = ((SELECTION, "train-detectors"), (DETECTOR, "train-detectors"))
 BEST_CHAIN = "{outputs}/rq2/best_chain.json"
 
 STAGES: tuple[Stage, ...] = (
@@ -85,13 +88,13 @@ STAGES: tuple[Stage, ...] = (
           (("{embeddings}/index.json", "embed"),)),
     Stage("eval-baseline", "P5 Evaluation", "tapefool.detect.evaluate:run",
           "One-time evaluation on the held-out half of the unseen Akai music (RQ1)",
-          ((SELECTION, "train-detectors"),)),
+          TRAINED),
     Stage("random-chains", "P6 Experimentation", "tapefool.search.random_chains:run",
           "Random effect chains on MUSDB18 train, XGBoost surrogate and SHAP (RQ2)",
-          ((SELECTION, "train-detectors"), (MUSDB_MANIFEST, "prepare-musdb"))),
+          (*TRAINED, (MUSDB_MANIFEST, "prepare-musdb"))),
     Stage("optuna-search", "P6 Experimentation", "tapefool.search.optuna_search:run",
           "Optuna TPE search for the chain that maximizes mean P(tape) (RQ2)",
-          ((SELECTION, "train-detectors"), (MUSDB_MANIFEST, "prepare-musdb"))),
+          (*TRAINED, (MUSDB_MANIFEST, "prepare-musdb"))),
     Stage("ablation", "P6 Experimentation", "tapefool.search.ablation:run",
           "Remove each effect from the best chain and measure the drop (RQ2)",
           ((BEST_CHAIN, "optuna-search"),)),
@@ -99,7 +102,7 @@ STAGES: tuple[Stage, ...] = (
           "List each plugin preset's parameter names and ranges (outputs/plugins/)"),
     Stage("plugin-search", "P6 Experimentation", "tapefool.search.plugin_search:run",
           "Optional: Optuna over a plugin's own parameters on MUSDB18 train songs (RQ2)",
-          ((SELECTION, "train-detectors"), (MUSDB_MANIFEST, "prepare-musdb"))),
+          (*TRAINED, (MUSDB_MANIFEST, "prepare-musdb"))),
     Stage("fool-test", "P6 Experimentation", "tapefool.fooltest.run:run",
           "Best chain and every plugin preset, once, on MUSDB18 test songs; fool rate, transfer",
           ((BEST_CHAIN, "optuna-search"),)),
