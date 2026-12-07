@@ -215,7 +215,20 @@ Full tables with 95% bootstrap confidence intervals and baselines are in `output
 - **It transfers.** The mel baseline, never optimized against, goes from 15% to 100% (**H2c supported**).
 - **CHOW Tape at default settings fools neither detector:** CLAP calls 0% of its songs tape and the mel baseline 10%, slightly below unprocessed songs.
 
-**RQ3: does it sound the same to the human ear?** Pending the listening test (H3a, H3b).
+**RQ3: does it sound the same to the human ear?** Share of the 8 clips per condition answered "tape," beside CLAP's calls on the same clips:
+
+| Condition | Answered tape [Wilson 95% CI] | CLAP called tape |
+|---|---|---|
+| Clean MUSDB18 song | 0.62 [0.31, 0.86] | 0.00 |
+| Optuna chain | 0.38 [0.14, 0.69] | 1.00 |
+| CHOW Tape (default) | 0.50 [0.22, 0.78] | 0.00 |
+| Real Akai tape | 0.12 [0.02, 0.47] | 1.00 |
+| Akai clean input | 0.38 [0.14, 0.69] | 0.00 |
+
+- By ear, the tape sound was not recognizable in these short, loudness-matched clips: real Akai tape was answered "tape" less often than its own clean input (balanced accuracy 0.375), and no condition differs significantly from a coin flip (exact binomial, Holm). Agreement with CLAP is low (Cohen's kappa −0.25).
+- The chain fools CLAP on every clip but was answered "tape" on 3 of 8; the direction matches H3a, but with 8 clips the difference is not significant (exact McNemar, Holm p = 0.56), so **H3a is not supported**.
+- The response-vs-detector gap is smaller for CHOW Tape than for the chain (**H3b supported** by the pre-registered rule, which has no significance test).
+- So the detector hears something people did not pick out here: the chain's hiss and filtering read as tape to CLAP, while by ear the conditions were hard to tell apart.
 
 ## Reproducibility
 

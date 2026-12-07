@@ -21,6 +21,7 @@ outputs/*
 mlruns/*
 listening_kit/*
 listening_responses/
+responses_*.csv
 !data/.gitkeep
 !cache/.gitkeep
 !outputs/.gitkeep
