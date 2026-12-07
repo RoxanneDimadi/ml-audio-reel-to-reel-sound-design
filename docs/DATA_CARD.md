@@ -44,5 +44,5 @@ Because there are so few recordings, each one is cut into contiguous 60-second b
 
 ## Ethical notes
 
-- MUSDB18 songs belong to real artists. Processed full songs are not published or uploaded to third-party services; the only MUSDB18 audio in the repository is the short, credited listening-test clips in `listening_kit/`.
+- MUSDB18 songs belong to real artists. Processed full songs are not published or uploaded to third-party services; no MUSDB18 audio is committed.
 - A chain that makes digital audio pass as tape could be misused to misrepresent a recording's origin. The detector is not forensic-grade, and this card and the model card say so.

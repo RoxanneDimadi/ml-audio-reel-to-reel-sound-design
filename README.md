@@ -60,7 +60,7 @@ Studio plugins imitate these with EQ, compression, soft clipping, modulated dela
 
 **Limitation:** the "tape" clips are short passages through one consumer machine, not commercial songs recorded on tape, so results describe this machine's sound. Details in [docs/DATA_CARD.md](docs/DATA_CARD.md).
 
-**Ethics:** MUSDB18 songs are not published or uploaded anywhere. The only MUSDB18 audio in this repository is the 24 credited 8-second listening-test clips in `listening_kit/` (clean, Optuna chain and CHOW Tape versions of different excerpts), for non-commercial, educational use as the dataset's license allows.
+**Ethics:** MUSDB18 songs are not published or uploaded anywhere. No audio is committed; the listening-test clips are rebuilt locally by `mise run listening-kit`.
 
 ## Setup
 
@@ -245,8 +245,8 @@ Running `mise run report` regenerates the same tables in `outputs/REPORT.md`. Hy
 - **Tracking:** MLflow (local SQLite store in `mlruns/`) logs params, metrics, config hash and git commit for every run. Browse with `mise run mlflow`.
 - **Provenance:** every output folder has `run_info.json` (config hash, git commit, time, seed, package versions, device).
 - **Quality gates:** pandera schemas for every manifest, automated leakage tests, ruff and pytest on every commit via pre-commit.
-- **Committed results:** the readable reports and tables in `outputs/`, a table of every MLflow run in `mlruns/runs.csv`, and the listening kit (`listening_kit/`, credits in its README).
-- **Not committed:** datasets, model weights and trained detectors, databases, other audio and `.env`.
+- **Committed results:** the readable reports and tables in `outputs/`, a table of every MLflow run in `mlruns/runs.csv`, and the listening page (`listening_kit/`, credits in its README; its clips are rebuilt locally).
+- **Not committed:** audio, datasets, model weights and trained detectors, databases and `.env`.
 
 ## Related work and references
 

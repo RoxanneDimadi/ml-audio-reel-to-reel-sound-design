@@ -47,12 +47,11 @@ outputs/rq3/key.csv
 mlruns/**
 !mlruns/runs.csv
 
-# listening_kit/: the page and its clips (see listening_kit/README.md for credits)
+# listening_kit/: the page only; its clips are rebuilt locally (MUSDB18 may not be redistributed)
 listening_kit/**
 !listening_kit/**/
 !listening_kit/listening_test.html
 !listening_kit/README.md
-# (clips: added once the license question is settled)
 listening_kit_test_run/
 
 # OS / editors
