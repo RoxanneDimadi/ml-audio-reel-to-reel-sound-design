@@ -258,35 +258,51 @@ I took the listening test: 40 shuffled, loudness-matched 8-second clips, 8 of ea
 
 ## Summary tables
 
-### How well each model told tape from digital, and how well the Optuna chain tricked it
+In every table, "tape" is the positive class: **TP** = real tape called tape, **FN** = real tape called digital, **FP** = digital audio called tape, **TN** = digital audio called digital.
 
-TP = tape called tape, FN = tape called digital, FP = digital called tape, TN = digital called digital. The first three rows are the held-out test split (176 tape and 176 raw clips). The last four rows are the fool test on 200 clean MUSDB18 test excerpts: every clip there is really digital, so TP and FN cannot occur, and every FP is a clip the model was tricked into calling tape.
+### 1. Telling real tape from digital (test split)
 
-| Model | Audio | TP | FN | FP | TN | Correct | Tricked into "tape" |
-|---|---|---|---|---|---|---|---|
-| Mel baseline | Akai test split | 176 | 0 | 0 | 176 | 352 of 352 (100%) | |
-| PANNs CNN14 | Akai test split | 47 | 129 | 38 | 138 | 185 of 352 (53%) | |
-| CLAP music | Akai test split | 159 | 17 | 12 | 164 | 323 of 352 (92%) | |
-| CLAP music | Clean songs, no effects | | | 0 | 200 | 200 of 200 (100%) | 0 of 200 (0%) |
-| CLAP music | Same songs + Optuna chain | | | 181 | 19 | 19 of 200 (10%) | 181 of 200 (90.5%) |
-| Mel baseline | Clean songs, no effects | | | 30 | 170 | 170 of 200 (85%) | 30 of 200 (15%) |
-| Mel baseline | Same songs + Optuna chain | | | 200 | 0 | 0 of 200 (0%) | 200 of 200 (100%) |
-| CLAP music | Same songs + CHOW Tape plugin | | | 0 | 200 | 200 of 200 (100%) | 0 of 200 (0%) |
-| Mel baseline | Same songs + CHOW Tape plugin | | | 20 | 180 | 180 of 200 (90%) | 20 of 200 (10%) |
+176 real Akai tape clips and their 176 clean (digital) inputs, from music none of the models trained on.
 
-The Optuna chain was tuned against CLAP; the mel baseline rows show it transfers to a model it never saw. The CHOW Tape plugin (version 2.11.4, default settings) tricks neither detector: the mel baseline calls fewer processed songs tape (20) than unprocessed ones (30). PANNs was not used in the fool test.
+| Model | TP | FN | FP | TN | Correct |
+|---|---|---|---|---|---|
+| Mel baseline | 176 | 0 | 0 | 176 | 352 of 352 (100%) |
+| CLAP music | 159 | 17 | 12 | 164 | 323 of 352 (92%) |
+| PANNs CNN14 | 47 | 129 | 38 | 138 | 185 of 352 (53%) |
 
-### How often the CHOWTape emulation in the Aalto dataset passed as real tape
+**Why the mel baseline is perfect here.** It learned the spectral fingerprint of this one Akai machine (rolled-off highs and added hiss), not what tape sounds like in general. The other tables show its limits: it called 15% of clean songs tape, caught none of the 176 CHOWTape clips, and the Optuna chain fooled it on every song.
 
-The Aalto dataset also has the same test music run through CHOWTape instead of the Akai machine (176 clips per version). These clips are an emulation, not real tape, so every clip called tape is a clip the detector was tricked by.
+### 2. How the Optuna effects chain fooled the models
+
+200 clean MUSDB18 test excerpts from 50 songs no search ever used. Every clip is really digital, so only FP and TN are possible: an FP is a clip the model was fooled into calling tape. The chain was tuned against CLAP; the mel baseline never saw it during the search.
+
+| Model | Clean songs called tape (FP) | Clean songs + chain called tape (FP) | Fooled rate with the chain |
+|---|---|---|---|
+| CLAP music | 0 of 200 | 181 of 200 | 90.5% |
+| Mel baseline | 30 of 200 | 200 of 200 | 100% |
+
+PANNs was not used in the fool test.
+
+### 3. How the CHOW Tape plugin did
+
+**The CHOW Tape plugin on the same 200 clean songs** (version 2.11.4, default settings). Again every clip is digital, so a "tape" call means the model was fooled.
+
+| Model | Clean songs called tape (FP) | Clean songs + CHOW Tape called tape (FP) | Fooled rate with CHOW Tape |
+|---|---|---|---|
+| CLAP music | 0 of 200 | 0 of 200 | 0% |
+| Mel baseline | 30 of 200 | 20 of 200 | 10% |
+
+CHOW Tape fools neither model: to the mel baseline the processed songs look *less* like tape than the clean ones.
+
+**The dataset's CHOWTape clips.** The Aalto dataset also ran the same test music through CHOWTape instead of the Akai machine (176 clips per version). These are an emulation, so a "tape" call means the model was fooled.
 
 | Model | Plain CHOWTape called tape | Wow/flutter CHOWTape called tape | Real Akai tape called tape (same music) |
 |---|---|---|---|
 | Mel baseline | 0 of 176 (0%) | 0 of 176 (0%) | 176 of 176 (100%) |
-| PANNs CNN14 | 42 of 176 (24%) | 2 of 176 (1%) | 47 of 176 (27%) |
 | CLAP music | 2 of 176 (1%) | 2 of 176 (1%) | 159 of 176 (90%) |
+| PANNs CNN14 | 42 of 176 (24%) | 2 of 176 (1%) | 47 of 176 (27%) |
 
-### How well I did by ear (out of 8 per condition)
+### 4. How well I did by ear (out of 8 per condition)
 
 From my first, two-answer pass (tape or digital). The right answer is "tape" only for real Akai tape; every other clip is digital, including the two with tape-like effects. CLAP's calls on the same clips are shown for comparison.
 
