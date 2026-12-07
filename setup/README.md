@@ -103,11 +103,13 @@ mise run report              # outputs/REPORT.md
 
 `mise run all` does all of them in order, and `mise tasks` lists them. Which stages are built so far is in the main [README](../README.md#run-the-project-end-to-end).
 
-Test run (every stage on a small slice: 1 recording per split capped at 2 minutes, 3 + 3 songs, a few trials; about 15 minutes on CPU once all stages exist):
+Test run (every stage on a small slice: 1 recording per split capped at 2 minutes, 3 train and 6 test songs, a few trials; about 15 minutes on CPU once all stages exist):
 
 ```bash
 mise run test-run
 ```
+
+Expect a few scikit-learn "Scoring failed" warnings from train-detectors: with so few clips some cross-validation folds hold one class. They are harmless.
 
 `mise run test` is different: it runs the unit tests. Extra arguments go to the stage, e.g. `mise run all --config configs/test_run.yaml`.
 

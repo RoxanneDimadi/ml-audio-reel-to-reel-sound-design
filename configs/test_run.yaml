@@ -19,7 +19,7 @@ aalto:
       - {split: test, start_s: 60.0, end_s: 120.0, part: collage}
 musdb:
   max_songs_train: 3
-  max_songs_test: 3
+  max_songs_test: 6
   excerpts_per_song: 1
 embedders:
   - {name: mel_baseline, n_mels: 128, sr: 44100, n_fft: 2048, hop_length: 512, include_std: true}
