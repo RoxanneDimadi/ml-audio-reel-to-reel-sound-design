@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from tapefool.embed.base import Embedder, EmbedderUnavailable
+from tapefool.embed.base import Embedder, EmbedderUnavailableError
 
 
 class AfxRep(Embedder):
@@ -22,7 +22,7 @@ class AfxRep(Embedder):
         try:
             from st_ito.utils import get_param_embeds, load_param_model
         except ImportError as exc:
-            raise EmbedderUnavailable(
+            raise EmbedderUnavailableError(
                 "st-ito is not installed (install with `uv sync --extra afxrep`)"
             ) from exc
         self._get = get_param_embeds

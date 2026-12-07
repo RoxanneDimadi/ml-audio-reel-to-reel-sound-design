@@ -17,7 +17,7 @@ class StageInputError(RuntimeError):
     """A stage's inputs are missing."""
 
 
-class StageNotImplemented(NotImplementedError):
+class StageNotImplementedError(NotImplementedError):
     """The stage is part of a later build step and has not been written yet."""
 
 
@@ -34,7 +34,11 @@ class Stage:
         for template, producer in self.requires:
             path = Path(
                 template.format(
-                    data=cfg.path("data"), cache=cfg.path("cache"), outputs=cfg.path("outputs")
+                    data=cfg.path("data"),
+                    cache=cfg.path("cache"),
+                    outputs=cfg.path("outputs"),
+                    work=cfg.path("work"),
+                    embeddings=cfg.path("embeddings"),
                 )
             )
             if not path.exists():
@@ -47,8 +51,8 @@ class Stage:
         return getattr(importlib.import_module(module), func)
 
 
-AALTO_MANIFEST = "{data}/manifests/aalto_clips.parquet"
-MUSDB_MANIFEST = "{data}/manifests/musdb_excerpts.parquet"
+AALTO_MANIFEST = "{work}/manifests/aalto_clips.parquet"
+MUSDB_MANIFEST = "{work}/manifests/musdb_excerpts.parquet"
 SELECTION = "{outputs}/models/selection.json"
 BEST_CHAIN = "{outputs}/rq2/best_chain.json"
 
@@ -78,9 +82,9 @@ STAGES: tuple[Stage, ...] = (
            (MUSDB_MANIFEST, "prepare-musdb"))),
     Stage("train-detectors", "P4 Modeling", "tapefool.detect.train:run",
           "Train logistic-regression detectors; select on validation; write selection.json",
-          (("{cache}/embeddings", "embed"),)),
+          (("{embeddings}/index.json", "embed"),)),
     Stage("eval-baseline", "P5 Evaluation", "tapefool.detect.evaluate:run",
-          "One-time Aalto test evaluation with CIs and significance tests (RQ1)",
+          "One-time evaluation on the held-out half of the unseen Akai music (RQ1)",
           ((SELECTION, "train-detectors"),)),
     Stage("random-chains", "P6 Experimentation", "tapefool.search.random_chains:run",
           "Random effect chains on MUSDB18 train, XGBoost surrogate and SHAP (RQ2)",
@@ -114,7 +118,7 @@ STAGE_BY_NAME = {s.name: s for s in STAGES}
 PIPELINE_ORDER = [s.name for s in STAGES if s.name != "env-check"]
 
 
-def not_implemented(stage: str, build_step: str) -> StageNotImplemented:
-    return StageNotImplemented(
+def not_implemented(stage: str, build_step: str) -> StageNotImplementedError:
+    return StageNotImplementedError(
         f"Stage '{stage}' is planned for {build_step} of the build order and is not written yet."
     )

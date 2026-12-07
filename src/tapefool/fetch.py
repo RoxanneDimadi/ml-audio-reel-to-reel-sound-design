@@ -22,11 +22,11 @@ class ChecksumError(RuntimeError):
     """A downloaded file does not match its published checksum."""
 
 
-class IncompleteDownload(RuntimeError):
+class IncompleteDownloadError(RuntimeError):
     """The server closed the connection before sending the whole file."""
 
 
-class _Stalled(RuntimeError):
+class _StalledError(RuntimeError):
     pass
 
 
@@ -76,7 +76,7 @@ def _stream_once(
                 elapsed = time.monotonic() - window_start
                 if elapsed >= stall_window:
                     if window_bytes / elapsed < min_bps:
-                        raise _Stalled(f"{window_bytes / elapsed / 1e3:.1f} kB/s")
+                        raise _StalledError(f"{window_bytes / elapsed / 1e3:.1f} kB/s")
                     window_start, window_bytes = time.monotonic(), 0
         return total
 
@@ -107,7 +107,7 @@ def download(
         try:
             got = _stream_once(url, part, chunk_bytes, timeout, min_bps, stall_window)
             total = total or got
-        except (TimeoutError, _Stalled, OSError, urllib.error.URLError) as exc:
+        except (TimeoutError, _StalledError, OSError, urllib.error.URLError) as exc:
             if isinstance(exc, urllib.error.HTTPError) and exc.code == 416 and total:
                 pass  # range past the end: the file is already complete; check size below
             else:
@@ -121,13 +121,13 @@ def download(
             part.rename(dest)
             return dest
         if size > total:
-            raise IncompleteDownload(
+            raise IncompleteDownloadError(
                 f"{part} has {size} bytes, more than the expected {total}. Rename or remove it "
                 "and download again."
             )
         log.warning("%s: got %d of %d bytes; resuming (try %d/%d)",
                     dest.name, size, total, attempt, max_retries)  # fmt: skip
-    raise IncompleteDownload(
+    raise IncompleteDownloadError(
         f"{dest.name}: still incomplete after {max_retries} tries. Run the download again; "
         f"it resumes from {part}."
     )

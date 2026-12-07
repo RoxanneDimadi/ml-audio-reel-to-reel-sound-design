@@ -58,6 +58,6 @@ These contain only true negatives, so only `fpr`, `tnr`, `mean_p_tape` and `medi
 | Bootstrap 95% CI (percentile, `eval.bootstrap_iters`) | Every metric; resamples 60 s blocks of each recording (Aalto `cv_group`, a block bootstrap) or songs (MUSDB18), never single clips |
 | DeLong test | Paired ROC AUC comparison between detectors |
 | McNemar's test (exact binomial when discordant pairs < 25) | Paired classification comparisons |
-| Wilson interval | Single proportions (fool rate, listener tape rate) |
+| Wilson interval | Single proportions (fool rate, response tape rate) |
 | Wilcoxon signed-rank + rank-biserial r | Paired P(tape) shifts |
 | Holm-Bonferroni | Within each family of tests (see ANALYSIS_PLAN.md §4) |

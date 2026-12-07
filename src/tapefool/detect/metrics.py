@@ -138,10 +138,18 @@ def negative_only_metrics(p: np.ndarray, threshold: float) -> dict[str, float]:
 
 
 def youden_threshold(y: np.ndarray, p: np.ndarray) -> float:
-    """Threshold maximizing TPR - FPR (Youden's J)."""
-    fpr, tpr, thr = roc_curve(y, p)
-    j = tpr - fpr
-    return float(np.clip(thr[int(np.argmax(j))], 0.0, 1.0))
+    """Threshold maximizing TPR - FPR (Youden's J).
+
+    Placed halfway between the lowest score called tape at the best cut and the next score below
+    it, so a perfectly separated validation set does not put the threshold on a single score
+    (e.g. exactly 1.0), which new data would then almost never reach.
+    """
+    fpr, tpr, thr = roc_curve(y, p, drop_intermediate=False)
+    i = int(np.argmax(tpr - fpr))
+    cut = thr[i]
+    if i + 1 < len(thr) and np.isfinite(cut):
+        cut = (cut + thr[i + 1]) / 2
+    return float(np.clip(cut, 0.0, 1.0))
 
 
 def choose_threshold(y: np.ndarray, p: np.ndarray, rule: str, fixed: float = 0.5) -> float:

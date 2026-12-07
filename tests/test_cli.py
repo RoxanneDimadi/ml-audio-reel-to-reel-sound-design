@@ -7,7 +7,7 @@ import pytest
 
 from tapefool.cli import main
 from tapefool.config import load_config
-from tapefool.embed.base import WeightsMissing, build_embedder
+from tapefool.embed.base import WeightsMissingError, build_embedder
 from tapefool.provenance import write_run_info
 from tapefool.stages import PIPELINE_ORDER, STAGE_BY_NAME, StageInputError
 
@@ -55,7 +55,7 @@ def test_mel_baseline_embeds(clean_env: Path, repo_root: Path) -> None:
 def test_pretrained_without_weights_reports_reason(clean_env: Path, repo_root: Path) -> None:
     cfg = load_config(repo_root / "configs/default.yaml", env_file=None)
     for name in ("panns_cnn14", "clap_music"):
-        with pytest.raises(WeightsMissing, match="fetch-models"):
+        with pytest.raises(WeightsMissingError, match="fetch-models"):
             build_embedder(cfg.embedder(name))
 
 
@@ -124,3 +124,35 @@ def test_mise_tasks_cover_every_stage(repo_root: Path) -> None:
     tasks = tomllib.loads((repo_root / "mise.toml").read_text())["tasks"]
     for name in STAGE_BY_NAME:
         assert tasks[name]["run"] == f"uv run tapefool {name}", name
+
+
+def test_laion_clap_import_ignores_cli_arguments(monkeypatch: pytest.MonkeyPatch) -> None:
+    # laion_clap parses sys.argv at import time; under `tapefool embed` that exited the run.
+    import importlib.util
+    import sys
+
+    if importlib.util.find_spec("laion_clap") is None:
+        pytest.skip("laion_clap not installed")
+
+    from tapefool.embed.clap import import_laion_clap
+
+    for mod in [m for m in sys.modules if m == "laion_clap" or m.startswith("laion_clap.")]:
+        monkeypatch.delitem(sys.modules, mod)
+    monkeypatch.setattr(sys, "argv", ["tapefool", "embed"])
+    assert hasattr(import_laion_clap(), "CLAP_Module")
+    assert sys.argv == ["tapefool", "embed"]
+
+
+def test_cli_output_survives_cp1252_redirect(monkeypatch: pytest.MonkeyPatch) -> None:
+    # prepare-musdb printed "≥" into a cp1252 log file on Windows and crashed after its work.
+    import io
+    import sys
+
+    from tapefool.cli import tolerate_unencodable_output
+
+    buf = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(buf, encoding="cp1252", newline="\n"))
+    tolerate_unencodable_output()
+    print("RMS ≥ -35 dBFS")
+    sys.stdout.flush()
+    assert buf.getvalue() == b"RMS ? -35 dBFS\n"

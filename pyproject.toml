@@ -63,7 +63,7 @@ target-version = "py310"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+select = ["E", "F", "W", "I", "N", "B", "UP", "SIM"]  # E/W = pycodestyle (PEP 8), N = PEP 8 naming
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

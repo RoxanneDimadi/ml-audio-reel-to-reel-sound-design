@@ -10,7 +10,7 @@ For each song (``musdb.max_songs_train`` / ``max_songs_test``, a seeded sample w
 
 No audio is written: later stages read the window from the original files (MUSDB18 is never
 copied or uploaded). The manifest is validated (no song in both splits) and written to
-``data/manifests/musdb_excerpts.parquet``, with a summary in ``outputs/prepare_musdb.md``.
+``<paths.work>/manifests/musdb_excerpts.parquet``, with a summary in ``outputs/prepare_musdb.md``.
 MUSDB18 is never used to train a detector.
 """
 
@@ -44,6 +44,30 @@ class MusdbError(RuntimeError):
 
 def song_rng(seed: int, song: str) -> np.random.Generator:
     return np.random.default_rng([seed, zlib.crc32(song.encode("utf-8"))])
+
+
+def song_roles(df: pd.DataFrame, cfg: Config) -> pd.Series:
+    """Role of each excerpt: ``test``, ``search``, ``detector_train`` or ``detector_val``.
+
+    ``detector.extra_clean.musdb_train_fraction`` of the MUSDB18 *train* songs (seeded, whole
+    songs) become extra clean examples for the detectors; ``val_fraction`` of those go to
+    validation. The rest stay for the effects search. Test songs are never used by detectors.
+    """
+    ec = cfg.get_path("detector.extra_clean", {}) or {}
+    frac = float(ec.get("musdb_train_fraction", 0.0) or 0.0)
+    val_frac = float(ec.get("val_fraction", 0.0) or 0.0)
+    role = pd.Series(np.where(df["split"] == "train", "search", "test"), index=df.index)
+    songs = sorted(df.loc[df["split"] == "train", "song"].unique())
+    n_det = int(round(frac * len(songs)))
+    if n_det == 0:
+        return role
+    rng = np.random.default_rng([int(cfg["seed"]), zlib.crc32(b"detector_songs")])
+    picked = [songs[i] for i in rng.permutation(len(songs))[:n_det]]
+    n_val = int(round(val_frac * n_det))
+    val, tr = set(picked[:n_val]), set(picked[n_val:])
+    role[df["song"].isin(tr) & (df["split"] == "train")] = "detector_train"
+    role[df["song"].isin(val) & (df["split"] == "train")] = "detector_val"
+    return role
 
 
 def pick_songs(dirs: list[Path], cap: int | None, seed: int, split: str) -> list[Path]:
@@ -102,7 +126,7 @@ def run(cfg: Config) -> None:
                 short.append(f"{split}/{d.name} ({n_ok} loud-enough windows)")
             rows += r
     df = validate_musdb(pd.DataFrame(rows))
-    manifest = cfg.path("data") / MANIFEST
+    manifest = cfg.path("work") / MANIFEST
     manifest.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(manifest, index=False)
 
@@ -128,4 +152,37 @@ def run(cfg: Config) -> None:
     print(md)
 
 
-__all__ = ["MusdbError", "pick_songs", "run", "song_rng"]
+__all__ = ["song_roles", "MusdbError", "load_excerpt", "pick_songs", "run", "song_rng"]
+
+
+def load_excerpt(
+    row: Any,
+    cfg: Config,
+    which: str = "mixture",
+    seconds: float | None = None,
+    normalized: bool = True,
+) -> np.ndarray:
+    """One excerpt as mono float32 at ``audio.base_sr``, loudness-normalized like every Aalto clip.
+
+    ``which`` is ``mixture`` or a stem name; ``seconds`` defaults to ``audio.clip_seconds``.
+    Stems for ``stems_then_bus`` are read with ``normalized=False`` so their balance is kept.
+    Reads only the window from the original file.
+    """
+    from tapefool.io_audio import resample
+    from tapefool.loudness import normalize
+
+    path = row.mixture_path if which == "mixture" else json.loads(row.stem_paths)[which]
+    clip_s = float(seconds if seconds is not None else cfg.get_path("audio.clip_seconds"))
+    sr_out = int(cfg.get_path("audio.base_sr"))
+    with sf.SoundFile(str(path)) as f:
+        f.seek(int(round(float(row.start_s) * f.samplerate)))
+        x = f.read(int(round(clip_s * f.samplerate)), dtype="float32", always_2d=True).T
+        sr = f.samplerate
+    x = resample(to_mono(np.nan_to_num(x))[0], sr, sr_out)
+    n = int(round(clip_s * sr_out))
+    x = np.pad(x, (0, max(0, n - len(x))))[:n].astype(np.float32)
+    if not normalized:
+        return x
+    target = float(cfg.get_path("loudness.target_lufs"))
+    peak = float(cfg.get_path("loudness.max_peak_dbfs"))
+    return normalize(x, sr_out, target, peak)

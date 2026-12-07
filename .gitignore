@@ -12,12 +12,16 @@ htmlcov/
 .env
 
 # Data, caches, outputs, weights and audio (never commit)
+Final Project Proposal Detecting and Mimicking the Reel-to-Reel Tape Sound.md
+How the tape detector works, at four depths.md
+TapeModel_DAFx.pdf
 data/*
 cache/*
 outputs/*
 mlruns/*
 listening_kit/*
 listening_responses/
+responses_*.csv
 !data/.gitkeep
 !cache/.gitkeep
 !outputs/.gitkeep

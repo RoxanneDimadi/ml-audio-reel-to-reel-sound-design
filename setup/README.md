@@ -64,7 +64,9 @@ Open `.env` and check these values:
 | `OUTPUTS_DIR` | Results, figures, report | `outputs` |
 | `TORCH_DEVICE` | `auto`, `cpu`, `cuda` or `mps` | `auto` |
 | `CLAP_CHECKPOINT_PATH` | Where the LAION CLAP music checkpoint is saved | `./cache/models/…` |
-| `CHOWTAPE_VST3_PATH` | Path to the CHOW Tape Model VST3, if installed; blank skips it | blank |
+| `CHOWTAPE_VST3_PATH` | Path to the CHOW Tape Model VST3 (free from chowdsp.com), if installed; blank skips it. On Windows use the binary inside the bundle: `C:/Program Files/Common Files/VST3/CHOWTapeModel.vst3/Contents/x86_64-win/CHOWTapeModel.vst3` (pedalboard cannot load the bundle folder itself) | blank |
+
+**Optional: CHOW Tape plugin.** The fool test and the listening test score the free CHOW Tape Model plugin beside the Optuna chain. Download it from https://chowdsp.com/products.html#tape (or the releases of https://github.com/jatinchowdhury18/AnalogTapeModel), run the installer with VST3 ticked, keep the default location, and set `CHOWTAPE_VST3_PATH` as in the table above. Install it before `fool-test` and `listening-kit` (step 6); `plugin-info` should then list its 54 parameters. Without it, `fool-test` reports the preset as unavailable and the listening kit uses the dataset's CHOWTape recordings instead.
 
 The CLI reads `.env` itself. Variables you export in your shell take precedence over `.env`, and `.env` over `configs/default.yaml`.
 
@@ -80,11 +82,26 @@ Expected: every row PASS except optional ones (AFx-Rep not installed, blank `CHO
 ## Step 6: Run the pipeline
 
 ```bash
-mise run download         # datasets: resumes after drops, checks md5, unpacks
-mise run inspect          # data report
-mise run data-quality     # blocking quality gate before any modeling
-mise tasks                # every stage, in order
+mise run download            # datasets: resumes after drops, checks md5, unpacks
+mise run inspect             # data report
+mise run data-quality        # blocking quality gate before any modeling
+mise run preprocess-aalto    # align, cut 5 s clips, loudness-match
+mise run prepare-musdb       # pick song excerpts
+mise run embed               # pretrained-model embeddings (30-60 min on CPU)
+mise run train-detectors     # train, tune and select the tape detectors
+mise run eval-baseline       # RQ1: grade once on the test recordings
+mise run random-chains       # RQ2: random effect chains + SHAP
+mise run optuna-search       # RQ2: search for the best chain
+mise run ablation            # RQ2: which effects matter
+mise run plugin-info         # optional: plugin preset parameters
+mise run plugin-search       # optional: tune a plugin's own knobs
+mise run fool-test           # RQ2: best chain and presets on 50 unseen songs
+mise run listening-kit       # RQ3: build the clips; then listen and label them
+mise run listening-analyze   # RQ3: score your labels
+mise run report              # outputs/REPORT.md
 ```
+
+`mise run all` does all of them in order, and `mise tasks` lists them. Which stages are built so far is in the main [README](../README.md#run-the-project-end-to-end).
 
 Test run (every stage on a small slice: 1 recording per split capped at 2 minutes, 3 + 3 songs, a few trials; about 15 minutes on CPU once all stages exist):
 
@@ -115,7 +132,38 @@ A GPU only speeds up embedding; everything works on CPU, and the defaults are CP
 
 ## Without mise
 
-`bash setup/setup.sh` does steps 2 to 3 with uv alone (Linux, macOS or Git Bash), and every task is `uv run tapefool <stage>` underneath (see `mise.toml`).
+Everything works with uv alone. Every mise task is just `uv run tapefool <stage>` (see `mise.toml`). Install uv first (`curl -LsSf https://astral.sh/uv/install.sh | sh`, then open a new terminal), and then:
+
+```bash
+git clone https://github.com/RoxanneDimadi/ml-audio-reel-to-reel-sound-design.git
+cd ml-audio-reel-to-reel-sound-design
+export UV_PYTHON_INSTALL_DIR="$PWD/.uv-python"   # same Python location mise uses
+bash setup/setup.sh                              # Python 3.11, packages, .env, git hooks, env check
+uv run tapefool fetch-models
+uv run tapefool download
+uv run tapefool inspect
+uv run tapefool data-quality
+uv run tapefool preprocess-aalto
+uv run tapefool prepare-musdb
+uv run tapefool embed
+uv run tapefool train-detectors
+uv run tapefool eval-baseline
+uv run tapefool random-chains
+uv run tapefool optuna-search
+uv run tapefool ablation
+uv run tapefool plugin-info          # optional: CHOW Tape / other plugin presets
+uv run tapefool plugin-search        # optional
+uv run tapefool fool-test
+uv run tapefool listening-kit        # then listen and label the clips in listening_kit/
+uv run tapefool listening-analyze
+uv run tapefool report
+```
+
+Shortcuts: `uv run tapefool all` runs every stage in order; `uv run tapefool all --config configs/test_run.yaml` is the quick test run; `uv run pytest` runs the unit tests. Each stage checks its inputs and names the stage to run first if something is missing.
+
+## Full run order
+
+The table in the main [README](../README.md#run-the-project-end-to-end) lists every step with its mise and plain commands and which ones are built so far.
 
 ## Common errors
 

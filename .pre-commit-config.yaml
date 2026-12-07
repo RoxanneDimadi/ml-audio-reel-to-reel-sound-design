@@ -18,7 +18,8 @@ repos:
     hooks:
       - id: pytest
         name: pytest
-        entry: uv run pytest
+        # Same project-local Python as mise.toml, so the hook never makes uv rebuild .venv.
+        entry: bash -c 'UV_PYTHON_INSTALL_DIR="$PWD/.uv-python" uv run pytest -q'
         language: system
         pass_filenames: false
         always_run: true

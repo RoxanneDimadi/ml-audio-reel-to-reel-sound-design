@@ -10,6 +10,10 @@ paths:
   data: ${DATA_DIR:-data}
   cache: ${CACHE_DIR:-cache}
   outputs: ${OUTPUTS_DIR:-outputs}
+  # Derived data: manifests and processed clips (work), cached embeddings (embeddings).
+  # configs/test_run.yaml points these elsewhere so a test run never overwrites a real run.
+  work: ${DATA_DIR:-data}
+  embeddings: ${CACHE_DIR:-cache}/embeddings
   listening_kit: listening_kit
 
 tracking:
@@ -33,6 +37,23 @@ aalto:
   exclude_globs: ["*TRAJECTORIES*", "*192kHz*"]
   silence_subset_glob: "Silence_AKAI_*"
   max_pairs_per_split: null        # null = all pairs
+  audio_channel: 0                 # MiniPulse files: left = audio, right = sync pulses (README)
+  # folders = the dataset's Train/Val/Test folders. new_music = Train+Val folders (one source
+  # program, re-recorded) for training; the Test folder's different music is split in time into
+  # validation and test with a gap between them (see DECISIONS.md).
+  split_mode: new_music
+  new_music_split:
+    val_fraction: 0.5
+    cut_seconds: null
+    gap_seconds: 60
+    # Roxy's choice (DECISIONS 47): each part of the Test-folder music split in half. Times are in
+    # the Akai test input's time base (left channel): collage clip boundary at 148.06 s, collage
+    # ends 298.0 s, continuous piece 299.3-895 s, its midpoint 597.2 s with a 5 s buffer.
+    segments:
+      - {split: val, start_s: 0.0, end_s: 148.06, part: collage}
+      - {split: test, start_s: 148.06, end_s: 298.0, part: collage}
+      - {split: val, start_s: 299.3, end_s: 595.0, part: continuous}
+      - {split: test, start_s: 600.0, end_s: 900.0, part: continuous}
   max_minutes_per_recording: null  # null = whole recording; configs/test_run.yaml caps it
   # Lag between input and target, measured at n_probes evenly spaced windows; the median is used.
   # Correlation is on a band-passed copy (band_hz) so tape hiss and treble loss don't hide the match.
@@ -84,6 +105,10 @@ embedders:
   - {name: clap_music, sr: 48000, checkpoint: "${CLAP_CHECKPOINT_PATH:-cache/models/music_audioset_epoch_15_esc_90.14.pt}", checkpoint_url: "https://huggingface.co/lukewys/laion_clap/resolve/main/music_audioset_epoch_15_esc_90.14.pt", amodel: HTSAT-base}
   - {name: afxrep, sr: 48000, optional: true}
 
+quality:
+  # Clean inputs in different splits that hold the same music (re-recordings, not identical files)
+  near_duplicate: {min_corr: 0.5, window_s: 10.0, max_lag_s: 1.0, positions: [0.1, 0.4, 0.7], sr: 8000}
+
 detector:
   classifier: logistic_regression
   group_col: cv_group               # GroupKFold unit: recording + contiguous 60 s block
@@ -99,6 +124,12 @@ detector:
   fixed_threshold: 0.5
   calibration: none                 # none | platt | isotonic (fit on val only, if ECE is poor)
   ece_poor_above: 0.05
+  # Extra clean examples so the detectors learn tape, not "unlike the Aalto inputs": this share
+  # of MUSDB18 *train* songs (whole songs, seeded) join the clean class, val_fraction of them in
+  # validation. The other train songs stay for the effects search; test songs are never used.
+  extra_clean:
+    musdb_train_fraction: 0.5
+    val_fraction: 0.2
   # Zero-shot CLAP: scores clips by comparing CLAP audio embeddings with these text prompts,
   # with no training. Reported beside the detectors as a reference point only.
   zero_shot_clap:
@@ -141,6 +172,9 @@ random_chains:
   surrogate_params: {n_estimators: 400, max_depth: 4, learning_rate: 0.05, subsample: 0.8}
 
 search:
+  # Detector the effects search, fool test and listening key use: "primary" (chosen on
+  # validation) or a detector name. Roxy chose CLAP, which caught the most real tape (DECISIONS 46).
+  detector: clap_music
   n_trials: 300
   sampler: tpe
   excerpts_per_trial: 24
@@ -160,7 +194,63 @@ plugins:
   presets:
     - name: chowtape_default
       path: ${CHOWTAPE_VST3_PATH:-}
-      params: {}                    # empty = the plugin's own defaults
+      # CHOW Tape Model 2.11.4 defaults, pinned so a plugin update can't change the condition.
+      # compression_release is left out: its default (200.00 ms) is not one of the values the plugin accepts
+      # when set from outside (nearest 199.42 / 200.48 ms); it stays at the plugin's default.
+      params:
+        input_gain: 0.0
+        output_gain: 0.0
+        dry_wet: 100.0
+        input_filters_on_off: false
+        input_low_cut: 20.0
+        input_high_cut: 22000.0
+        input_cut_makeup: false
+        tone_on_off: true
+        tone_bass: 0.0
+        tone_treble: 0.0
+        tone_transition_frequency: 500.0
+        compression_on_off: false
+        compression_amount: 0.0
+        compression_attack: 5.0
+        tape_on_off: true
+        tape_drive: 0.5
+        tape_saturation: 0.5
+        tape_bias: 0.5
+        tape_mode: "NR4"
+        oversampling_factor: 2.0
+        oversampling_mode: "Min. Phase"
+        oversampling_factor_render: 2.0
+        oversampling_mode_render: "Min. Phase"
+        oversampling_render_like_real_time: true
+        loss_on_off: true
+        tape_speed: 15.0
+        tape_spacing: 0.1
+        tape_thickness: 0.1
+        playhead_gap: 1.0
+        azimuth: 0.0
+        wow_flutter_on_off: true
+        flutter_rate: 0.3
+        flutter_depth: 0.0
+        wow_rate: 0.25
+        wow_depth: 0.0
+        wow_variance: 0.0
+        wow_drift: 0.0
+        degrade_point1x: false
+        degrade_on_off: false
+        degrade_depth: 0.0
+        degrade_amount: 0.0
+        degrade_variance: 0.0
+        degrade_envelope: 0.0
+        chew_on_off: false
+        chew_depth: 0.0
+        chew_freq: 0.0
+        chew_variance: 0.0
+        mid_side_mode: false
+        stereo_balance: 0.0
+        stereo_makeup: true
+        mix_group: "N/A"
+        bypass: false
+        program: "Default"
     # - name: chowtape_by_ear
     #   path: ${CHOWTAPE_VST3_PATH:-}
     #   params: {<parameter name>: <value>, ...}
@@ -180,4 +270,6 @@ listening:
   clips_per_condition: 8
   clip_seconds: 8.0
   fade_ms: 50
+  # Answer choices on the page (DECISIONS 50): real tape, tape-like effects, plain digital.
+  answers: [tape, effects, digital]
   responses_dir: listening_responses

@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from tapefool.config import load_config
@@ -67,3 +68,20 @@ def test_content_hash_ignores_container() -> None:
     x = noise(1)
     assert quality.content_hash(x) == quality.content_hash(x.astype(np.float64))
     assert quality.content_hash(x) != quality.content_hash(noise(2))
+
+
+def test_rerecorded_music_across_splits_is_flagged(cfg, clean_env: Path) -> None:
+    root = clean_env / "data/raw/aalto/neural-tape"
+    x = noise(11, seconds=4.0)
+    rerecorded = (0.7 * np.roll(x, 300, axis=1) + 0.03 * noise(12, seconds=4.0)).astype(np.float32)
+    write_audio(root / SUB / "Train" / "input_1_.wav", x, SR)
+    write_audio(root / SUB / "Train" / "target_1_.wav", 0.8 * x, SR)
+    write_audio(root / SUB / "Val" / "input_2_.wav", rerecorded, SR)
+    write_audio(root / SUB / "Val" / "target_2_.wav", 0.8 * rerecorded, SR)
+    write_audio(root / SUB / "Test" / "input_3_.wav", noise(13, seconds=4.0), SR)
+    write_audio(root / SUB / "Test" / "target_3_.wav", noise(14, seconds=4.0), SR)
+    quality.run(cfg)  # a warning, not a blocking problem
+    md = (clean_env / "outputs/data_quality.md").read_text()
+    assert "NEAR-DUPLICATE CONTENT: 1 pair(s)" in md
+    near = pd.read_csv(clean_env / "outputs/near_duplicates.csv")
+    assert near["corr"].max() > 0.6 and (near["corr"] < 0.5).sum() == 2
