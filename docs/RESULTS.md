@@ -255,3 +255,36 @@ I took the listening test: 40 shuffled, loudness-matched 8-second clips, 8 of ea
 - **The mel baseline's perfect score** says this machine leaves a strong, consistent spectral fingerprint (rolled-off highs and added hiss); it does not say the task is solved for tape in general. The same baseline calls 15% of clean modern songs tape.
 - **The chain fools the detectors with hiss.** Optimizing against a model can find cues people do not hear the same way (Carlini & Wagner, 2018); the listening test is the check, and it is small (8 clips per condition).
 - **Loudness is normalized**, so level differences cannot be used by the detectors or by ear.
+
+## Summary tables
+
+### How well each model told tape from digital, and how well the Optuna chain tricked it
+
+TP = tape called tape, FN = tape called digital, FP = digital called tape, TN = digital called digital. The first three rows are the held-out test split (176 tape and 176 raw clips). The last four rows are the fool test on 200 clean MUSDB18 test excerpts: every clip there is really digital, so TP and FN cannot occur, and every FP is a clip the model was tricked into calling tape.
+
+| Model | Audio | TP | FN | FP | TN | Correct | Tricked into "tape" |
+|---|---|---|---|---|---|---|---|
+| Mel baseline | Akai test split | 176 | 0 | 0 | 176 | 352 of 352 (100%) | |
+| PANNs CNN14 | Akai test split | 47 | 129 | 38 | 138 | 185 of 352 (53%) | |
+| CLAP music | Akai test split | 159 | 17 | 12 | 164 | 323 of 352 (92%) | |
+| CLAP music | Clean songs, no effects | | | 0 | 200 | 200 of 200 (100%) | 0 of 200 (0%) |
+| CLAP music | Same songs + Optuna chain | | | 181 | 19 | 19 of 200 (10%) | 181 of 200 (90.5%) |
+| Mel baseline | Clean songs, no effects | | | 30 | 170 | 170 of 200 (85%) | 30 of 200 (15%) |
+| Mel baseline | Same songs + Optuna chain | | | 200 | 0 | 0 of 200 (0%) | 200 of 200 (100%) |
+
+The Optuna chain was tuned against CLAP; the mel baseline rows show it transfers to a model it never saw. PANNs was not used in the fool test.
+
+### How well I did by ear (out of 8 per condition)
+
+From my first, two-answer pass (tape or digital). The right answer is "tape" only for real Akai tape; every other clip is digital, including the two with tape-like effects. CLAP's calls on the same clips are shown for comparison.
+
+| Condition | Right answer | I said tape | I said digital | I got right | CLAP got right |
+|---|---|---|---|---|---|
+| Real Akai tape | tape | 1 | 7 | 1 of 8 | 8 of 8 |
+| Akai clean input | digital | 3 | 5 | 5 of 8 | 8 of 8 |
+| Clean MUSDB18 song | digital | 5 | 3 | 3 of 8 | 8 of 8 |
+| Optuna chain | digital | 3 | 5 | 5 of 8 | 0 of 8 |
+| CHOW Tape | digital | 4 | 4 | 4 of 8 | 8 of 8 |
+| **All 40 clips** | | **16** | **24** | **18 of 40 (45%)** | **32 of 40 (80%)** |
+
+In the same terms as the model table, with real tape as the positive class: I scored TP 1, FN 7, FP 15, TN 17; CLAP scored TP 8, FN 0, FP 8, TN 24 (all 8 of its false alarms were the Optuna chain). These tables will be updated with the three-answer pass.
