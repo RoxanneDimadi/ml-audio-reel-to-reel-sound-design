@@ -15,7 +15,7 @@ under a random name; the order is shuffled. The key (condition, origin, and the 
 detector's call on the clip's middle ``audio.clip_seconds``) goes to ``outputs/rq3/key.csv``,
 outside the kit folder. ``listening_test.html`` plays the clips and saves the answers as a CSV
 for ``listening-analyze``. Each clip is answered with one of ``listening.answers``: "real tape",
-"tape-like effects" or "digital" (DECISIONS 50; the first response sheet used tape/digital only).
+"tape-like effects" or "digital" (the first response sheet used tape/digital only).
 
 The clips are built once. While response sheets exist, re-running only rewrites the page for the
 same clips and key, so earlier sheets still match.

@@ -15,6 +15,7 @@ htmlcov/
 Final Project Proposal Detecting and Mimicking the Reel-to-Reel Tape Sound.md
 How the tape detector works, at four depths.md
 TapeModel_DAFx.pdf
+DECISIONS.md
 data/*
 cache/*
 outputs/*

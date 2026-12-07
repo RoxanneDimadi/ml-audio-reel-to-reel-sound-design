@@ -50,9 +50,10 @@ MULLER = [
     ),
     (
         "Design",
-        "Label = went through the Akai machine; splits = the dataset's own folders; groups = "
-        "recording + 60 s block; threshold by Youden's J on validation",
-        "`configs/default.yaml`, `DECISIONS.md`",
+        "Label = went through the Akai machine; splits = Train + Val folders for training, the "
+        "Test folder's music halved in time for validation and test; groups = 60 s blocks; "
+        "threshold by Youden's J on validation",
+        "`configs/default.yaml`, `docs/ANALYSIS_PLAN.md`",
     ),
     (
         "Creation",
@@ -187,7 +188,8 @@ def run(cfg: Config) -> None:
         "|---|---|---|",
         *[f"| {a} | {b} | {c} |" for a, b, c in MULLER],
         "",
-        "Every labeling and processing choice, with its reason, is logged in `DECISIONS.md`.",
+        "Every labeling and processing choice is in `configs/default.yaml`; the reasons are in "
+        "`docs/ANALYSIS_PLAN.md` and the data and model cards.",
         "",
     ]
     md = "\n".join(lines)

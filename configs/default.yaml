@@ -19,7 +19,7 @@ paths:
 tracking:
   mlflow_uri: ${MLFLOW_TRACKING_URI:-sqlite:///mlruns/mlflow.db}
   experiment: tape_fool
-  artifact_root: mlruns/artifacts   # MLflow 3 put the plain file store in maintenance mode; see DECISIONS.md
+  artifact_root: mlruns/artifacts   # MLflow 3 put the plain file store in maintenance mode
 
 aalto:
   record_id: 8085482
@@ -40,13 +40,13 @@ aalto:
   audio_channel: 0                 # MiniPulse files: left = audio, right = sync pulses (README)
   # folders = the dataset's Train/Val/Test folders. new_music = Train+Val folders (one source
   # program, re-recorded) for training; the Test folder's different music is split in time into
-  # validation and test with a gap between them (see DECISIONS.md).
+  # validation and test with a gap between them.
   split_mode: new_music
   new_music_split:
     val_fraction: 0.5
     cut_seconds: null
     gap_seconds: 60
-    # Roxy's choice (DECISIONS 47): each part of the Test-folder music split in half. Times are in
+    # Roxy's choice: each part of the Test-folder music split in half. Times are in
     # the Akai test input's time base (left channel): collage clip boundary at 148.06 s, collage
     # ends 298.0 s, continuous piece 299.3-895 s, its midpoint 597.2 s with a 5 s buffer.
     segments:
@@ -173,7 +173,7 @@ random_chains:
 
 search:
   # Detector the effects search, fool test and listening key use: "primary" (chosen on
-  # validation) or a detector name. Roxy chose CLAP, which caught the most real tape (DECISIONS 46).
+  # validation) or a detector name. Roxy chose CLAP, which caught the most real tape.
   detector: clap_music
   n_trials: 300
   sampler: tpe
@@ -270,6 +270,6 @@ listening:
   clips_per_condition: 8
   clip_seconds: 8.0
   fade_ms: 50
-  # Answer choices on the page (DECISIONS 50): real tape, tape-like effects, plain digital.
+  # Answer choices on the page: real tape, tape-like effects, plain digital.
   answers: [tape, effects, digital]
   responses_dir: listening_responses

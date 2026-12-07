@@ -65,7 +65,7 @@ def check_lock(cfg: Config, payload: dict[str, Any]) -> None:
     if lock.exists() and json.loads(lock.read_text(encoding="utf-8"))["digest"] != digest[:16]:
         raise FoolTestLockedError(
             "The MUSDB18 test songs were already scored with a different chain, preset list or "
-            "detector. Log a DEVIATION (post-test) in DECISIONS.md, then delete "
+            "detector. Explain the change in docs/ANALYSIS_PLAN.md section 8, then delete "
             f"{lock} to run again."
         )
     lock.write_text(json.dumps({"digest": digest[:16]}), encoding="utf-8")

@@ -15,7 +15,7 @@ Uses the detectors, thresholds and calibration frozen by ``train-detectors``; no
 
 The test split is evaluated **once**: ``outputs/rq1/evaluated.lock`` records the selection it was
 run with. Re-running with the same selection reproduces the same numbers; a different selection is
-refused until the change is logged in DECISIONS.md as a DEVIATION (post-test) and the lock removed.
+refused until the change is explained in ANALYSIS_PLAN.md section 8 and the lock removed.
 """
 
 from __future__ import annotations
@@ -116,7 +116,7 @@ def check_lock(cfg: Config, selection: dict[str, Any]) -> None:
         if prev["selection_digest"] != digest:
             raise EvaluationLockedError(
                 f"The Aalto test split was already evaluated on {prev['when']} with a different "
-                "model selection. Log the change in DECISIONS.md as a DEVIATION (post-test), "
+                "model selection. Explain the change in docs/ANALYSIS_PLAN.md section 8, "
                 f"then delete {lock} to evaluate again."
             )
     out.mkdir(parents=True, exist_ok=True)

@@ -71,5 +71,5 @@ addopts = "-q"
 
 [tool.uv]
 # Use uv's own CPython, never a system or Anaconda Python: pedalboard's built-in plugins
-# crash (access violation) on Anaconda's Python 3.11.5 on Windows. See DECISIONS.md 28.
+# crash (access violation) on Anaconda's Python 3.11.5 on Windows.
 python-preference = "only-managed"

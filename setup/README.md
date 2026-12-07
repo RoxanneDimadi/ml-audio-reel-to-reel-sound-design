@@ -172,7 +172,7 @@ The table in the main [README](../README.md#run-the-project-end-to-end) lists ev
 | `mise: command not found` right after installing | Open a new terminal. In Git Bash, if it still isn't found, run `export PATH="$LOCALAPPDATA/Microsoft/WinGet/Links:$PATH"` and add that line to `~/.bashrc`. |
 | `mise.toml is not trusted` | Run `mise trust` in the repository folder. |
 | `No Python at '...AppData\Roaming\uv\python\...'` | `.venv` points at a Python that was moved or never installed for this terminal. Run `deactivate` if a prompt prefix like `(tapefool)` shows, then `rm -rf .venv && mise run setup`. The project keeps uv's Python in `.uv-python/` so this does not recur. |
-| `laion-clap` fails to install or import on Python 3.11 | Set `python = "3.10"` in `mise.toml` and `.python-version`, run `mise install && mise run setup`, and log it in `DECISIONS.md`. |
+| `laion-clap` fails to install or import on Python 3.11 | Set `python = "3.10"` in `mise.toml` and `.python-version`, then run `mise install && mise run setup`. |
 | CUDA not detected (`Torch device: cpu`) | Linux: check `nvidia-smi` and your driver. Windows: add the CUDA index above. Or set `TORCH_DEVICE=cpu`; everything still works. |
 | PANNs or CLAP "weights not found" | Run `mise run fetch-models`. An interrupted download resumes when you run it again. |
 | `Config value … needs environment variable` | A `${VAR}` in the YAML has no value; add it to `.env`. |

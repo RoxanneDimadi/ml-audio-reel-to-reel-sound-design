@@ -155,7 +155,7 @@ The project follows the pattern of ST-ITO (Steinmetz et al., ISMIR 2024), the st
                                  REPORT.md
 ```
 
-Two rules run through every step: the test data is scored once, after the analysis plan is fixed ([docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md)), and every later change is logged in [DECISIONS.md](DECISIONS.md).
+Two rules run through every step: the test data is scored once, after the analysis plan is fixed ([docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md)), and any change made after that is explained in the plan's section 8.
 
 ## Steps of the project
 
@@ -192,7 +192,7 @@ AFx-Rep, the effects-recognition model from ST-ITO, was planned as a fourth embe
 
 Full tables with 95% bootstrap confidence intervals and baselines are in `outputs/REPORT.md` after `mise run report`. Hypotheses are the pre-registered ones in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md).
 
-**Data.** The data-quality gate passed: no missing or unpaired files and balanced classes (every clean input has its tape copy). It also showed that the Akai Train and Val folders are the same source music, which is why validation and test come from the Test folder's music instead (DECISIONS 44, 47).
+**Data.** The data-quality gate passed: no missing or unpaired files and balanced classes (every clean input has its tape copy). It also showed that the Akai Train and Val folders are the same source music, which is why validation and test come from the Test folder's music instead.
 
 **RQ1: detection.** On the held-out half of the unseen Akai music (176 tape and 176 clean clips, graded once):
 
@@ -231,13 +231,13 @@ Full tables with 95% bootstrap confidence intervals and baselines are in `output
 - The chain fools CLAP on every clip but I answered "tape" on 3 of 8; the direction matches H3a, but with 8 clips the difference is not significant (exact McNemar, Holm p = 0.56), so **H3a is not supported**.
 - My ear-vs-detector gap is smaller for CHOW Tape than for the chain (**H3b supported** by the pre-registered rule, which has no significance test).
 - So the detector hears something I did not pick out by ear: the chain's hiss and filtering read as tape to CLAP, while by ear the conditions were hard to tell apart.
-- The page now asks for one of three answers (real tape, tape-like effects or digital) on the same clips, to test whether the ear can also separate real tape from tape-like effects (H3c, DECISIONS 50). "Tape" in H3a and H3b then counts both real tape and tape-like effects.
+- The page now asks for one of three answers (real tape, tape-like effects or digital) on the same clips, to test whether the ear can also separate real tape from tape-like effects (H3c). "Tape" in H3a and H3b then counts both real tape and tape-like effects.
 
 ## Reproducibility
 
 - **Pinned environment:** `mise.toml` pins Python 3.11 and uv; `uv.lock` pins every package.
 - **Config-driven:** every path, sample rate, threshold, range, seed and trial count lives in [configs/default.yaml](configs/default.yaml) or `.env`; nothing is hardcoded. Precedence: shell > `.env` > YAML. [configs/test_run.yaml](configs/test_run.yaml) shrinks everything for a fast end-to-end test run.
-- **Pre-registered analysis:** hypotheses, metrics, decision rules, alpha = 0.05 with Holm-Bonferroni correction, and exactly which data each test uses are fixed in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md) before the test split is touched. Any later change is logged in [DECISIONS.md](DECISIONS.md).
+- **Pre-registered analysis:** hypotheses, metrics, decision rules, alpha = 0.05 with Holm-Bonferroni correction, and exactly which data each test uses are fixed in [docs/ANALYSIS_PLAN.md](docs/ANALYSIS_PLAN.md) before the test split is touched. Any change made after the test is explained in its section 8.
 - **Verified data:** archives are md5-checked against Zenodo; `data/MANIFEST.json` records versions.
 - **Determinism:** one global seed (512) and seeded generators for every random choice.
 - **Tracking:** MLflow (local SQLite store in `mlruns/`) logs params, metrics, config hash and git commit for every run. Browse with `mise run mlflow`.
