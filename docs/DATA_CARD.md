@@ -20,6 +20,8 @@ Because there are so few recordings, each one is cut into contiguous 60-second b
 
 **MUSDB18-HQ:** 100 train and 50 test songs, 4 excerpts of 5 s per song. Train songs are split by song: 40 detector training and 10 selection (clean examples), 50 for the effects search; test songs are for the fool test and listening stimuli only.
 
+**Listening test clips:** 24 from MUSDB18-HQ test songs (8 clean, 8 through the Optuna chain, 8 through the CHOW Tape plugin) and 16 from the Akai test time ranges (8 tape outputs and 8 clean inputs, half at each tape speed). The Akai clips are instrumental passages, not songs with vocals, so source differences are part of what a listener hears.
+
 ## Labels (constructed ground truth)
 
 - Label 1 ("tape") = the Akai 4000D output (`target_*.wav`) of a pair, or a CHOWTape emulation output (evaluation only).

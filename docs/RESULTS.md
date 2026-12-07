@@ -220,6 +220,16 @@ Without hiss, the chain almost stops working (from 91.8% to about 3% called tape
 
 I took the listening test: 40 shuffled, loudness-matched 8-second clips, 8 of each condition, answered without knowing which was which. This first pass offered two answers, tape or digital. The detector column is CLAP's call on the same clips.
 
+**Where the 40 clips came from.** All clips are music. The 16 Akai clips are short instrumental passages from the Aalto dataset's held-out test recordings (a collage of short snippets and one continuous piece), the same time ranges the detectors were graded on, not commercial songs with vocals. The 24 MUSDB18 clips are full-band commercial-style songs, so the two sources can sound different regardless of tape.
+
+| Condition | Clips | Source |
+|---|---|---|
+| Real Akai tape | 8 | Aalto Akai tape output, test time ranges: 4 at 3.75 IPS (Scotch tape), 4 at 7.5 IPS (Maxell tape) |
+| Akai clean input | 8 | The digital audio fed into the Akai machine, same split (4 Scotch, 4 Maxell recordings); picked separately from the tape clips, so not necessarily the same moments |
+| Clean MUSDB18 song | 8 | MUSDB18-HQ test songs, unprocessed |
+| Optuna chain | 8 | MUSDB18-HQ test songs through the best effects chain |
+| CHOW Tape | 8 | MUSDB18-HQ test songs through the CHOW Tape plugin (2.11.4, default settings), not the dataset's pre-made CHOWTape files |
+
 | Condition | What the clip really is | I called tape | Tape rate [95% CI] | p vs. coin flip (Holm) | CLAP called tape | Gap (CLAP − me) | McNemar p (Holm) |
 |---|---|---|---|---|---|---|---|
 | Real Akai tape | tape | 1 of 8 | 0.12 [0.02, 0.47] | 0.56 | 8 of 8 | +0.88 | 0.16 |
