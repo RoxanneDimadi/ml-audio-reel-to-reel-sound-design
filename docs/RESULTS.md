@@ -264,7 +264,7 @@ In every table, "tape" is the positive class: **TP** = real tape called tape, **
 
 176 real Akai tape clips and their 176 clean (digital) inputs, from music none of the models trained on.
 
-| Model | TP | FN | FP | TN | Correct |
+| Model | Real tape called tape (TP) | Real tape called digital (FN) | Clean input called tape (FP) | Clean input called digital (TN) | Correct |
 |---|---|---|---|---|---|
 | Mel baseline | 176 | 0 | 0 | 176 | 352 of 352 (100%) |
 | CLAP music | 159 | 17 | 12 | 164 | 323 of 352 (92%) |
