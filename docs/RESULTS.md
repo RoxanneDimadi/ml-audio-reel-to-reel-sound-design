@@ -1,8 +1,8 @@
 # Results
 
-Every result of the project in one place: the data, the detectors (RQ1), the effects search and fool test (RQ2) and the listening test (RQ3). Numbers come from the final run of the pipeline (`mise run all`, seed 512). The pipeline writes the same tables to `outputs/` (which is not committed) and gathers them in `outputs/REPORT.md`. Metric definitions are in [METRICS.md](METRICS.md), and the hypotheses and decision rules are in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
+Every result of the project in one place: the data, the detectors (RQ1), the effects search and fool test (RQ2) and the listening test (RQ3). Numbers come from the final run of the pipeline (`mise run all`, seed 512). The pipeline writes the same tables to the readable reports and tables in `outputs/` and gathers them in [outputs/REPORT.md](../outputs/REPORT.md). Metric definitions are in [METRICS.md](METRICS.md), and the hypotheses and decision rules are in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
 
-**Contents:** [Summary](#summary) · [How to read the numbers](#how-to-read-the-numbers) · [Data](#data) · [RQ1: detection](#rq1-detection) · [RQ2: effects](#rq2-which-effects-make-a-clean-song-read-as-tape) · [RQ3: listening](#rq3-does-it-sound-the-same-to-the-human-ear) · [Hypotheses](#all-hypotheses) · [Limitations](#limitations)
+**Contents:** [Summary](#summary) · [How to read the numbers](#how-to-read-the-numbers) · [Data](#data) · [RQ1: detection](#rq1-detection) · [RQ2: effects](#rq2-which-effects-make-a-clean-song-read-as-tape) · [RQ3: listening](#rq3-does-it-sound-the-same-to-the-human-ear) · [Hypotheses](#all-hypotheses) · [Limitations](#limitations) · [Summary tables](#summary-tables)
 
 ---
 
