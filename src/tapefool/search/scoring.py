@@ -73,8 +73,8 @@ class Scorer:
     def proba(self, clips: list[np.ndarray]) -> np.ndarray:
         out = []
         for i in range(0, len(clips), self.batch):
-            X = self.embedder.embed(np.stack(clips[i : i + self.batch]), self.sr)
-            out.append(self.detector.proba(X))
+            feats = self.embedder.embed(np.stack(clips[i : i + self.batch]), self.sr)
+            out.append(self.detector.proba(feats))
         return np.concatenate(out) if out else np.zeros(0)
 
 

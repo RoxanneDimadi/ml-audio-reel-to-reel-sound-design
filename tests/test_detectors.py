@@ -117,7 +117,7 @@ def test_embed_and_train_end_to_end(cfg, clean_env: Path) -> None:
     sel = json.loads((out / "selection.json").read_text())
     sel["primary"] = "something_else"
     (out / "selection.json").write_text(json.dumps(sel))
-    with pytest.raises(evaluate.EvaluationLocked):
+    with pytest.raises(evaluate.EvaluationLockedError):
         evaluate.run(cfg)
     sel["primary"] = "mel_baseline"
     (out / "selection.json").write_text(json.dumps(sel))
@@ -162,7 +162,7 @@ def run_rq2(cfg, root: Path) -> None:
     fooltest.run(cfg)  # same chain and detectors: allowed
     best["chain"] = {k: {**v, "on": False} for k, v in best["chain"].items()}
     (rq2 / "best_chain.json").write_text(json.dumps(best))
-    with pytest.raises(fooltest.FoolTestLocked):
+    with pytest.raises(fooltest.FoolTestLockedError):
         fooltest.run(cfg)
     run_rq3_and_report(cfg, root)
 
@@ -177,6 +177,7 @@ def run_rq3_and_report(cfg, root: Path) -> None:
     assert len(stim) == len(key)
     page = (root / "listening_kit/listening_test.html").read_text()
     assert all(c in page for c in key["clip"]) and "condition" not in page
+    assert all(f'value="{a}"' in page for a in ("tape", "effects", "digital"))
     chow = key[key["condition"] == "chowtape_plugin"]["origin"].iloc[0]
     assert chow.startswith("aalto:")  # no plugin here, so the dataset clips stand in
 
@@ -184,19 +185,31 @@ def run_rq3_and_report(cfg, root: Path) -> None:
     assert "No response sheets" in (root / "outputs/rq3/rq3_report.md").read_text()
 
     sheets = root / "listening_responses"
+    # An older two-answer sheet (no choices column) and a three-answer sheet, scored separately.
     answers = np.where(key["condition"].isin(["akai_target", "optuna_chain"]), "tape", "digital")
     pd.DataFrame({"clip": key["clip"], "answer": answers}).to_csv(sheets / "a.csv", index=False)
+    right = key["condition"].map(listening_analyze.TRUTH)
+    pd.DataFrame({"clip": key["clip"], "answer": right, "choices": "tape|effects|digital"}).to_csv(
+        sheets / "b.csv", index=False
+    )
     listening_analyze.run(cfg)
-    res = pd.read_csv(root / "outputs/rq3/listening_results.csv").set_index("condition")
-    assert res.loc["akai_target", "tape_rate"] == 1 and res.loc["akai_input", "tape_rate"] == 0
-    rq3 = json.loads((root / "outputs/rq3/rq3.json").read_text())["sheets"][0]
-    assert rq3["akai"]["balanced_accuracy"] == 1 and "H3a" in rq3 and "H3b" in rq3
-    with pytest.raises(build_kit.KitLocked):
-        build_kit.run(cfg)
+    res = pd.read_csv(root / "outputs/rq3/listening_results.csv")
+    a = res[res["sheet"] == "a"].set_index("condition")
+    assert a.loc["akai_target", "tape_rate"] == 1 and a.loc["akai_input", "tape_rate"] == 0
+    b = res[res["sheet"] == "b"].set_index("condition")
+    assert (b["label_accuracy"] == 1).all() and b.loc["chowtape_plugin", "tape_rate"] == 1
+    rq3 = {s["sheet"]: s for s in json.loads((root / "outputs/rq3/rq3.json").read_text())["sheets"]}
+    assert rq3["a"]["akai"]["balanced_accuracy"] == 1 and "H3a" in rq3["a"] and "H3b" in rq3["a"]
+    assert "H3c" not in rq3["a"] and rq3["b"]["H3c"]["accuracy"] == 1
+    assert "Three answers" in (root / "outputs/rq3/rq3_report.md").read_text()
+    stim_before = sorted(p.name for p in (root / "listening_kit/stimuli").glob("*.wav"))
+    build_kit.run(cfg)  # sheets exist: same clips and key, page rewritten only
+    assert sorted(p.name for p in (root / "listening_kit/stimuli").glob("*.wav")) == stim_before
+    assert pd.read_csv(root / "outputs/rq3/key.csv")["clip"].tolist() == key["clip"].tolist()
 
     report.run(cfg)
     md = (root / "outputs/REPORT.md").read_text()
-    for part in ("## Flags", "| H1a |", "| H3b |", "RQ2", "Muller", "fool test"):
+    for part in ("## Flags", "| H1a |", "| H3b |", "| H3c |", "RQ2", "Muller", "fool test"):
         assert part in md
 
 
@@ -204,7 +217,7 @@ def test_listening_sheet_rejects_bad_answers(tmp_path: Path) -> None:
     key = pd.DataFrame({"clip": ["c1", "c2"], "condition": ["clean_musdb"] * 2,
                         "detector_tape": [False, True]})  # fmt: skip
     (tmp_path / "s.csv").write_text("clip,answer\nc1,maybe\nc2,tape\n")
-    with pytest.raises(ValueError, match="tape or digital"):
+    with pytest.raises(ValueError, match="tape, effects or digital"):
         listening_analyze.read_sheet(tmp_path / "s.csv", key)
     (tmp_path / "s.csv").write_text("clip,answer\nzzz,tape\n")
     with pytest.raises(ValueError, match="not in key.csv"):
@@ -231,8 +244,8 @@ def test_select_never_picks_mel_as_second() -> None:
 def test_zero_shot_prefers_tape_prompts(cfg, clean_env: Path) -> None:
     folder = embed_run.embed_dir(cfg, "clap_music")
     folder.mkdir(parents=True)
-    T = np.eye(4, dtype=np.float32)  # prompts 0-1 tape, 2-3 clean
-    np.savez(folder / "zeroshot_text.npz", prompts=np.array(list("abcd")), n_tape=2, T=T,
+    text_emb = np.eye(4, dtype=np.float32)  # prompts 0-1 tape, 2-3 clean
+    np.savez(folder / "zeroshot_text.npz", prompts=np.array(list("abcd")), n_tape=2, T=text_emb,
              logit_scale=10.0)  # fmt: skip
     p = train.zero_shot_proba(cfg, np.array([[1, 0, 0, 0], [0, 0, 1, 0]], np.float32))
     assert p[0] > 0.9 and p[1] < 0.1

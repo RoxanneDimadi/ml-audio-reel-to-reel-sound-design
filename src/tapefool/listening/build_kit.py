@@ -14,10 +14,11 @@ Every clip is loudness-matched (``loudness.target_lufs``), gets ``fade_ms`` fade
 under a random name; the order is shuffled. The key (condition, origin, and the search
 detector's call on the clip's middle ``audio.clip_seconds``) goes to ``outputs/rq3/key.csv``,
 outside the kit folder. ``listening_test.html`` plays the clips and saves the answers as a CSV
-for ``listening-analyze``.
+for ``listening-analyze``. Each clip is answered with one of ``listening.answers``: "real tape",
+"tape-like effects" or "digital" (DECISIONS 50; the first response sheet used tape/digital only).
 
-The kit is built once: a rebuild is refused while response sheets exist, since the clip names
-would no longer match them.
+The clips are built once. While response sheets exist, re-running only rewrites the page for the
+same clips and key, so earlier sheets still match.
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ from tapefool.data.aalto import MANIFEST as AALTO_MANIFEST
 from tapefool.data.aalto import audio_channel, find_pairs, read_window, test_segments
 from tapefool.data.musdb import load_excerpt
 from tapefool.effects.chain import apply_chain
-from tapefool.effects.plugin import PluginUnavailable, apply_preset, load_preset, preset
+from tapefool.effects.plugin import PluginUnavailableError, apply_preset, load_preset, preset
 from tapefool.embed.run import MUSDB_MANIFEST
 from tapefool.io_audio import rms_dbfs, write_audio
 from tapefool.loudness import normalize
@@ -48,10 +49,7 @@ from tapefool.search.scoring import Scorer, rq2_detectors
 log = logging.getLogger(__name__)
 
 MUSDB_CONDITIONS = ("clean_musdb", "optuna_chain", "chowtape_plugin")
-
-
-class KitLocked(RuntimeError):
-    """Response sheets already exist for the current kit."""
+ANSWER_LABELS = {"tape": "Real tape", "effects": "Tape-like effects", "digital": "Digital"}
 
 
 def fade(x: np.ndarray, sr: int, ms: float) -> np.ndarray:
@@ -147,7 +145,7 @@ def build_clips(cfg: Config, rng: np.random.Generator) -> list[dict[str, Any]]:
     if "chowtape_plugin" in groups:
         try:
             plugin = load_preset(preset(cfg, str(lc["plugin_preset"])))
-        except (PluginUnavailable, KeyError) as exc:
+        except (PluginUnavailableError, KeyError) as exc:
             log.warning("chowtape_plugin: %s; using Aalto CHOWTape test clips instead", exc)
     pairs = [p for p in find_pairs(cfg) if p.split == "test"]
     # Only the test window of the Test-folder recordings (aalto.split_mode: new_music); the
@@ -212,26 +210,30 @@ body{{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:
 background:#fafafa;color:#222}}
 .clip{{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0;background:#fff}}
 .clip audio{{width:100%}}
-label{{margin-right:1.5rem}}
+.choices{{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}}
+.choices label{{border:1px solid #bbb;border-radius:6px;padding:.6rem .9rem;cursor:pointer}}
+.choices input{{margin-right:.4rem}}
 button{{font-size:1rem;padding:.6rem 1.2rem;margin-top:1rem}}
 #status{{margin-left:1rem}}
 </style></head><body>
 <h1>Tape or digital?</h1>
-<p>Play each clip, then choose whether it sounds like it was recorded to analog tape or is
-digital. Listen at a comfortable, fixed volume, with headphones if you have them. Every clip is
-{seconds:g} seconds and has the same loudness. When every clip has an answer, save your answers
-and put the file in the <code>{responses}</code> folder.</p>
+<p>Play each clip, then choose what it sounds like: <b>real tape</b> (recorded to an analog tape
+machine), <b>tape-like effects</b> (digital audio processed to sound like tape) or <b>digital</b>
+(plain digital audio). Listen at a comfortable, fixed volume, with headphones if you have them.
+Every clip is {seconds:g} seconds and has the same loudness. When every clip has an answer, save
+your answers and put the file in the <code>{responses}</code> folder.</p>
 {rows}
 <button id="save">Save answers (CSV)</button><span id="status"></span>
 <script>
 const ids = {ids};
+const choices = {choices};
 document.getElementById('save').onclick = () => {{
-  const lines = ['clip,answer'];
+  const lines = ['clip,answer,choices'];
   let missing = 0;
   for (const id of ids) {{
     const c = document.querySelector('input[name="' + id + '"]:checked');
     if (!c) missing++;
-    lines.push(id + ',' + (c ? c.value : ''));
+    lines.push(id + ',' + (c ? c.value : '') + ',' + choices);
   }}
   document.getElementById('status').textContent =
     missing ? missing + ' clip(s) still need an answer.' : 'Saved.';
@@ -248,25 +250,47 @@ document.getElementById('save').onclick = () => {{
 
 ROW = """<div class="clip"><strong>Clip {n}</strong>
 <audio controls preload="none" src="stimuli/{id}.wav"></audio>
-<div><label><input type="radio" name="{id}" value="tape"> Tape</label>
-<label><input type="radio" name="{id}" value="digital"> Digital</label></div></div>"""
+<div class="choices">{options}</div></div>"""
+
+OPTION = """<label><input type="radio" name="{id}" value="{value}">{label}</label>"""
 
 
-def write_page(path: Path, ids: list[str], seconds: float, responses: str) -> None:
-    rows = "\n".join(ROW.format(n=k + 1, id=html.escape(i)) for k, i in enumerate(ids))
-    page = PAGE.format(rows=rows, ids=json.dumps(ids), seconds=seconds,
-                       responses=html.escape(responses))  # fmt: skip
+def write_page(
+    path: Path, ids: list[str], seconds: float, responses: str, answers: list[str]
+) -> None:
+    """Write ``listening_test.html``: one player and one radio group per clip."""
+    rows = []
+    for k, i in enumerate(ids):
+        options = "\n".join(
+            OPTION.format(id=html.escape(i), value=a, label=ANSWER_LABELS[a]) for a in answers
+        )
+        rows.append(ROW.format(n=k + 1, id=html.escape(i), options=options))
+    page = PAGE.format(
+        rows="\n".join(rows),
+        ids=json.dumps(ids),
+        choices=json.dumps("|".join(answers)),
+        seconds=seconds,
+        responses=html.escape(responses),
+    )
     path.write_text(page, encoding="utf-8")
 
 
 def run(cfg: Config) -> None:
     lc = cfg["listening"]
     responses = Path(str(lc["responses_dir"]))
+    answers = list(lc["answers"])
+    if set(answers) - set(ANSWER_LABELS):
+        raise ValueError(f"listening.answers must be among {sorted(ANSWER_LABELS)}")
+    kit = cfg.path("listening_kit")
+    out = cfg.path("outputs") / "rq3"
     if responses.exists() and any(responses.glob("*.csv")):
-        raise KitLocked(
-            f"{responses} already has response sheets for the current kit. Move them aside "
-            "before rebuilding, or the clip names would no longer match."
-        )
+        # Same clips and key as the existing sheets: only the page is rewritten.
+        key = pd.read_csv(out / "key.csv").sort_values("position")
+        ids = key["clip"].tolist()
+        write_page(kit / "listening_test.html", ids, float(lc["clip_seconds"]),
+                   str(responses), answers)  # fmt: skip
+        print(f"Response sheets exist, so the {len(ids)} clips are kept; rewrote the page only.")
+        return
     rng = set_global_seed(int(cfg["seed"]))
     sr = int(cfg.get_path("audio.base_sr"))
     target = float(cfg.get_path("loudness.target_lufs"))
@@ -280,14 +304,14 @@ def run(cfg: Config) -> None:
     ids = [f"clip_{k + 1:03d}_{rng.integers(16**6):06x}" for k in range(len(clips))]
     det, p, thr = detector_calls(cfg, [c["audio"] for c in clips])
 
-    kit = cfg.path("listening_kit")
     stim = kit / "stimuli"
     if stim.exists():
         shutil.rmtree(stim)
     stim.mkdir(parents=True)
     for i, c in zip(ids, clips, strict=True):
         write_audio(stim / f"{i}.wav", c["audio"], sr)
-    write_page(kit / "listening_test.html", ids, float(lc["clip_seconds"]), str(responses))
+    write_page(kit / "listening_test.html", ids, float(lc["clip_seconds"]), str(responses),
+               answers)  # fmt: skip
     responses.mkdir(parents=True, exist_ok=True)
 
     key = pd.DataFrame(
@@ -301,7 +325,6 @@ def run(cfg: Config) -> None:
             "detector_tape": p >= thr,
         }
     )
-    out = cfg.path("outputs") / "rq3"
     out.mkdir(parents=True, exist_ok=True)
     key.to_csv(out / "key.csv", index=False)
     write_run_info(out / "listening_kit_run", cfg, "listening-kit", {"clips": len(ids)})
@@ -312,4 +335,4 @@ def run(cfg: Config) -> None:
     print(summary.to_string())
 
 
-__all__ = ["KitLocked", "build_clips", "fade", "run", "write_page"]
+__all__ = ["ANSWER_LABELS", "build_clips", "fade", "run", "write_page"]

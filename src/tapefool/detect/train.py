@@ -68,17 +68,17 @@ class Detector:
     def __init__(self, name: str, pipeline: Any, threshold: float, platt: Any = None) -> None:
         self.name, self.pipeline, self.threshold, self.platt = name, pipeline, threshold, platt
 
-    def raw_proba(self, X: np.ndarray) -> np.ndarray:
-        return self.pipeline.predict_proba(X)[:, 1]
+    def raw_proba(self, feats: np.ndarray) -> np.ndarray:
+        return self.pipeline.predict_proba(feats)[:, 1]
 
-    def proba(self, X: np.ndarray) -> np.ndarray:
-        p = self.raw_proba(X)
+    def proba(self, feats: np.ndarray) -> np.ndarray:
+        p = self.raw_proba(feats)
         if self.platt is None:
             return p
         return self.platt.predict_proba(_logit(p).reshape(-1, 1))[:, 1]
 
-    def predict(self, X: np.ndarray) -> np.ndarray:
-        return (self.proba(X) >= self.threshold).astype(int)
+    def predict(self, feats: np.ndarray) -> np.ndarray:
+        return (self.proba(feats) >= self.threshold).astype(int)
 
     def predict_from_proba(self, p: np.ndarray) -> np.ndarray:
         return (np.asarray(p) >= self.threshold).astype(int)
@@ -100,7 +100,7 @@ def load_embeddings(cfg: Config, name: str, dataset: str, ids: list[str]) -> np.
     return data["X"][[pos[i] for i in ids]]
 
 
-def fit_detector(X: np.ndarray, y: np.ndarray, groups: np.ndarray, cfg: Config) -> GridSearchCV:
+def fit_detector(feats: np.ndarray, y: np.ndarray, groups: np.ndarray, cfg: Config) -> GridSearchCV:
     d = cfg["detector"]
     pipe = make_pipeline(
         StandardScaler(),
@@ -117,7 +117,7 @@ def fit_detector(X: np.ndarray, y: np.ndarray, groups: np.ndarray, cfg: Config) 
         scoring=d["cv_scoring"],
         refit=True,
     )
-    search.fit(X, y, groups=groups)
+    search.fit(feats, y, groups=groups)
     return search
 
 
@@ -143,14 +143,14 @@ def evaluate(
     return m
 
 
-def zero_shot_proba(cfg: Config, X_audio: np.ndarray) -> np.ndarray | None:
+def zero_shot_proba(cfg: Config, audio_emb: np.ndarray) -> np.ndarray | None:
     path = embed_dir(cfg, "clap_music") / "zeroshot_text.npz"
     if not path.exists():
         return None
     z = np.load(path, allow_pickle=False)
-    A = X_audio / np.linalg.norm(X_audio, axis=1, keepdims=True).clip(1e-12)
-    T = z["T"] / np.linalg.norm(z["T"], axis=1, keepdims=True).clip(1e-12)
-    sims = float(z["logit_scale"]) * A @ T.T
+    audio_unit = audio_emb / np.linalg.norm(audio_emb, axis=1, keepdims=True).clip(1e-12)
+    text_unit = z["T"] / np.linalg.norm(z["T"], axis=1, keepdims=True).clip(1e-12)
+    sims = float(z["logit_scale"]) * audio_unit @ text_unit.T
     k = int(z["n_tape"])
     # Softmax over all prompts; P(tape) = total probability on the tape prompts
     e = np.exp(sims - sims.max(axis=1, keepdims=True))
@@ -260,10 +260,10 @@ def run(cfg: Config) -> None:
     cfg_va = np.concatenate([va["tape_config"].to_numpy(), np.full(len(extra["val"]), "musdb")])
 
     def features(name: str, part: str, aalto_df: pd.DataFrame) -> np.ndarray:
-        X = load_embeddings(cfg, name, "aalto", aalto_df["clip_id"].tolist())
+        feats = load_embeddings(cfg, name, "aalto", aalto_df["clip_id"].tolist())
         if part in mus_ids:
-            X = np.vstack([X, load_embeddings(cfg, name, "musdb", mus_ids[part])])
-        return X
+            feats = np.vstack([feats, load_embeddings(cfg, name, "musdb", mus_ids[part])])
+        return feats
 
     out = cfg.path("outputs") / "models"
     out.mkdir(parents=True, exist_ok=True)
@@ -295,20 +295,20 @@ def run(cfg: Config) -> None:
         rows.append({"model": kind, "kind": "baseline", "threshold": 0.5, **m})
 
     for name in names:
-        X_tr = features(name, "train", tr)
-        X_va = features(name, "val", va)
+        feats_tr = features(name, "train", tr)
+        feats_va = features(name, "val", va)
         with mlflow_run(cfg, "train-detectors", run_name=name, embedder=name):
-            search = fit_detector(X_tr, y_tr, g_tr, cfg)
+            search = fit_detector(feats_tr, y_tr, g_tr, cfg)
             pipe = search.best_estimator_
-            C = float(search.best_params_["logisticregression__C"])
-            p_raw = pipe.predict_proba(X_va)[:, 1]
+            best_c = float(search.best_params_["logisticregression__C"])
+            p_raw = pipe.predict_proba(feats_va)[:, 1]
             thr = choose_threshold(y_va, p_raw, d["threshold_rule"], d["fixed_threshold"])
             m = evaluate(y_va, p_raw, thr, g_va, cfg, seed)
             platt = None
             if d.get("calibration", "none") == "platt" or m["ece"] > float(d["ece_poor_above"]):
                 platt = LogisticRegression().fit(_logit(p_raw).reshape(-1, 1), y_va)
                 det = Detector(name, pipe, 0.5, platt)
-                p_cal = det.proba(X_va)
+                p_cal = det.proba(feats_va)
                 det.threshold = choose_threshold(
                     y_va, p_cal, d["threshold_rule"], d["fixed_threshold"]
                 )
@@ -324,7 +324,7 @@ def run(cfg: Config) -> None:
                     {
                         "model": f"{name}_uncalibrated",
                         "kind": "uncalibrated",
-                        "C": C,
+                        "C": best_c,
                         "threshold": thr,
                         **m,
                     }
@@ -332,7 +332,7 @@ def run(cfg: Config) -> None:
                 m, thr = m_cal, det.threshold
             else:
                 det = Detector(name, pipe, thr)
-            row = {"model": name, "kind": "detector", "C": C, "threshold": thr, **m}
+            row = {"model": name, "kind": "detector", "C": best_c, "threshold": thr, **m}
             if mus_train_ids:
                 p_mus = det.proba(load_embeddings(cfg, name, "musdb", mus_train_ids))
                 row["musdb_train_fpr"] = negative_only_metrics(p_mus, det.threshold)["fpr"]
@@ -341,7 +341,7 @@ def run(cfg: Config) -> None:
             log_params(
                 {
                     "embedder": name,
-                    "C": C,
+                    "C": best_c,
                     "threshold": det.threshold,
                     "calibrated": platt is not None,
                 }
@@ -352,7 +352,7 @@ def run(cfg: Config) -> None:
                 mask = cfg_va == cfg_name
                 if len(set(y_va[mask])) < 2:
                     continue
-                mm = all_metrics(y_va[mask], det.proba(X_va[mask]), det.threshold, [0.05], 10)
+                mm = all_metrics(y_va[mask], det.proba(feats_va[mask]), det.threshold, [0.05], 10)
                 by_cfg.append(
                     {
                         "model": name,
@@ -363,7 +363,7 @@ def run(cfg: Config) -> None:
                 )
 
         if name == "clap_music":
-            p_zs = zero_shot_proba(cfg, X_va)
+            p_zs = zero_shot_proba(cfg, feats_va)
             if p_zs is not None:
                 m = evaluate(y_va, p_zs, 0.5, g_va, cfg, seed)
                 rows.append({"model": "clap_zero_shot", "kind": "reference", "threshold": 0.5, **m})

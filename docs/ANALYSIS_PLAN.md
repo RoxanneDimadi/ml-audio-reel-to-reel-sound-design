@@ -8,7 +8,7 @@ Positive class = **tape**. Metric names refer to [`METRICS.md`](METRICS.md).
 |---|---|---|
 | RQ1 Detection | How accurately can a frozen pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | **H1a** The primary detector reaches `balanced_accuracy` ≥ 0.90 on the Aalto test split. **H1b** It beats the `mel_baseline` detector on `roc_auc` (DeLong). **H1c** Its `fpr` on unprocessed MUSDB18 test excerpts is < 0.10. **H1d** Its `tpr` on CHOWTape test clips is lower than its `tpr` on Akai test clips, for each of the two CHOWTape emulations (plain and wow/flutter), reported separately. |
 | RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and does the best chain generalize to unseen songs and a second detector? | **H2a** In the random-chain study, low-pass/high-shelf rolloff and saturation have the two largest mean \|SHAP\| values; reverb ranks in the bottom half. **H2b** On the 50 MUSDB18 test songs, the best chain raises the primary detector's `fpr` (fool rate) from < 0.10 to > 0.70. **H2c** The second detector's `fpr` also rises significantly (partial transfer), but less than the primary's. |
-| RQ3 Perception | Does it sound the same to the human ear? | **H3a** Responses label `optuna_chain` clips as tape less often than the search detector does. **H3b** The response-vs-detector gap is smaller for `chowtape_plugin` than for `optuna_chain`. |
+| RQ3 Perception | Does it sound the same to the human ear? | **H3a** Responses label `optuna_chain` clips as tape less often than the search detector does. **H3b** The response-vs-detector gap is smaller for `chowtape_plugin` than for `optuna_chain`. **H3c** Each clip is answered real tape, tape-like effects or digital, and the right label is given more often than chance (1/3). |
 
 ## 2. Data quality gate and grouping (before any modeling)
 
@@ -36,7 +36,7 @@ No model is trained until `tapefool data-quality` passes. It checks, on the raw 
 | Negative-only check (H1c) | Unprocessed MUSDB18 excerpts, `train` and `test` reported separately | `song` |
 | Random chains, Optuna, ablation (H2a) | The 50 MUSDB18 `train` songs not used by the detectors | `song` |
 | Fool test, transfer (H2b, H2c) | MUSDB18 `test` songs only; touched **once** | `song` |
-| Listening test (RQ3) | MUSDB18 `test` (clean, chain, CHOWTape plugin); Akai input and target from the test time ranges | clip (one listener: the author) |
+| Listening test (RQ3) | MUSDB18 `test` (clean, chain, CHOWTape plugin); Akai input and target from the test time ranges | clip (I take the test myself) |
 
 Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in validation) are extra **clean** examples for the detectors (`detector.extra_clean`). The first training run (2026-12-06, before any test data was touched) showed why: with only Aalto inputs as clean, every detector called 62 to 98% of clean MUSDB18 songs tape, because it had learned "unlike the Aalto inputs" rather than tape. The other 50 train songs are used only by the effects search, and the 50 test songs only by the fool test and the listening test, so neither is ever seen by a detector. Risk, reported: the detector could learn "MUSDB18-style music = clean"; the effects search shows whether processing can still move it. See DECISIONS.md entry 43.
 
@@ -46,7 +46,7 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 |---|---|---|
 | RQ1 | `balanced_accuracy` on the Aalto test split (at the validation threshold); model comparison by `roc_auc` | `tpr`, `fpr`, `tnr`, `precision`, `npv`, `f1`, `mcc`, `cohen_kappa`, `pr_auc`, `eer`, `tpr_at_fpr_{1,5,10}`, `log_loss`, `brier`, `ece`; breakdown by `tape_speed_ips` and `tape_config` |
 | RQ2 | `delta_fpr` (fool rate after − before) on MUSDB18 test excerpts, search detector (`search.detector`, CLAP) | `fpr` with Wilson CI, mean/median P(tape), paired P(tape) shift, second-detector `fpr`; surrogate `r2`, `rmse`, `mae`; mean \|SHAP\| per effect; ablation drops |
-| RQ3 | My "tape" rate for `optuna_chain` vs. the detector's tape rate on the same clips | Per-condition rates with Wilson CIs over clips; my accuracy on the Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa vs. the detector |
+| RQ3 | My "tape" rate (answered real tape or tape-like effects) for `optuna_chain` vs. the detector's tape rate on the same clips | Per-condition rates with Wilson CIs over clips; my accuracy on the Akai conditions (`tpr`, `fpr`, `balanced_accuracy`); Cohen's kappa vs. the detector; with three answers, the share given each answer per condition and the overall right-label rate |
 
 ## 5. Decision rules
 
@@ -58,7 +58,7 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 - **Multiple comparisons:** Holm-Bonferroni within each family:
   - F1: pairwise detector comparisons on the Aalto test split (DeLong for `roc_auc`, McNemar for classifications).
   - F2: fool-test comparisons, {chain, CHOWTape plugin} × {search detector, second detector} vs. unprocessed (McNemar and Wilcoxon).
-  - F3: per-response-sheet tests (exact binomial vs. 0.5 per condition, exact McNemar response vs. detector).
+  - F3: tests on my answers (exact binomial vs. 0.5 per condition, exact McNemar my answers vs. detector, and with three answers the one-sided exact binomial of the right-label rate vs. 1/3).
 - **Confidence intervals:** bootstrap 95% percentile intervals (2,000 iterations) resampling blocks (`cv_group`) or songs; Wilson intervals for single proportions.
 - **Effect sizes:** reported for every test (AUC difference, `delta_fpr`, rank-biserial r, odds ratios).
 
@@ -75,6 +75,7 @@ Half of the MUSDB18 **train** songs (50 whole songs, seeded; 10 of them in valid
 | H2c | Same tests on the second detector | Second-detector `fpr` rises significantly; its `delta_fpr` < primary's |
 | H3a | My tape rate on `optuna_chain` clips vs. the detector's tape rate on the same clips (Wilson CIs over clips; exact McNemar) | My tape rate falls below the detector's |
 | H3b | Gap (detector rate − my rate) for `chowtape_plugin` vs. `optuna_chain` | The gap is smaller for CHOWTape |
+| H3c | With three answers: right label (Akai output = real tape; Optuna chain and CHOW Tape = tape-like effects; clean song and Akai input = digital), one-sided exact binomial vs. 1/3 (family F3) | Holm-adjusted p < 0.05 |
 
 ## 7. What counts as "generalizes"
 

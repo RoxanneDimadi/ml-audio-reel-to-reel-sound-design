@@ -45,7 +45,7 @@ CI_KEYS = ("balanced_accuracy", "roc_auc", "tpr", "fpr", "mcc", "eer")
 CHOWTAPE_SOURCES = ("chowtape", "chowtape_wowflutter")
 
 
-class EvaluationLocked(RuntimeError):
+class EvaluationLockedError(RuntimeError):
     """The test split was already evaluated with a different model selection."""
 
 
@@ -114,7 +114,7 @@ def check_lock(cfg: Config, selection: dict[str, Any]) -> None:
     if lock.exists():
         prev = json.loads(lock.read_text(encoding="utf-8"))
         if prev["selection_digest"] != digest:
-            raise EvaluationLocked(
+            raise EvaluationLockedError(
                 f"The Aalto test split was already evaluated on {prev['when']} with a different "
                 "model selection. Log the change in DECISIONS.md as a DEVIATION (post-test), "
                 f"then delete {lock} to evaluate again."
@@ -245,8 +245,8 @@ def run(cfg: Config) -> None:
             }
         )
     if "clap_music" in dets:
-        X = load_embeddings(cfg, "clap_music", "aalto", akai["clip_id"].tolist())
-        p_zs = zero_shot_proba(cfg, X)
+        feats_clap = load_embeddings(cfg, "clap_music", "aalto", akai["clip_id"].tolist())
+        p_zs = zero_shot_proba(cfg, feats_clap)
         if p_zs is not None:
             rows.append(
                 {
@@ -541,4 +541,4 @@ def run(cfg: Config) -> None:
     print(md)
 
 
-__all__ = ["EvaluationLocked", "run", "tpr_diff_ci"]
+__all__ = ["EvaluationLockedError", "run", "tpr_diff_ci"]

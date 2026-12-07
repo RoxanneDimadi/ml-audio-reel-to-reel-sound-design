@@ -166,7 +166,7 @@ Two rules run through every step: the test data is scored once, after the analys
 5. **Embed and train (RQ1).** Every clip goes through each frozen pretrained model once, and a logistic regression is trained on top of each. The detectors are compared on the validation halves, then graded once on the test halves, with dummy and mel baselines beside every score.
 6. **Search for the tape sound (RQ2).** A chain of nine studio effects is applied to clean MUSDB18 songs. 2,000 random chains, an XGBoost surrogate and SHAP show which effects raise the detector's P(tape); 300 Optuna trials find the chain that raises it most; an ablation removes each effect in turn to measure its share.
 7. **Fool test (RQ2).** The best chain and the free CHOW Tape plugin (at its default settings) are applied once to 200 excerpts from the 50 unseen MUSDB18 test songs and scored by both the search detector and a second detector it was never optimized against.
-8. **Listening test (RQ3).** A kit of 40 loudness-matched, shuffled 8-second clips (8 each of clean song, Optuna chain, CHOW Tape, real Akai tape and its clean input) asks whether each clip sounds like tape. I took the test myself, and my answers are compared with the detector's calls on the same clips.
+8. **Listening test (RQ3).** A kit of 40 loudness-matched, shuffled 8-second clips (8 each of clean song, Optuna chain, CHOW Tape, real Akai tape and its clean input) asks whether each clip is real tape, tape-like effects or plain digital. I took the test myself, and my answers are compared with the detector's calls on the same clips.
 9. **Report.** `mise run report` gathers every result, flag and hypothesis outcome into `outputs/REPORT.md`.
 
 ## Models
@@ -217,7 +217,7 @@ Full tables with 95% bootstrap confidence intervals and baselines are in `output
 - **It transfers.** The mel baseline, never optimized against, goes from 15% to 100% (**H2c supported**).
 - **CHOW Tape at default settings fools neither detector:** CLAP calls 0% of its songs tape and the mel baseline 10%, slightly below unprocessed songs.
 
-**RQ3: does it sound the same to the human ear?** Share of the 8 clips per condition I answered "tape," beside CLAP's calls on the same clips:
+**RQ3: does it sound the same to the human ear?** My first pass offered two answers (tape or digital). Share of the 8 clips per condition I answered "tape," beside CLAP's calls on the same clips:
 
 | Condition | Answered tape [Wilson 95% CI] | CLAP called tape |
 |---|---|---|
@@ -230,7 +230,8 @@ Full tables with 95% bootstrap confidence intervals and baselines are in `output
 - By my ear, the tape sound was not recognizable in these short, loudness-matched clips: real Akai tape was answered "tape" less often than its own clean input (balanced accuracy 0.375), and no condition differs significantly from a coin flip (exact binomial, Holm). Agreement with CLAP is low (Cohen's kappa −0.25).
 - The chain fools CLAP on every clip but I answered "tape" on 3 of 8; the direction matches H3a, but with 8 clips the difference is not significant (exact McNemar, Holm p = 0.56), so **H3a is not supported**.
 - My ear-vs-detector gap is smaller for CHOW Tape than for the chain (**H3b supported** by the pre-registered rule, which has no significance test).
-- So the detector hears something people did not pick out here: the chain's hiss and filtering read as tape to CLAP, while by ear the conditions were hard to tell apart.
+- So the detector hears something I did not pick out by ear: the chain's hiss and filtering read as tape to CLAP, while by ear the conditions were hard to tell apart.
+- The page now asks for one of three answers (real tape, tape-like effects or digital) on the same clips, to test whether the ear can also separate real tape from tape-like effects (H3c, DECISIONS 50). "Tape" in H3a and H3b then counts both real tape and tape-like effects.
 
 ## Reproducibility
 

@@ -270,4 +270,6 @@ listening:
   clips_per_condition: 8
   clip_seconds: 8.0
   fade_ms: 50
+  # Answer choices on the page (DECISIONS 50): real tape, tape-like effects, plain digital.
+  answers: [tape, effects, digital]
   responses_dir: listening_responses

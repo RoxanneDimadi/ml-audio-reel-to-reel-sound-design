@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 
-from tapefool.embed.base import Embedder, WeightsMissing
+from tapefool.embed.base import Embedder, WeightsMissingError
 
 IGNORABLE_KEYS = ("position_ids",)
 
@@ -64,7 +64,7 @@ class ClapMusic(Embedder):
         super().__init__(spec, device)
         ckpt = Path(str(spec.get("checkpoint", "")))
         if not ckpt.is_file():
-            raise WeightsMissing(
+            raise WeightsMissingError(
                 f"CLAP checkpoint not found at '{ckpt}'. Download it from "
                 f"{spec.get('checkpoint_url', 'https://huggingface.co/lukewys/laion_clap')} "
                 "to CLAP_CHECKPOINT_PATH; `tapefool fetch-models` does this."

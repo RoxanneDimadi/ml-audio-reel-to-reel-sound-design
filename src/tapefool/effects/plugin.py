@@ -23,7 +23,7 @@ from tapefool.provenance import write_run_info
 log = logging.getLogger(__name__)
 
 
-class PluginUnavailable(RuntimeError):
+class PluginUnavailableError(RuntimeError):
     """The plugin path is unset or the plugin cannot be loaded on this system."""
 
 
@@ -52,22 +52,22 @@ def preset(cfg: Config, name: str) -> Preset:
 
 def load_plugin(path: str) -> Any:
     if not path:
-        raise PluginUnavailable("plugin path is not set (e.g. CHOWTAPE_VST3_PATH in .env)")
+        raise PluginUnavailableError("plugin path is not set (e.g. CHOWTAPE_VST3_PATH in .env)")
     if not Path(path).exists():
-        raise PluginUnavailable(f"plugin not found at {path}")
+        raise PluginUnavailableError(f"plugin not found at {path}")
     import pedalboard as pb
 
     try:
         return pb.load_plugin(path)
     except Exception as exc:  # noqa: BLE001 - surface any loader failure with its reason
-        raise PluginUnavailable(f"Could not load {path}: {type(exc).__name__}: {exc}") from exc
+        raise PluginUnavailableError(f"Could not load {path}: {type(exc).__name__}: {exc}") from exc
 
 
 def set_params(plugin: Any, params: dict[str, Any]) -> None:
     for name, value in params.items():
         if name not in plugin.parameters:
             known = ", ".join(sorted(plugin.parameters))
-            raise PluginUnavailable(f"Plugin has no parameter '{name}'. Known: {known}")
+            raise PluginUnavailableError(f"Plugin has no parameter '{name}'. Known: {known}")
         setattr(plugin, name, value)
 
 
@@ -124,7 +124,7 @@ def plugin_search_space(plugin: Any, tune: list[str]) -> dict[str, dict[str, Any
             space[r["name"]] = {"kind": "float", "low": float(r["min"]), "high": float(r["max"])}
     missing = sorted(set(tune) - set(space))
     if missing:
-        raise PluginUnavailable(f"Cannot tune {missing}: unknown or non-numeric parameters")
+        raise PluginUnavailableError(f"Cannot tune {missing}: unknown or non-numeric parameters")
     return space
 
 
@@ -161,7 +161,7 @@ def run_info_stage(cfg: Config) -> None:
     for p in presets(cfg):
         try:
             plugin = load_preset(p)
-        except PluginUnavailable as exc:
+        except PluginUnavailableError as exc:
             status[p.name] = {"available": False, "reason": str(exc)}
             log.warning("%s: %s", p.name, exc)
             continue

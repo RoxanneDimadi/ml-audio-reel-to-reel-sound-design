@@ -29,7 +29,7 @@ from tqdm import tqdm
 
 from tapefool.config import Config
 from tapefool.data.musdb import load_excerpt
-from tapefool.embed.base import Embedder, EmbedderUnavailable, build_embedder
+from tapefool.embed.base import Embedder, EmbedderUnavailableError, build_embedder
 from tapefool.io_audio import read_audio
 from tapefool.provenance import resolve_device, set_global_seed, write_run_info
 
@@ -77,7 +77,7 @@ def embed_all(
         x = np.stack([load(i) for i in idx])
         out[start : start + len(idx)] = emb.embed(x, sr)
     if not np.isfinite(out).all():
-        raise EmbedderUnavailable(f"{emb.name} produced NaN/inf embeddings for {desc}")
+        raise EmbedderUnavailableError(f"{emb.name} produced NaN/inf embeddings for {desc}")
     return out
 
 
@@ -118,19 +118,19 @@ def run(cfg: Config) -> None:
                     {"pad_mode": cfg.get_path("embed.panns_pad_mode")} if "panns" in name else {}
                 )
                 emb = build_embedder(spec, device=device, **kwargs)
-            except EmbedderUnavailable as exc:
+            except EmbedderUnavailableError as exc:
                 index["skipped"][name] = str(exc)
                 log.warning("Skipping %s: %s", name, exc)
                 continue
         folder.mkdir(parents=True, exist_ok=True)
         dims = {}
         for ds, ids, load in data:
-            X = cached[ds]
-            if X is None:
+            feats = cached[ds]
+            if feats is None:
                 assert emb is not None
-                X = embed_all(emb, len(ids), load, sr, batch, f"{name} {ds}")
-                np.savez(folder / f"{ds}.npz", ids=np.array(ids), X=X)
-            dims[ds] = list(X.shape)
+                feats = embed_all(emb, len(ids), load, sr, batch, f"{name} {ds}")
+                np.savez(folder / f"{ds}.npz", ids=np.array(ids), X=feats)
+            dims[ds] = list(feats.shape)
         zs = cfg.get_path("detector.zero_shot_clap", {})
         if name == "clap_music" and zs.get("enabled") and emb is not None:
             prompts = list(zs["prompts_tape"]) + list(zs["prompts_clean"])
@@ -143,7 +143,7 @@ def run(cfg: Config) -> None:
         log.info("%s: %s", name, dims)
 
     if "mel_baseline" not in index["available"]:
-        raise EmbedderUnavailable("The mel baseline must always be available; see the log.")
+        raise EmbedderUnavailableError("The mel baseline must always be available; see the log.")
     root = cfg.path("embeddings")
     (root / "index.json").write_text(json.dumps(index, indent=2), encoding="utf-8")
     write_run_info(cfg.path("outputs") / "embed_run", cfg, "embed", index)

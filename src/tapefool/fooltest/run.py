@@ -24,7 +24,13 @@ import pandas as pd
 
 from tapefool.config import Config
 from tapefool.detect.stats import holm, mcnemar, wilcoxon_paired, wilson_ci
-from tapefool.effects.plugin import PluginUnavailable, Preset, apply_preset, load_preset, presets
+from tapefool.effects.plugin import (
+    PluginUnavailableError,
+    Preset,
+    apply_preset,
+    load_preset,
+    presets,
+)
 from tapefool.provenance import set_global_seed, write_run_info
 from tapefool.search.scoring import (
     Scorer,
@@ -39,7 +45,7 @@ from tapefool.search.scoring import (
 log = logging.getLogger(__name__)
 
 
-class FoolTestLocked(RuntimeError):
+class FoolTestLockedError(RuntimeError):
     """The test songs were already scored with a different chain or detector selection."""
 
 
@@ -57,7 +63,7 @@ def check_lock(cfg: Config, payload: dict[str, Any]) -> None:
     lock = out / "fool_test.lock"
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
     if lock.exists() and json.loads(lock.read_text(encoding="utf-8"))["digest"] != digest[:16]:
-        raise FoolTestLocked(
+        raise FoolTestLockedError(
             "The MUSDB18 test songs were already scored with a different chain, preset list or "
             "detector. Log a DEVIATION (post-test) in DECISIONS.md, then delete "
             f"{lock} to run again."
@@ -92,7 +98,7 @@ def run(cfg: Config) -> None:
     for p in preset_list:
         try:
             plugin = load_preset(p)
-        except PluginUnavailable as exc:
+        except PluginUnavailableError as exc:
             unavailable[p.name] = str(exc)
             continue
         conditions[p.name] = [
@@ -235,4 +241,4 @@ def run(cfg: Config) -> None:
     print(md)
 
 
-__all__ = ["FoolTestLocked", "all_presets", "run"]
+__all__ = ["FoolTestLockedError", "all_presets", "run"]

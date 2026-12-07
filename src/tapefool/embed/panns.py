@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 
-from tapefool.embed.base import Embedder, WeightsMissing
+from tapefool.embed.base import Embedder, WeightsMissingError
 
 
 def panns_labels_path() -> Path:
@@ -41,12 +41,12 @@ class PannsCnn14(Embedder):
         super().__init__(spec, device)
         ckpt = Path(str(spec.get("checkpoint", "")))
         if not ckpt.is_file() or ckpt.stat().st_size < 3e8:
-            raise WeightsMissing(
+            raise WeightsMissingError(
                 f"PANNs CNN14 weights not found at '{ckpt}'. Run `tapefool fetch-models`."
             )
         labels = panns_labels_path()
         if not labels.is_file() or labels.stat().st_size == 0:
-            raise WeightsMissing(
+            raise WeightsMissingError(
                 f"PANNs label file not found at '{labels}'. Run `tapefool fetch-models`."
             )
         from panns_inference import AudioTagging

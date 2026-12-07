@@ -46,7 +46,7 @@ def check_device(cfg: Config) -> Check:
 
 
 def check_embedders(cfg: Config, load_models: bool) -> list[Check]:
-    from tapefool.embed.base import EmbedderUnavailable, WeightsMissing, build_embedder
+    from tapefool.embed.base import EmbedderUnavailableError, WeightsMissingError, build_embedder
 
     out = []
     device = resolve_device(str(cfg.get("device", "auto")))
@@ -62,9 +62,9 @@ def check_embedders(cfg: Config, load_models: bool) -> list[Check]:
             kwargs = {"pad_mode": cfg.get_path("embed.panns_pad_mode")} if "panns" in name else {}
             emb = build_embedder(spec, device=device, **kwargs).embed(dummy, sr)
             out.append(Check(f"embedder {name}", "PASS", f"loaded; 1 s dummy -> {emb.shape}"))
-        except WeightsMissing as exc:
+        except WeightsMissingError as exc:
             out.append(Check(f"embedder {name}", "WARN", str(exc)))
-        except EmbedderUnavailable as exc:
+        except EmbedderUnavailableError as exc:
             out.append(Check(f"embedder {name}", "WARN" if optional else "FAIL", str(exc)))
         except Exception as exc:  # noqa: BLE001 - a broken embedder must not hide the others
             detail = f"embedding a dummy clip failed: {type(exc).__name__}: {exc}"

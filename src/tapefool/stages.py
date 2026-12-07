@@ -17,7 +17,7 @@ class StageInputError(RuntimeError):
     """A stage's inputs are missing."""
 
 
-class StageNotImplemented(NotImplementedError):
+class StageNotImplementedError(NotImplementedError):
     """The stage is part of a later build step and has not been written yet."""
 
 
@@ -118,7 +118,7 @@ STAGE_BY_NAME = {s.name: s for s in STAGES}
 PIPELINE_ORDER = [s.name for s in STAGES if s.name != "env-check"]
 
 
-def not_implemented(stage: str, build_step: str) -> StageNotImplemented:
-    return StageNotImplemented(
+def not_implemented(stage: str, build_step: str) -> StageNotImplementedError:
+    return StageNotImplementedError(
         f"Stage '{stage}' is planned for {build_step} of the build order and is not written yet."
     )

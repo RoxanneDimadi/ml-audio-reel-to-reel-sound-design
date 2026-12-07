@@ -150,6 +150,7 @@ def hypotheses(cfg: Config) -> list[str]:
     for h, claim in (
         ("H3a", "The ear calls Optuna-chain clips tape less often than the detector"),
         ("H3b", "The ear-detector gap is smaller for the CHOWTape plugin"),
+        ("H3c", "The ear tells real tape, tape-like effects and digital apart (above 1/3)"),
     ):
         res = [s[h]["supported"] for s in sheets if h in s]
         text = f"supported on {sum(res)} of {len(res)} response sheets" if res else "not run"

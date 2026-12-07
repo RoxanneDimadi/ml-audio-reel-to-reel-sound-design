@@ -9,7 +9,7 @@ import pytest
 from tapefool.config import load_config
 from tapefool.effects import custom
 from tapefool.effects.chain import apply_chain, demo_chains, run_effects, write_effect_demos
-from tapefool.effects.plugin import PluginUnavailable, load_chowtape  # noqa: F401
+from tapefool.effects.plugin import PluginUnavailableError, load_chowtape  # noqa: F401
 from tapefool.effects.space import (
     all_off,
     flatten,
@@ -109,7 +109,7 @@ def test_demos_written(cfg, music, clean_env: Path) -> None:
 
 
 def test_chowtape_unset_is_reported() -> None:
-    with pytest.raises(PluginUnavailable, match="not set"):
+    with pytest.raises(PluginUnavailableError, match="not set"):
         load_chowtape("")
 
 

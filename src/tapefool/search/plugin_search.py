@@ -18,7 +18,7 @@ import numpy as np
 
 from tapefool.config import Config
 from tapefool.effects.plugin import (
-    PluginUnavailable,
+    PluginUnavailableError,
     apply_preset,
     load_preset,
     plugin_search_space,
@@ -48,7 +48,7 @@ def run(cfg: Config) -> None:
     base = preset(cfg, ps["preset"])
     try:
         plugin = load_preset(base)
-    except PluginUnavailable as exc:
+    except PluginUnavailableError as exc:
         status.write_text(json.dumps({"ran": False, "reason": str(exc)}), encoding="utf-8")
         print(f"plugin-search skipped: {exc}")
         return

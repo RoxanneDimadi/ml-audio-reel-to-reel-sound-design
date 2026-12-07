@@ -7,7 +7,7 @@ import pytest
 
 from tapefool.cli import main
 from tapefool.config import load_config
-from tapefool.embed.base import WeightsMissing, build_embedder
+from tapefool.embed.base import WeightsMissingError, build_embedder
 from tapefool.provenance import write_run_info
 from tapefool.stages import PIPELINE_ORDER, STAGE_BY_NAME, StageInputError
 
@@ -55,7 +55,7 @@ def test_mel_baseline_embeds(clean_env: Path, repo_root: Path) -> None:
 def test_pretrained_without_weights_reports_reason(clean_env: Path, repo_root: Path) -> None:
     cfg = load_config(repo_root / "configs/default.yaml", env_file=None)
     for name in ("panns_cnn14", "clap_music"):
-        with pytest.raises(WeightsMissing, match="fetch-models"):
+        with pytest.raises(WeightsMissingError, match="fetch-models"):
             build_embedder(cfg.embedder(name))
 
 

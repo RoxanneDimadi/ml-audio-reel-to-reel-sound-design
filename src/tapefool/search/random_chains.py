@@ -32,30 +32,30 @@ log = logging.getLogger(__name__)
 ROLLOFF = ("lowpass", "high_shelf")
 
 
-def surrogate_cv(X: pd.DataFrame, y: np.ndarray, cfg: Config, seed: int) -> dict[str, float]:
+def surrogate_cv(feats: pd.DataFrame, y: np.ndarray, cfg: Config, seed: int) -> dict[str, float]:
     from xgboost import XGBRegressor
 
     rc = cfg["random_chains"]
     k = min(int(rc["surrogate_cv_folds"]), len(y))
     pred, base = np.zeros(len(y)), np.zeros(len(y))
-    for tr, te in KFold(k, shuffle=True, random_state=seed).split(X):
+    for tr, te in KFold(k, shuffle=True, random_state=seed).split(feats):
         model = XGBRegressor(**rc["surrogate_params"], random_state=seed)
-        model.fit(X.iloc[tr], y[tr])
-        pred[te] = model.predict(X.iloc[te])
+        model.fit(feats.iloc[tr], y[tr])
+        pred[te] = model.predict(feats.iloc[te])
         base[te] = y[tr].mean()
     m = regression_metrics(y, pred)
     b = regression_metrics(y, base)
     return {**m, **{f"baseline_{k}": v for k, v in b.items()}}
 
 
-def effect_importance(X: pd.DataFrame, y: np.ndarray, cfg: Config, seed: int) -> pd.Series:
+def effect_importance(feats: pd.DataFrame, y: np.ndarray, cfg: Config, seed: int) -> pd.Series:
     import shap
     from xgboost import XGBRegressor
 
     model = XGBRegressor(**cfg.get_path("random_chains.surrogate_params"), random_state=seed)
-    model.fit(X, y)
-    sv = shap.TreeExplainer(model).shap_values(X)
-    per_col = pd.Series(np.abs(sv).mean(axis=0), index=X.columns)
+    model.fit(feats, y)
+    sv = shap.TreeExplainer(model).shap_values(feats)
+    per_col = pd.Series(np.abs(sv).mean(axis=0), index=feats.columns)
     return per_col.groupby(lambda c: c.split(".", 1)[0]).sum().sort_values(ascending=False)
 
 

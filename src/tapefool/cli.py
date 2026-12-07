@@ -15,7 +15,7 @@ from tapefool.stages import (
     STAGE_BY_NAME,
     STAGES,
     StageInputError,
-    StageNotImplemented,
+    StageNotImplementedError,
 )
 
 console = Console()
@@ -76,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     except (ConfigError, StageInputError) as exc:
         console.print(f"[red]Error:[/] {exc}")
         return 2
-    except StageNotImplemented as exc:
+    except StageNotImplementedError as exc:
         console.print(f"[yellow]Not yet built:[/] {exc}")
         return 3
     return 0
