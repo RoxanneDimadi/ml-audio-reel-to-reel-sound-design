@@ -1,0 +1,25 @@
+{
+  "surrogate_beats_baseline": true,
+  "cv": {
+    "r2": 0.6446698233363657,
+    "rmse": 0.08148376105286498,
+    "mae": 0.05025020074007079,
+    "baseline_r2": -0.001069838570093129,
+    "baseline_rmse": 0.1367688543222221,
+    "baseline_mae": 0.09372030990322093
+  },
+  "ranking": [
+    "hiss",
+    "compressor",
+    "saturation",
+    "reverb",
+    "high_shelf",
+    "wow_flutter",
+    "lowpass",
+    "chorus",
+    "low_bump"
+  ],
+  "rolloff_and_saturation_top2": false,
+  "reverb_bottom_half": false,
+  "supported": false
+}

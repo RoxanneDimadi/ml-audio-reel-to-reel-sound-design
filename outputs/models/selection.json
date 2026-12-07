@@ -1,0 +1,15 @@
+{
+  "primary": "mel_baseline",
+  "second": "clap_music",
+  "selected_on": "Aalto val split, ROC AUC (ties: log loss)",
+  "thresholds": {
+    "mel_baseline": 0.4506695717573166,
+    "panns_cnn14": 0.5371253192424774,
+    "clap_music": 0.3970939368009567
+  },
+  "models": {
+    "mel_baseline": "outputs\\models\\mel_baseline.joblib",
+    "panns_cnn14": "outputs\\models\\panns_cnn14.joblib",
+    "clap_music": "outputs\\models\\clap_music.joblib"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "sheets": [
+    {
+      "sheet": "responses_2026-12-07T00-08-17-839Z",
+      "n_clips": 40,
+      "three_answers": false,
+      "agreement_with_detector": 0.4,
+      "kappa_with_detector": -0.25,
+      "akai": {
+        "tpr": 0.125,
+        "fpr": 0.375,
+        "balanced_accuracy": 0.375
+      },
+      "H3a": {
+        "tape_rate": 0.375,
+        "detector_tape_rate": 1.0,
+        "mcnemar_p_holm": 0.5625,
+        "supported": false
+      },
+      "H3b": {
+        "gap_chowtape_plugin": -0.5,
+        "gap_optuna_chain": 0.625,
+        "supported": true
+      },
+      "unanswered": 0
+    }
+  ]
+}

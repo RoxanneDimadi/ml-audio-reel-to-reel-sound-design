@@ -1,0 +1,396 @@
+excerpt_id,song,split,p_tape,called_tape,rolloff_hz,hf_db
+train/A Classic Education - NightOwl/000015000,A Classic Education - NightOwl,train,0.00014325099,False,876.8000000000001,-33.2244006166069
+train/A Classic Education - NightOwl/000100000,A Classic Education - NightOwl,train,2.725664e-05,False,2677.0,-30.655197201984706
+train/A Classic Education - NightOwl/000145000,A Classic Education - NightOwl,train,3.390418e-06,False,1192.2,-35.308127583892805
+train/A Classic Education - NightOwl/000165000,A Classic Education - NightOwl,train,2.8854009e-05,False,1049.6000000000001,-33.048758661104806
+train/Actions - South Of The Water/000070000,Actions - South Of The Water,train,5.4903367e-06,False,3481.4,-21.141148245365358
+train/Actions - South Of The Water/000105000,Actions - South Of The Water,train,0.0020591472,False,3655.8,-16.567214971128198
+train/Actions - South Of The Water/000165000,Actions - South Of The Water,train,3.6989175e-05,False,1111.4,-19.371481747655274
+train/Actions - South Of The Water/000170000,Actions - South Of The Water,train,7.888232e-06,False,995.0,-28.33968013949987
+train/Alexander Ross - Goodbye Bolero/000000000,Alexander Ross - Goodbye Bolero,train,1.8413593e-06,False,3927.8,-19.783266727765458
+train/Alexander Ross - Goodbye Bolero/000045000,Alexander Ross - Goodbye Bolero,train,9.605203e-10,False,3823.8,-19.85570269626107
+train/Alexander Ross - Goodbye Bolero/000200000,Alexander Ross - Goodbye Bolero,train,1.146795e-06,False,1331.6000000000001,-24.57241336693823
+train/Alexander Ross - Goodbye Bolero/000395000,Alexander Ross - Goodbye Bolero,train,2.3322098e-09,False,2788.6000000000004,-22.916311313388963
+train/Alexander Ross - Velvet Curtain/000240000,Alexander Ross - Velvet Curtain,train,3.485745e-08,False,3463.2000000000003,-19.7273117011516
+train/Alexander Ross - Velvet Curtain/000355000,Alexander Ross - Velvet Curtain,train,2.0904636e-07,False,3273.0,-23.36523607840347
+train/Alexander Ross - Velvet Curtain/000430000,Alexander Ross - Velvet Curtain,train,3.1829046e-09,False,1477.0,-23.92835419722976
+train/Alexander Ross - Velvet Curtain/000435000,Alexander Ross - Velvet Curtain,train,2.4175023e-10,False,3663.0,-24.26936314679848
+train/Angela Thomas Wade - Milk Cow Blues/000010000,Angela Thomas Wade - Milk Cow Blues,train,2.0086159e-07,False,1946.4,-26.35260051800323
+train/Angela Thomas Wade - Milk Cow Blues/000070000,Angela Thomas Wade - Milk Cow Blues,train,1.0499405e-06,False,3477.6000000000004,-24.123436500689103
+train/Angela Thomas Wade - Milk Cow Blues/000100000,Angela Thomas Wade - Milk Cow Blues,train,5.475631e-08,False,1744.6000000000001,-27.201115699832705
+train/Angela Thomas Wade - Milk Cow Blues/000120000,Angela Thomas Wade - Milk Cow Blues,train,6.420505e-08,False,2353.0,-18.676883146257275
+train/Auctioneer - Our Future Faces/000040000,Auctioneer - Our Future Faces,train,3.6367925e-10,False,2052.0,-23.83595785616773
+train/Auctioneer - Our Future Faces/000085000,Auctioneer - Our Future Faces,train,1.8948474e-07,False,1787.2,-27.797010807626158
+train/Auctioneer - Our Future Faces/000110000,Auctioneer - Our Future Faces,train,6.5122596e-10,False,1785.0,-24.049383341018242
+train/Auctioneer - Our Future Faces/000165000,Auctioneer - Our Future Faces,train,0.0011891309,False,1587.4,-27.519257031447477
+train/Black Bloc - If You Want Success/000030000,Black Bloc - If You Want Success,train,6.225234e-08,False,2638.6000000000004,-16.99533142406643
+train/Black Bloc - If You Want Success/000130000,Black Bloc - If You Want Success,train,2.3772882e-06,False,3294.6000000000004,-17.312680472485013
+train/Black Bloc - If You Want Success/000160000,Black Bloc - If You Want Success,train,5.284611e-06,False,3352.8,-19.88551203380967
+train/Black Bloc - If You Want Success/000205000,Black Bloc - If You Want Success,train,3.2447133e-05,False,3368.8,-18.167591430979137
+train/Celestial Shore - Die For Us/000030000,Celestial Shore - Die For Us,train,1.6368928e-06,False,1195.6000000000001,-23.844938120675042
+train/Celestial Shore - Die For Us/000100000,Celestial Shore - Die For Us,train,0.0006961169,False,1324.2,-23.990214108862403
+train/Celestial Shore - Die For Us/000245000,Celestial Shore - Die For Us,train,1.0963249e-05,False,1964.2,-38.94103877188191
+train/Celestial Shore - Die For Us/000260000,Celestial Shore - Die For Us,train,0.00049112976,False,1581.6000000000001,-37.35288185655523
+train/Clara Berry And Wooldog - Waltz For My Victims/000000000,Clara Berry And Wooldog - Waltz For My Victims,train,0.08464355,False,988.0,-39.436874310766676
+train/Clara Berry And Wooldog - Waltz For My Victims/000050000,Clara Berry And Wooldog - Waltz For My Victims,train,5.4491964e-05,False,969.0,-27.961813478540197
+train/Clara Berry And Wooldog - Waltz For My Victims/000055000,Clara Berry And Wooldog - Waltz For My Victims,train,0.0002465253,False,989.0,-24.690915215907086
+train/Clara Berry And Wooldog - Waltz For My Victims/000085000,Clara Berry And Wooldog - Waltz For My Victims,train,2.3084315e-06,False,1173.0,-26.667681289251842
+train/Creepoid - OldTree/000005000,Creepoid - OldTree,train,0.0012286976,False,2262.8,-27.209333430729945
+train/Creepoid - OldTree/000020000,Creepoid - OldTree,train,0.0014277467,False,1914.2,-23.619027430516134
+train/Creepoid - OldTree/000085000,Creepoid - OldTree,train,1.1835902e-05,False,292.40000000000003,-31.49753096440215
+train/Creepoid - OldTree/000140000,Creepoid - OldTree,train,0.0025245142,False,3388.6000000000004,-18.60431324892883
+train/Dreamers Of The Ghetto - Heavy Love/000070000,Dreamers Of The Ghetto - Heavy Love,train,3.5440628e-08,False,1577.6000000000001,-23.742700257372338
+train/Dreamers Of The Ghetto - Heavy Love/000130000,Dreamers Of The Ghetto - Heavy Love,train,6.3178476e-07,False,1497.4,-23.29950564675375
+train/Dreamers Of The Ghetto - Heavy Love/000250000,Dreamers Of The Ghetto - Heavy Love,train,4.9928885e-06,False,1974.6000000000001,-22.67412994200235
+train/Dreamers Of The Ghetto - Heavy Love/000275000,Dreamers Of The Ghetto - Heavy Love,train,0.00037008553,False,1568.6000000000001,-31.36507534565363
+train/Faces On Film - Waiting For Ga/000090000,Faces On Film - Waiting For Ga,train,2.525664e-05,False,2237.6,-27.32779768636856
+train/Faces On Film - Waiting For Ga/000105000,Faces On Film - Waiting For Ga,train,7.813413e-07,False,2315.2000000000003,-28.001433573498016
+train/Faces On Film - Waiting For Ga/000175000,Faces On Film - Waiting For Ga,train,1.4109085e-06,False,1873.8000000000002,-28.250760197665954
+train/Faces On Film - Waiting For Ga/000225000,Faces On Film - Waiting For Ga,train,7.030044e-07,False,2297.8,-26.31953827323542
+train/Flags - 54/000050000,Flags - 54,train,2.5006217e-09,False,440.0,-29.812162015175577
+train/Flags - 54/000080000,Flags - 54,train,9.5184794e-07,False,550.2,-25.061093398003624
+train/Flags - 54/000180000,Flags - 54,train,1.6774245e-06,False,292.40000000000003,-29.040001791759465
+train/Flags - 54/000250000,Flags - 54,train,0.022343887,False,542.4,-25.383521572097315
+train/Giselle - Moss/000095000,Giselle - Moss,train,3.0951694e-05,False,1736.2,-26.59164700049132
+train/Giselle - Moss/000105000,Giselle - Moss,train,0.006741342,False,1730.4,-24.62901308422874
+train/Giselle - Moss/000135000,Giselle - Moss,train,0.6721066,True,488.6,-23.874285111454874
+train/Giselle - Moss/000160000,Giselle - Moss,train,0.029761933,False,785.4000000000001,-22.79381503068103
+train/Helado Negro - Mitad Del Mundo/000025000,Helado Negro - Mitad Del Mundo,train,1.3738111e-05,False,814.2,-28.30160785520698
+train/Helado Negro - Mitad Del Mundo/000105000,Helado Negro - Mitad Del Mundo,train,6.066255e-06,False,1166.8,-29.33146672766011
+train/Helado Negro - Mitad Del Mundo/000110000,Helado Negro - Mitad Del Mundo,train,0.000723247,False,814.8000000000001,-28.002777655459383
+train/Helado Negro - Mitad Del Mundo/000170000,Helado Negro - Mitad Del Mundo,train,0.72859025,True,560.0,-27.228392883603597
+train/Invisible Familiars - Disturbing Wildlife/000060000,Invisible Familiars - Disturbing Wildlife,train,0.0001253845,False,278.40000000000003,-29.204766658788543
+train/Invisible Familiars - Disturbing Wildlife/000110000,Invisible Familiars - Disturbing Wildlife,train,1.0026785e-06,False,1294.6000000000001,-23.59019214990388
+train/Invisible Familiars - Disturbing Wildlife/000125000,Invisible Familiars - Disturbing Wildlife,train,5.2233685e-05,False,1665.2,-25.677206968860332
+train/Invisible Familiars - Disturbing Wildlife/000130000,Invisible Familiars - Disturbing Wildlife,train,1.1635071e-05,False,1355.6000000000001,-25.892432504017798
+train/James May - If You Say/000030000,James May - If You Say,train,6.442377e-08,False,802.0,-32.8777503028817
+train/James May - If You Say/000115000,James May - If You Say,train,3.7734758e-09,False,1361.8000000000002,-32.44594842246212
+train/James May - If You Say/000130000,James May - If You Say,train,2.015182e-05,False,1110.0,-29.70619594929783
+train/James May - If You Say/000180000,James May - If You Say,train,2.3173354e-11,False,819.0,-31.418511798290393
+train/Johnny Lokke - Whisper To A Scream/000020000,Johnny Lokke - Whisper To A Scream,train,6.120926e-05,False,2329.4,-27.411381519677928
+train/Johnny Lokke - Whisper To A Scream/000065000,Johnny Lokke - Whisper To A Scream,train,1.164399e-06,False,2517.6000000000004,-24.72581797865956
+train/Johnny Lokke - Whisper To A Scream/000165000,Johnny Lokke - Whisper To A Scream,train,0.0022083835,False,2928.2000000000003,-26.317291492357057
+train/Johnny Lokke - Whisper To A Scream/000235000,Johnny Lokke - Whisper To A Scream,train,3.135728e-07,False,2494.4,-27.60014075682953
+"train/Jokers, Jacks & Kings - Sea Of Leaves/000005000","Jokers, Jacks & Kings - Sea Of Leaves",train,2.6383065e-10,False,2289.2000000000003,-22.766379395943837
+"train/Jokers, Jacks & Kings - Sea Of Leaves/000050000","Jokers, Jacks & Kings - Sea Of Leaves",train,2.983632e-08,False,2062.4,-21.898256576717657
+"train/Jokers, Jacks & Kings - Sea Of Leaves/000145000","Jokers, Jacks & Kings - Sea Of Leaves",train,3.144323e-09,False,1521.6000000000001,-31.47785623022546
+"train/Jokers, Jacks & Kings - Sea Of Leaves/000150000","Jokers, Jacks & Kings - Sea Of Leaves",train,6.395938e-08,False,2021.0,-24.011450745271702
+train/Leaf - Come Around/000025000,Leaf - Come Around,train,8.063599e-08,False,369.8,-29.230210797964613
+train/Leaf - Come Around/000090000,Leaf - Come Around,train,6.0381936e-08,False,558.8000000000001,-28.234367854330984
+train/Leaf - Come Around/000100000,Leaf - Come Around,train,4.482782e-08,False,1381.2,-28.597518042338727
+train/Leaf - Come Around/000110000,Leaf - Come Around,train,6.476122e-08,False,331.8,-32.49729328968564
+train/Lushlife - Toynbee Suite/000280000,Lushlife - Toynbee Suite,train,0.0010551668,False,566.2,-28.52872971304304
+train/Lushlife - Toynbee Suite/000365000,Lushlife - Toynbee Suite,train,0.0014418097,False,2135.6,-23.106100851591368
+train/Lushlife - Toynbee Suite/000375000,Lushlife - Toynbee Suite,train,0.00089197705,False,938.8000000000001,-29.08869757170506
+train/Lushlife - Toynbee Suite/000385000,Lushlife - Toynbee Suite,train,0.36309636,False,4936.400000000001,-19.563043462057713
+train/Matthew Entwistle - Dont You Ever/000040000,Matthew Entwistle - Dont You Ever,train,6.161751e-08,False,1574.6000000000001,-31.07624730615918
+train/Matthew Entwistle - Dont You Ever/000080000,Matthew Entwistle - Dont You Ever,train,1.3069899e-08,False,1775.8000000000002,-26.943933722125585
+train/Matthew Entwistle - Dont You Ever/000100000,Matthew Entwistle - Dont You Ever,train,1.867988e-09,False,2643.0,-26.84505852386302
+train/Matthew Entwistle - Dont You Ever/000105000,Matthew Entwistle - Dont You Ever,train,2.0780594e-10,False,2483.4,-29.535985935672304
+train/Meaxic - Take A Step/000025000,Meaxic - Take A Step,train,0.018083788,False,329.8,-27.946642739858767
+train/Meaxic - Take A Step/000110000,Meaxic - Take A Step,train,5.821921e-05,False,3373.8,-19.314439981176225
+train/Meaxic - Take A Step/000140000,Meaxic - Take A Step,train,4.2915366e-07,False,3175.6000000000004,-23.06940902612675
+train/Meaxic - Take A Step/000150000,Meaxic - Take A Step,train,9.603184e-07,False,2877.4,-22.96092327698624
+train/Meaxic - You Listen/000055000,Meaxic - You Listen,train,1.258506e-07,False,1718.6000000000001,-25.367199503164876
+train/Meaxic - You Listen/000135000,Meaxic - You Listen,train,2.6502018e-08,False,3415.6000000000004,-21.151455561190893
+train/Meaxic - You Listen/000145000,Meaxic - You Listen,train,4.0974854e-08,False,3556.6000000000004,-25.08916246924241
+train/Meaxic - You Listen/000240000,Meaxic - You Listen,train,3.6208355e-08,False,3395.6000000000004,-22.79153233487225
+train/Music Delta - 80s Rock/000010000,Music Delta - 80s Rock,train,5.2201594e-09,False,2619.2000000000003,-23.566928887280426
+train/Music Delta - 80s Rock/000015000,Music Delta - 80s Rock,train,1.77341e-08,False,2944.4,-29.455662253808942
+train/Music Delta - 80s Rock/000020000,Music Delta - 80s Rock,train,8.960008e-09,False,2712.2000000000003,-31.50869204006942
+train/Music Delta - 80s Rock/000025000,Music Delta - 80s Rock,train,1.9307842e-08,False,3156.0,-33.80149707968884
+train/Music Delta - Britpop/000000000,Music Delta - Britpop,train,1.5845668e-09,False,2359.2000000000003,-24.46823161135316
+train/Music Delta - Britpop/000005000,Music Delta - Britpop,train,4.7029538e-08,False,1652.0,-24.45462008244375
+train/Music Delta - Britpop/000010000,Music Delta - Britpop,train,2.1959444e-10,False,2243.0,-26.351729358002906
+train/Music Delta - Britpop/000015000,Music Delta - Britpop,train,5.3774045e-07,False,1985.4,-22.040642893986124
+train/Music Delta - Country1/000000000,Music Delta - Country1,train,3.4007633e-07,False,994.0,-25.286591964827906
+train/Music Delta - Country1/000010000,Music Delta - Country1,train,8.6126475e-09,False,1363.8000000000002,-23.065037512317637
+train/Music Delta - Country1/000015000,Music Delta - Country1,train,1.3645869e-08,False,412.8,-27.893329352919892
+train/Music Delta - Country1/000025000,Music Delta - Country1,train,3.160831e-07,False,1494.4,-19.281378207252217
+train/Music Delta - Country2/000000000,Music Delta - Country2,train,6.8035675e-05,False,2378.0,-28.026868604910263
+train/Music Delta - Country2/000005000,Music Delta - Country2,train,1.7341514e-05,False,3167.2000000000003,-23.90357019092938
+train/Music Delta - Country2/000010000,Music Delta - Country2,train,2.7784938e-05,False,2077.0,-22.53087958233172
+train/Music Delta - Gospel/000020000,Music Delta - Gospel,train,4.196987e-10,False,3574.6000000000004,-21.51108693956263
+train/Music Delta - Gospel/000040000,Music Delta - Gospel,train,1.2009448e-09,False,3471.0,-22.177177622265496
+train/Music Delta - Gospel/000050000,Music Delta - Gospel,train,3.833318e-07,False,3858.2000000000003,-18.39773802120129
+train/Music Delta - Gospel/000055000,Music Delta - Gospel,train,1.4923772e-10,False,3458.2000000000003,-19.205108167966245
+train/Music Delta - Hendrix/000000000,Music Delta - Hendrix,train,2.9491793e-09,False,2346.6,-30.75730977459908
+train/Music Delta - Hendrix/000005000,Music Delta - Hendrix,train,1.3895243e-07,False,2710.0,-30.559931216153306
+train/Music Delta - Hendrix/000010000,Music Delta - Hendrix,train,9.264715e-12,False,1692.8000000000002,-30.223573479595967
+train/Music Delta - Reggae/000000000,Music Delta - Reggae,train,3.4737116e-08,False,909.4000000000001,-23.968236167228774
+train/Music Delta - Reggae/000005000,Music Delta - Reggae,train,2.417356e-09,False,1088.4,-33.67282385277511
+train/Music Delta - Reggae/000010000,Music Delta - Reggae,train,5.8794825e-08,False,732.2,-25.246210635554405
+train/Music Delta - Rock/000000000,Music Delta - Rock,train,7.232294e-10,False,1562.2,-26.505708334229784
+train/Music Delta - Rock/000005000,Music Delta - Rock,train,4.656197e-10,False,1330.2,-27.753370973552034
+train/Music Delta - Rockabilly/000000000,Music Delta - Rockabilly,train,7.946095e-09,False,1731.4,-21.92648604673794
+train/Music Delta - Rockabilly/000010000,Music Delta - Rockabilly,train,1.028128e-09,False,2570.2000000000003,-21.667685703484146
+train/Music Delta - Rockabilly/000015000,Music Delta - Rockabilly,train,1.3729032e-10,False,2641.4,-22.64762439356487
+train/Music Delta - Rockabilly/000020000,Music Delta - Rockabilly,train,5.4843113e-10,False,2915.6000000000004,-21.7623251865642
+train/Patrick Talbot - A Reason To Leave/000110000,Patrick Talbot - A Reason To Leave,train,1.4094598e-11,False,1368.8000000000002,-26.178855155202303
+train/Patrick Talbot - A Reason To Leave/000180000,Patrick Talbot - A Reason To Leave,train,9.3817815e-11,False,1322.0,-26.881470813186304
+train/Patrick Talbot - A Reason To Leave/000225000,Patrick Talbot - A Reason To Leave,train,1.9505466e-08,False,1999.6000000000001,-27.572428618183412
+train/Patrick Talbot - A Reason To Leave/000245000,Patrick Talbot - A Reason To Leave,train,5.3203036e-10,False,2197.8,-27.452494962182566
+train/Phre The Eon - Everybody's Falling Apart/000010000,Phre The Eon - Everybody's Falling Apart,train,3.9622168e-09,False,494.6,-19.731615278962607
+train/Phre The Eon - Everybody's Falling Apart/000060000,Phre The Eon - Everybody's Falling Apart,train,1.5351531e-09,False,2310.0,-18.120523451192597
+train/Phre The Eon - Everybody's Falling Apart/000070000,Phre The Eon - Everybody's Falling Apart,train,1.3956203e-09,False,2094.6,-18.92978437443368
+train/Phre The Eon - Everybody's Falling Apart/000180000,Phre The Eon - Everybody's Falling Apart,train,1.13811485e-08,False,1773.4,-25.839016670191622
+train/Remember December - C U Next Time/000025000,Remember December - C U Next Time,train,4.567011e-06,False,3640.2000000000003,-27.009964962307432
+train/Remember December - C U Next Time/000065000,Remember December - C U Next Time,train,6.2991174e-05,False,4920.200000000001,-17.871114090034915
+train/Remember December - C U Next Time/000090000,Remember December - C U Next Time,train,5.271838e-07,False,3029.0,-23.06297277265895
+train/Remember December - C U Next Time/000130000,Remember December - C U Next Time,train,3.4071345e-05,False,5249.8,-16.359737805702736
+train/Secret Mountains - High Horse/000050000,Secret Mountains - High Horse,train,7.8700046e-05,False,1750.2,-22.60480488933443
+train/Secret Mountains - High Horse/000055000,Secret Mountains - High Horse,train,0.0034424851,False,1395.0,-27.178028933916668
+train/Secret Mountains - High Horse/000145000,Secret Mountains - High Horse,train,0.9748582,True,890.0,-45.88594470615167
+train/Secret Mountains - High Horse/000250000,Secret Mountains - High Horse,train,2.578745e-07,False,1482.0,-33.465005564054884
+train/Skelpolu - Human Mistakes/000060000,Skelpolu - Human Mistakes,train,0.04351237,False,132.6,-23.353869429421504
+train/Skelpolu - Human Mistakes/000075000,Skelpolu - Human Mistakes,train,0.0007555795,False,656.0,-22.43551531229365
+train/Skelpolu - Human Mistakes/000090000,Skelpolu - Human Mistakes,train,0.0073774476,False,348.8,-22.98321235293665
+train/Skelpolu - Human Mistakes/000195000,Skelpolu - Human Mistakes,train,0.015281285,False,529.0,-24.148404235092983
+train/Skelpolu - Together Alone/000040000,Skelpolu - Together Alone,train,6.056637e-08,False,441.40000000000003,-25.030530043021166
+train/Skelpolu - Together Alone/000065000,Skelpolu - Together Alone,train,0.086309105,False,6086.200000000001,-15.778656517546679
+train/Skelpolu - Together Alone/000080000,Skelpolu - Together Alone,train,0.00026017777,False,1566.6000000000001,-18.483619772215917
+train/Skelpolu - Together Alone/000140000,Skelpolu - Together Alone,train,4.179256e-06,False,3283.0,-18.258002134240243
+train/Snowmine - Curfews/000055000,Snowmine - Curfews,train,0.0009290556,False,1300.6000000000001,-23.854254473302827
+train/Snowmine - Curfews/000120000,Snowmine - Curfews,train,7.604662e-05,False,1894.8000000000002,-24.301298682139528
+train/Snowmine - Curfews/000185000,Snowmine - Curfews,train,1.2384315e-05,False,2610.8,-25.25428143902748
+train/Snowmine - Curfews/000265000,Snowmine - Curfews,train,0.42241186,True,1700.0,-46.70935988814249
+train/Spike Mullings - Mike's Sulking/000035000,Spike Mullings - Mike's Sulking,train,5.2875976e-07,False,1173.6000000000001,-23.33172963136245
+train/Spike Mullings - Mike's Sulking/000105000,Spike Mullings - Mike's Sulking,train,1.2404777e-06,False,1506.2,-22.777778082577424
+train/Spike Mullings - Mike's Sulking/000205000,Spike Mullings - Mike's Sulking,train,0.0006759981,False,1387.0,-22.432995799480867
+train/Spike Mullings - Mike's Sulking/000235000,Spike Mullings - Mike's Sulking,train,6.127538e-06,False,2071.6,-18.440362617309056
+train/Strand Of Oaks - Spacestation/000005000,Strand Of Oaks - Spacestation,train,0.98069304,True,590.4,-43.51529747597291
+train/Strand Of Oaks - Spacestation/000015000,Strand Of Oaks - Spacestation,train,5.596465e-05,False,757.8000000000001,-20.642568094403448
+train/Strand Of Oaks - Spacestation/000085000,Strand Of Oaks - Spacestation,train,3.072588e-08,False,1628.2,-19.868478449042716
+train/Strand Of Oaks - Spacestation/000105000,Strand Of Oaks - Spacestation,train,2.800335e-08,False,659.2,-22.26297410824391
+train/Sweet Lights - You Let Me Down/000120000,Sweet Lights - You Let Me Down,train,0.13550796,False,2512.4,-26.38519315726347
+train/Sweet Lights - You Let Me Down/000165000,Sweet Lights - You Let Me Down,train,9.281921e-09,False,1486.2,-20.395654650750075
+train/Sweet Lights - You Let Me Down/000345000,Sweet Lights - You Let Me Down,train,3.2095315e-10,False,1293.0,-26.19932720892331
+train/Sweet Lights - You Let Me Down/000365000,Sweet Lights - You Let Me Down,train,3.051219e-08,False,2270.6,-22.830197276656815
+train/The Districts - Vermont/000035000,The Districts - Vermont,train,0.0004662537,False,2824.2000000000003,-25.92249102367247
+train/The Districts - Vermont/000085000,The Districts - Vermont,train,0.001373467,False,2172.6,-37.453293904922944
+train/The Districts - Vermont/000095000,The Districts - Vermont,train,8.434676e-07,False,2603.0,-32.83214032174088
+train/The Districts - Vermont/000215000,The Districts - Vermont,train,5.5222925e-05,False,2779.8,-33.00115926114239
+train/The Scarlet Brand - Les Fleurs Du Mal/000080000,The Scarlet Brand - Les Fleurs Du Mal,train,2.9242615e-11,False,2208.4,-29.60123096472912
+train/The Scarlet Brand - Les Fleurs Du Mal/000090000,The Scarlet Brand - Les Fleurs Du Mal,train,1.8252467e-11,False,1916.8000000000002,-32.14064939800622
+train/The Scarlet Brand - Les Fleurs Du Mal/000105000,The Scarlet Brand - Les Fleurs Du Mal,train,9.315446e-08,False,2586.0,-25.71388754928158
+train/The Scarlet Brand - Les Fleurs Du Mal/000245000,The Scarlet Brand - Les Fleurs Du Mal,train,3.8655644e-06,False,555.8000000000001,-67.76261057970616
+train/The Wrong'Uns - Rothko/000030000,The Wrong'Uns - Rothko,train,8.5454e-08,False,2617.8,-21.704354481231114
+train/The Wrong'Uns - Rothko/000035000,The Wrong'Uns - Rothko,train,7.633676e-08,False,2267.8,-26.50052484032273
+train/The Wrong'Uns - Rothko/000055000,The Wrong'Uns - Rothko,train,1.2022143e-07,False,2610.6000000000004,-23.93106131689205
+train/The Wrong'Uns - Rothko/000140000,The Wrong'Uns - Rothko,train,2.3582242e-10,False,2326.0,-25.102220114725284
+train/Traffic Experiment - Once More (With Feeling)/000105000,Traffic Experiment - Once More (With Feeling),train,1.9281897e-08,False,740.0,-23.997234595274417
+train/Traffic Experiment - Once More (With Feeling)/000130000,Traffic Experiment - Once More (With Feeling),train,3.5582463e-08,False,589.4,-20.66039546306969
+train/Traffic Experiment - Once More (With Feeling)/000160000,Traffic Experiment - Once More (With Feeling),train,4.312326e-05,False,2347.6,-24.78103805266962
+train/Traffic Experiment - Once More (With Feeling)/000350000,Traffic Experiment - Once More (With Feeling),train,5.4105787e-08,False,2195.4,-16.729938401303585
+train/Young Griffo - Blood To Bone/000010000,Young Griffo - Blood To Bone,train,2.4212957e-10,False,295.2,-39.44654070996767
+train/Young Griffo - Blood To Bone/000015000,Young Griffo - Blood To Bone,train,5.4072413e-10,False,989.8000000000001,-51.41458556207959
+train/Young Griffo - Blood To Bone/000170000,Young Griffo - Blood To Bone,train,3.855183e-08,False,2642.8,-26.511153478339693
+train/Young Griffo - Blood To Bone/000190000,Young Griffo - Blood To Bone,train,6.8703976e-10,False,2204.6,-22.534426167973823
+train/Young Griffo - Facade/000010000,Young Griffo - Facade,train,1.9503497e-05,False,4529.400000000001,-23.162577658127024
+train/Young Griffo - Facade/000060000,Young Griffo - Facade,train,7.7718556e-07,False,3971.2000000000003,-23.080986667819168
+train/Young Griffo - Facade/000100000,Young Griffo - Facade,train,1.2162923e-10,False,7923.8,-13.171272426634218
+train/Young Griffo - Facade/000155000,Young Griffo - Facade,train,5.2660862e-11,False,2447.8,-25.827338997910907
+train/Young Griffo - Pennies/000105000,Young Griffo - Pennies,train,5.3454685e-10,False,1569.4,-24.072646038262118
+train/Young Griffo - Pennies/000120000,Young Griffo - Pennies,train,3.543973e-06,False,3981.4,-18.094856490184224
+train/Young Griffo - Pennies/000180000,Young Griffo - Pennies,train,1.4713439e-07,False,3187.6000000000004,-22.83731531158611
+train/Young Griffo - Pennies/000245000,Young Griffo - Pennies,train,2.0249821e-11,False,1917.0,-32.69626054984333
+test/Al James - Schoolboy Facination/000015000,Al James - Schoolboy Facination,test,2.8105436e-09,False,5236.0,-15.950265339725604
+test/Al James - Schoolboy Facination/000075000,Al James - Schoolboy Facination,test,3.122914e-09,False,2136.6,-18.729142737017792
+test/Al James - Schoolboy Facination/000140000,Al James - Schoolboy Facination,test,1.056178e-08,False,5351.6,-15.269573113508905
+test/Al James - Schoolboy Facination/000185000,Al James - Schoolboy Facination,test,1.2619456e-07,False,5194.6,-16.116962607878072
+test/AM Contra - Heart Peripheral/000065000,AM Contra - Heart Peripheral,test,0.22446637,False,7217.200000000001,-13.498756297703057
+test/AM Contra - Heart Peripheral/000080000,AM Contra - Heart Peripheral,test,0.027369417,False,3976.2000000000003,-14.876385511107744
+test/AM Contra - Heart Peripheral/000095000,AM Contra - Heart Peripheral,test,0.0014154426,False,3334.8,-16.635505647953558
+test/AM Contra - Heart Peripheral/000175000,AM Contra - Heart Peripheral,test,0.00024001984,False,3972.0,-15.88644334114589
+test/Angels In Amplifiers - I'm Alright/000000000,Angels In Amplifiers - I'm Alright,test,0.0015708101,False,3580.2000000000003,-18.490656459840277
+test/Angels In Amplifiers - I'm Alright/000120000,Angels In Amplifiers - I'm Alright,test,7.978141e-06,False,4943.0,-15.65420848972646
+test/Angels In Amplifiers - I'm Alright/000145000,Angels In Amplifiers - I'm Alright,test,2.0845619e-06,False,2502.8,-18.27727760660359
+test/Angels In Amplifiers - I'm Alright/000150000,Angels In Amplifiers - I'm Alright,test,9.644756e-08,False,3168.0,-18.33735550137642
+test/Arise - Run Run Run/000015000,Arise - Run Run Run,test,1.2768345e-07,False,1062.0,-25.745749808035377
+test/Arise - Run Run Run/000045000,Arise - Run Run Run,test,1.03617e-09,False,1184.0,-27.787641257075506
+test/Arise - Run Run Run/000060000,Arise - Run Run Run,test,1.3394882e-08,False,551.4,-26.381776489348617
+test/Arise - Run Run Run/000120000,Arise - Run Run Run,test,1.6152896e-09,False,735.2,-27.27091460795419
+test/Ben Carrigan - We'll Talk About It All Tonight/000025000,Ben Carrigan - We'll Talk About It All Tonight,test,2.9176254e-05,False,741.4000000000001,-18.632104508674473
+test/Ben Carrigan - We'll Talk About It All Tonight/000070000,Ben Carrigan - We'll Talk About It All Tonight,test,1.2912658e-07,False,2098.4,-17.97135630087501
+test/Ben Carrigan - We'll Talk About It All Tonight/000080000,Ben Carrigan - We'll Talk About It All Tonight,test,2.2563327e-07,False,2166.4,-19.43520253756017
+test/Ben Carrigan - We'll Talk About It All Tonight/000150000,Ben Carrigan - We'll Talk About It All Tonight,test,5.4418344e-08,False,2626.0,-18.553200830247043
+test/BKS - Bulldozer/000230000,BKS - Bulldozer,test,3.9300044e-08,False,2640.2000000000003,-27.27235660963846
+test/BKS - Bulldozer/000250000,BKS - Bulldozer,test,3.003745e-10,False,714.2,-24.476102868139794
+test/BKS - Bulldozer/000260000,BKS - Bulldozer,test,3.1096098e-10,False,1131.2,-22.916831475715224
+test/BKS - Bulldozer/000300000,BKS - Bulldozer,test,5.164128e-09,False,1216.6000000000001,-28.15370490966719
+test/BKS - Too Much/000085000,BKS - Too Much,test,1.4437508e-08,False,4425.8,-17.225134875158524
+test/BKS - Too Much/000095000,BKS - Too Much,test,7.564335e-09,False,3957.2000000000003,-18.3841561976871
+test/BKS - Too Much/000140000,BKS - Too Much,test,2.132391e-08,False,3848.6000000000004,-22.31343025643824
+test/BKS - Too Much/000190000,BKS - Too Much,test,1.4597498e-08,False,3219.6000000000004,-19.33151416487292
+test/Bobby Nobody - Stitch Up/000025000,Bobby Nobody - Stitch Up,test,7.48671e-09,False,1218.8,-23.505168168104372
+test/Bobby Nobody - Stitch Up/000080000,Bobby Nobody - Stitch Up,test,2.762972e-07,False,2936.8,-24.670142281213284
+test/Bobby Nobody - Stitch Up/000110000,Bobby Nobody - Stitch Up,test,1.07259766e-08,False,3102.8,-18.498158357343893
+test/Bobby Nobody - Stitch Up/000155000,Bobby Nobody - Stitch Up,test,1.0304216e-06,False,1652.2,-23.63735820271824
+test/Buitraker - Revo X/000105000,Buitraker - Revo X,test,1.4724418e-06,False,2746.6000000000004,-24.939651677127266
+test/Buitraker - Revo X/000120000,Buitraker - Revo X,test,0.00030545288,False,2675.2000000000003,-25.406202458831764
+test/Buitraker - Revo X/000225000,Buitraker - Revo X,test,3.7558573e-05,False,3094.8,-27.11760025146956
+test/Buitraker - Revo X/000265000,Buitraker - Revo X,test,0.0073242583,False,178.20000000000002,-47.980613603715256
+test/Carlos Gonzalez - A Place For Us/000025000,Carlos Gonzalez - A Place For Us,test,9.684356e-07,False,1825.0,-22.180732606158188
+test/Carlos Gonzalez - A Place For Us/000080000,Carlos Gonzalez - A Place For Us,test,1.5126533e-07,False,1958.8000000000002,-26.12945581475452
+test/Carlos Gonzalez - A Place For Us/000175000,Carlos Gonzalez - A Place For Us,test,2.0390392e-07,False,2562.6000000000004,-18.978218197339956
+test/Carlos Gonzalez - A Place For Us/000185000,Carlos Gonzalez - A Place For Us,test,2.9792196e-07,False,1959.0,-25.7927074331431
+test/Cristina Vane - So Easy/000025000,Cristina Vane - So Easy,test,7.152297e-08,False,784.2,-25.57168381047415
+test/Cristina Vane - So Easy/000090000,Cristina Vane - So Easy,test,4.722059e-07,False,1999.8000000000002,-22.467778263551914
+test/Cristina Vane - So Easy/000140000,Cristina Vane - So Easy,test,1.3370805e-05,False,880.0,-25.84835736661058
+test/Cristina Vane - So Easy/000210000,Cristina Vane - So Easy,test,2.67067e-07,False,1577.4,-23.82008215734778
+test/Detsky Sad - Walkie Talkie/000020000,Detsky Sad - Walkie Talkie,test,5.007719e-06,False,3852.6000000000004,-21.289636394034325
+test/Detsky Sad - Walkie Talkie/000030000,Detsky Sad - Walkie Talkie,test,0.092334025,False,3388.8,-26.410413106238067
+test/Detsky Sad - Walkie Talkie/000055000,Detsky Sad - Walkie Talkie,test,2.9908771e-05,False,3227.4,-22.413558617864304
+test/Detsky Sad - Walkie Talkie/000130000,Detsky Sad - Walkie Talkie,test,1.4236516e-05,False,3297.2000000000003,-21.99065502191891
+test/Enda Reilly - Cur An Long Ag Seol/000030000,Enda Reilly - Cur An Long Ag Seol,test,2.732824e-10,False,1108.2,-31.569274730767134
+test/Enda Reilly - Cur An Long Ag Seol/000100000,Enda Reilly - Cur An Long Ag Seol,test,1.6817768e-09,False,953.8000000000001,-23.984199642616733
+test/Enda Reilly - Cur An Long Ag Seol/000135000,Enda Reilly - Cur An Long Ag Seol,test,3.535785e-08,False,733.4000000000001,-25.765571843628493
+test/Enda Reilly - Cur An Long Ag Seol/000150000,Enda Reilly - Cur An Long Ag Seol,test,1.0897623e-09,False,1171.0,-22.066226698149055
+test/Forkupines - Semantics/000020000,Forkupines - Semantics,test,0.00026218232,False,4197.8,-22.45499871865952
+test/Forkupines - Semantics/000045000,Forkupines - Semantics,test,6.3512736e-08,False,2515.0,-29.841066728637514
+test/Forkupines - Semantics/000120000,Forkupines - Semantics,test,3.882075e-06,False,4041.0,-22.531712547660803
+test/Forkupines - Semantics/000215000,Forkupines - Semantics,test,8.098208e-05,False,3517.8,-21.181033733556255
+test/Georgia Wonder - Siren/000170000,Georgia Wonder - Siren,test,0.0016376871,False,2452.0,-16.47881762215245
+test/Georgia Wonder - Siren/000280000,Georgia Wonder - Siren,test,0.09943865,False,6602.400000000001,-14.300084181652872
+test/Georgia Wonder - Siren/000290000,Georgia Wonder - Siren,test,0.0888686,False,4100.2,-17.122841578300385
+test/Georgia Wonder - Siren/000370000,Georgia Wonder - Siren,test,0.003093269,False,7010.0,-13.780172317864556
+test/Girls Under Glass - We Feel Alright/000100000,Girls Under Glass - We Feel Alright,test,7.735113e-07,False,3543.2000000000003,-22.702188421176427
+test/Girls Under Glass - We Feel Alright/000130000,Girls Under Glass - We Feel Alright,test,3.3572967e-06,False,2929.6000000000004,-26.85630019358414
+test/Girls Under Glass - We Feel Alright/000230000,Girls Under Glass - We Feel Alright,test,1.4282232e-07,False,3228.0,-22.609074931463734
+test/Girls Under Glass - We Feel Alright/000310000,Girls Under Glass - We Feel Alright,test,0.1484866,False,4017.6000000000004,-37.25677375418353
+test/Hollow Ground - Ill Fate/000020000,Hollow Ground - Ill Fate,test,0.0015067052,False,2324.8,-26.498716374573114
+test/Hollow Ground - Ill Fate/000075000,Hollow Ground - Ill Fate,test,2.326236e-05,False,2320.0,-25.531110771286038
+test/Hollow Ground - Ill Fate/000090000,Hollow Ground - Ill Fate,test,0.0007565298,False,2499.6000000000004,-26.818568768728767
+test/Hollow Ground - Ill Fate/000115000,Hollow Ground - Ill Fate,test,1.5484377e-06,False,1327.8000000000002,-30.53223593526046
+test/James Elder & Mark M Thompson - The English Actor/000065000,James Elder & Mark M Thompson - The English Actor,test,9.668328e-07,False,2675.0,-26.365207524364465
+test/James Elder & Mark M Thompson - The English Actor/000090000,James Elder & Mark M Thompson - The English Actor,test,9.825316e-10,False,1707.2,-30.259014988125607
+test/James Elder & Mark M Thompson - The English Actor/000165000,James Elder & Mark M Thompson - The English Actor,test,6.7705228e-06,False,3522.2000000000003,-25.137401209221668
+test/James Elder & Mark M Thompson - The English Actor/000180000,James Elder & Mark M Thompson - The English Actor,test,3.6409853e-07,False,562.0,-33.53973816223133
+test/Juliet's Rescue - Heartbeats/000085000,Juliet's Rescue - Heartbeats,test,7.4699307e-07,False,677.8000000000001,-22.312554190547175
+test/Juliet's Rescue - Heartbeats/000090000,Juliet's Rescue - Heartbeats,test,1.104026e-05,False,1527.6000000000001,-22.08648415256536
+test/Juliet's Rescue - Heartbeats/000125000,Juliet's Rescue - Heartbeats,test,7.868992e-05,False,1335.0,-21.93363428571359
+test/Juliet's Rescue - Heartbeats/000220000,Juliet's Rescue - Heartbeats,test,4.4389637e-08,False,2784.0,-23.424923485088694
+test/Little Chicago's Finest - My Own/000055000,Little Chicago's Finest - My Own,test,5.0354284e-08,False,21675.600000000002,-7.59633346744815
+test/Little Chicago's Finest - My Own/000065000,Little Chicago's Finest - My Own,test,3.094701e-09,False,21618.0,-8.272500495200966
+test/Little Chicago's Finest - My Own/000085000,Little Chicago's Finest - My Own,test,3.641516e-08,False,21612.0,-8.564025000539827
+test/Little Chicago's Finest - My Own/000270000,Little Chicago's Finest - My Own,test,3.4812402e-08,False,6844.0,-13.47442630815624
+test/Louis Cressy Band - Good Time/000060000,Louis Cressy Band - Good Time,test,3.0180778e-11,False,3226.8,-20.147985506147435
+test/Louis Cressy Band - Good Time/000075000,Louis Cressy Band - Good Time,test,3.320372e-08,False,5632.400000000001,-18.365216916543563
+test/Louis Cressy Band - Good Time/000090000,Louis Cressy Band - Good Time,test,5.005509e-07,False,5387.8,-16.964578422820303
+test/Louis Cressy Band - Good Time/000220000,Louis Cressy Band - Good Time,test,5.6714358e-09,False,3113.0,-22.522810290330288
+test/Lyndsey Ollard - Catching Up/000045000,Lyndsey Ollard - Catching Up,test,8.312949e-07,False,1728.0,-32.18834855690631
+test/Lyndsey Ollard - Catching Up/000055000,Lyndsey Ollard - Catching Up,test,2.52513e-06,False,2097.0,-34.289769524542955
+test/Lyndsey Ollard - Catching Up/000075000,Lyndsey Ollard - Catching Up,test,9.001394e-06,False,1885.8000000000002,-17.047665448553452
+test/Lyndsey Ollard - Catching Up/000105000,Lyndsey Ollard - Catching Up,test,1.2428076e-07,False,2391.0,-29.762787860728565
+test/M.E.R.C. Music - Knockout/000105000,M.E.R.C. Music - Knockout,test,0.00024012718,False,2939.6000000000004,-17.25739846052075
+test/M.E.R.C. Music - Knockout/000120000,M.E.R.C. Music - Knockout,test,0.0025940274,False,2943.4,-18.27739276959852
+test/M.E.R.C. Music - Knockout/000205000,M.E.R.C. Music - Knockout,test,1.564149e-05,False,4988.0,-15.875619792133355
+test/M.E.R.C. Music - Knockout/000210000,M.E.R.C. Music - Knockout,test,1.2172862e-07,False,2591.4,-17.066214626813444
+test/Moosmusic - Big Dummy Shake/000060000,Moosmusic - Big Dummy Shake,test,1.7593797e-05,False,4487.2,-15.13049439215899
+test/Moosmusic - Big Dummy Shake/000110000,Moosmusic - Big Dummy Shake,test,1.246787e-05,False,3605.6000000000004,-17.52814969769101
+test/Moosmusic - Big Dummy Shake/000135000,Moosmusic - Big Dummy Shake,test,2.8434096e-07,False,3759.6000000000004,-16.866342549728923
+test/Moosmusic - Big Dummy Shake/000145000,Moosmusic - Big Dummy Shake,test,1.2332327e-05,False,2708.2000000000003,-22.28536611589461
+test/Motor Tapes - Shore/000030000,Motor Tapes - Shore,test,6.702593e-05,False,2088.4,-28.436938934033435
+test/Motor Tapes - Shore/000035000,Motor Tapes - Shore,test,0.00012530871,False,2083.2000000000003,-32.351054472177395
+test/Motor Tapes - Shore/000055000,Motor Tapes - Shore,test,1.6261941e-11,False,1984.2,-31.393858603883103
+test/Motor Tapes - Shore/000105000,Motor Tapes - Shore,test,4.187239e-05,False,1775.8000000000002,-31.826757718415273
+test/Mu - Too Bright/000005000,Mu - Too Bright,test,1.0710869e-08,False,990.6,-63.35220965819513
+test/Mu - Too Bright/000025000,Mu - Too Bright,test,2.429991e-12,False,493.8,-24.616607671567774
+test/Mu - Too Bright/000080000,Mu - Too Bright,test,0.0015831476,False,4096.0,-19.939363384356657
+test/Mu - Too Bright/000225000,Mu - Too Bright,test,3.0298364e-05,False,4133.400000000001,-23.442654261518182
+test/Nerve 9 - Pray For The Rain/000065000,Nerve 9 - Pray For The Rain,test,1.7198145e-09,False,837.6,-38.51435866778618
+test/Nerve 9 - Pray For The Rain/000135000,Nerve 9 - Pray For The Rain,test,9.6575e-07,False,2902.6000000000004,-19.61320875303155
+test/Nerve 9 - Pray For The Rain/000240000,Nerve 9 - Pray For The Rain,test,4.9102954e-07,False,3512.0,-21.851632031641554
+test/Nerve 9 - Pray For The Rain/000285000,Nerve 9 - Pray For The Rain,test,2.236405e-07,False,1869.2,-35.22644432862494
+test/PR - Happy Daze/000045000,PR - Happy Daze,test,9.068497e-05,False,4104.0,-18.394510743692663
+test/PR - Happy Daze/000055000,PR - Happy Daze,test,5.542038e-06,False,2227.8,-19.558955354847384
+test/PR - Happy Daze/000090000,PR - Happy Daze,test,0.00017650581,False,1024.6000000000001,-33.53307771858001
+test/PR - Happy Daze/000100000,PR - Happy Daze,test,0.00015790685,False,2175.0,-19.721439047239343
+test/PR - Oh No/000005000,PR - Oh No,test,3.270918e-10,False,689.0,-30.9253271599373
+test/PR - Oh No/000010000,PR - Oh No,test,1.1126063e-10,False,864.2,-32.422728068663304
+test/PR - Oh No/000020000,PR - Oh No,test,1.297646e-06,False,730.6,-23.653872726756447
+test/PR - Oh No/000055000,PR - Oh No,test,5.3891566e-05,False,3848.4,-17.208046519173188
+test/Punkdisco - Oral Hygiene/000000000,Punkdisco - Oral Hygiene,test,0.006434279,False,3352.0,-22.256319019602344
+test/Punkdisco - Oral Hygiene/000030000,Punkdisco - Oral Hygiene,test,0.019645024,False,2270.0,-16.238723221685735
+test/Punkdisco - Oral Hygiene/000110000,Punkdisco - Oral Hygiene,test,0.0049675126,False,2936.8,-16.619009440943632
+test/Punkdisco - Oral Hygiene/000180000,Punkdisco - Oral Hygiene,test,0.3798674,False,384.0,-29.906720837511344
+test/Raft Monk - Tiring/000005000,Raft Monk - Tiring,test,0.38492757,False,313.20000000000005,-27.660342163134967
+test/Raft Monk - Tiring/000015000,Raft Monk - Tiring,test,0.0025232742,False,3814.6000000000004,-30.200412324979148
+test/Raft Monk - Tiring/000085000,Raft Monk - Tiring,test,3.3883833e-05,False,2462.6000000000004,-28.65620413094065
+test/Raft Monk - Tiring/000120000,Raft Monk - Tiring,test,6.3059656e-07,False,1321.8000000000002,-27.406187717298582
+test/Sambasevam Shanmugam - Kaathaadi/000165000,Sambasevam Shanmugam - Kaathaadi,test,3.500746e-05,False,419.40000000000003,-31.423740183530697
+test/Sambasevam Shanmugam - Kaathaadi/000195000,Sambasevam Shanmugam - Kaathaadi,test,1.48756035e-05,False,1169.2,-44.970867337030036
+test/Sambasevam Shanmugam - Kaathaadi/000220000,Sambasevam Shanmugam - Kaathaadi,test,4.184341e-05,False,1283.8000000000002,-24.309935996499682
+test/Sambasevam Shanmugam - Kaathaadi/000225000,Sambasevam Shanmugam - Kaathaadi,test,0.00096469105,False,469.8,-26.857497105507534
+test/Secretariat - Borderline/000025000,Secretariat - Borderline,test,2.2525624e-06,False,1391.0,-21.67680580343088
+test/Secretariat - Borderline/000035000,Secretariat - Borderline,test,5.697824e-05,False,1764.4,-20.904293726939848
+test/Secretariat - Borderline/000065000,Secretariat - Borderline,test,8.5377906e-08,False,2528.4,-21.11083980823775
+test/Secretariat - Borderline/000155000,Secretariat - Borderline,test,5.7326416e-10,False,1341.4,-42.685317483649555
+test/Secretariat - Over The Top/000035000,Secretariat - Over The Top,test,3.672582e-09,False,3928.6000000000004,-17.0287206254958
+test/Secretariat - Over The Top/000110000,Secretariat - Over The Top,test,3.5846733e-05,False,2412.4,-22.924909566899675
+test/Secretariat - Over The Top/000160000,Secretariat - Over The Top,test,3.4082495e-05,False,2661.6000000000004,-20.348210860742142
+test/Secretariat - Over The Top/000175000,Secretariat - Over The Top,test,4.938741e-06,False,2635.0,-20.755954636714886
+test/Side Effects Project - Sing With Me/000100000,Side Effects Project - Sing With Me,test,1.7871253e-06,False,1948.2,-21.12847885047019
+test/Side Effects Project - Sing With Me/000150000,Side Effects Project - Sing With Me,test,1.0197697e-06,False,2002.8000000000002,-19.740977522804556
+test/Side Effects Project - Sing With Me/000200000,Side Effects Project - Sing With Me,test,4.0264308e-07,False,2308.4,-18.541089881527576
+test/Side Effects Project - Sing With Me/000205000,Side Effects Project - Sing With Me,test,0.00025199275,False,2077.8,-20.161915131486463
+test/Signe Jakobsen - What Have You Done To Me/000010000,Signe Jakobsen - What Have You Done To Me,test,0.002092917,False,2732.4,-23.30299873090103
+test/Signe Jakobsen - What Have You Done To Me/000015000,Signe Jakobsen - What Have You Done To Me,test,1.3695519e-05,False,3338.2000000000003,-19.24245212691463
+test/Signe Jakobsen - What Have You Done To Me/000075000,Signe Jakobsen - What Have You Done To Me,test,4.0731184e-06,False,3533.6000000000004,-22.554138542864905
+test/Signe Jakobsen - What Have You Done To Me/000165000,Signe Jakobsen - What Have You Done To Me,test,5.5295363e-06,False,3140.0,-27.414003057412867
+test/Skelpolu - Resurrection/000045000,Skelpolu - Resurrection,test,0.0006852879,False,281.8,-23.34799620724461
+test/Skelpolu - Resurrection/000120000,Skelpolu - Resurrection,test,0.0011276476,False,627.8000000000001,-19.987637902586965
+test/Skelpolu - Resurrection/000240000,Skelpolu - Resurrection,test,0.0035291137,False,1046.8,-17.585340069276075
+test/Skelpolu - Resurrection/000320000,Skelpolu - Resurrection,test,0.0015997239,False,8900.4,-12.276030631081365
+test/Speak Softly - Broken Man/000110000,Speak Softly - Broken Man,test,7.575977e-06,False,1827.0,-25.785848885562782
+test/Speak Softly - Broken Man/000160000,Speak Softly - Broken Man,test,1.4160413e-07,False,783.6,-21.52154704593319
+test/Speak Softly - Broken Man/000180000,Speak Softly - Broken Man,test,2.9425108e-05,False,2312.4,-23.922802111684152
+test/Speak Softly - Broken Man/000200000,Speak Softly - Broken Man,test,6.2384374e-06,False,1878.6000000000001,-23.635553417230636
+test/Speak Softly - Like Horses/000005000,Speak Softly - Like Horses,test,2.2691818e-06,False,1111.6000000000001,-22.86175144260278
+test/Speak Softly - Like Horses/000085000,Speak Softly - Like Horses,test,9.091228e-06,False,1054.6000000000001,-21.98433818658409
+test/Speak Softly - Like Horses/000215000,Speak Softly - Like Horses,test,2.9813164e-06,False,1125.4,-21.805523250537725
+test/Speak Softly - Like Horses/000255000,Speak Softly - Like Horses,test,8.388646e-07,False,1038.2,-24.758909191090716
+test/The Doppler Shift - Atrophy/000075000,The Doppler Shift - Atrophy,test,1.4112652e-06,False,3152.2000000000003,-27.83196638102309
+test/The Doppler Shift - Atrophy/000100000,The Doppler Shift - Atrophy,test,8.235843e-05,False,3512.8,-22.204341741082864
+test/The Doppler Shift - Atrophy/000150000,The Doppler Shift - Atrophy,test,9.059007e-07,False,2012.8000000000002,-22.047301700187628
+test/The Doppler Shift - Atrophy/000230000,The Doppler Shift - Atrophy,test,1.8922542e-07,False,1310.0,-27.705324375981487
+test/The Easton Ellises (Baumi) - SDRNR/000035000,The Easton Ellises (Baumi) - SDRNR,test,0.0020269328,False,2159.8,-17.566086835032998
+test/The Easton Ellises (Baumi) - SDRNR/000040000,The Easton Ellises (Baumi) - SDRNR,test,0.00023815833,False,3098.8,-24.19340093444381
+test/The Easton Ellises (Baumi) - SDRNR/000100000,The Easton Ellises (Baumi) - SDRNR,test,0.00028363016,False,6693.400000000001,-14.814314406034114
+test/The Easton Ellises (Baumi) - SDRNR/000145000,The Easton Ellises (Baumi) - SDRNR,test,1.0282835e-06,False,5745.8,-18.014714775265574
+test/The Easton Ellises - Falcon 69/000030000,The Easton Ellises - Falcon 69,test,6.4917617e-06,False,3256.2000000000003,-20.704131278996677
+test/The Easton Ellises - Falcon 69/000080000,The Easton Ellises - Falcon 69,test,1.51974e-06,False,2692.8,-21.006819535250308
+test/The Easton Ellises - Falcon 69/000170000,The Easton Ellises - Falcon 69,test,0.0006875831,False,2583.8,-25.22762184051801
+test/The Easton Ellises - Falcon 69/000175000,The Easton Ellises - Falcon 69,test,0.000109130495,False,2763.8,-21.115208840928055
+test/The Long Wait - Dark Horses/000025000,The Long Wait - Dark Horses,test,1.5588049e-09,False,498.40000000000003,-21.138589135720032
+test/The Long Wait - Dark Horses/000105000,The Long Wait - Dark Horses,test,1.5874012e-07,False,1978.0,-23.612335970780393
+test/The Long Wait - Dark Horses/000125000,The Long Wait - Dark Horses,test,4.7838595e-05,False,989.4000000000001,-25.16804994229073
+test/The Long Wait - Dark Horses/000130000,The Long Wait - Dark Horses,test,3.742888e-07,False,1378.0,-21.004253575157406
+test/The Mountaineering Club - Mallory/000095000,The Mountaineering Club - Mallory,test,3.2523442e-06,False,860.4000000000001,-23.343521668510768
+test/The Mountaineering Club - Mallory/000100000,The Mountaineering Club - Mallory,test,1.3326756e-07,False,1134.0,-25.985344174926468
+test/The Mountaineering Club - Mallory/000150000,The Mountaineering Club - Mallory,test,9.055328e-05,False,1342.4,-26.50115449675463
+test/The Mountaineering Club - Mallory/000160000,The Mountaineering Club - Mallory,test,0.023187008,False,1640.4,-46.32711241896912
+test/The Sunshine Garcia Band - For I Am The Moon/000025000,The Sunshine Garcia Band - For I Am The Moon,test,0.0010076483,False,1031.2,-23.3094354084492
+test/The Sunshine Garcia Band - For I Am The Moon/000040000,The Sunshine Garcia Band - For I Am The Moon,test,0.00083082245,False,623.4000000000001,-19.320297464591743
+test/The Sunshine Garcia Band - For I Am The Moon/000075000,The Sunshine Garcia Band - For I Am The Moon,test,1.2636834e-05,False,1608.8000000000002,-20.58362087147499
+test/The Sunshine Garcia Band - For I Am The Moon/000135000,The Sunshine Garcia Band - For I Am The Moon,test,1.0607754e-07,False,3658.0,-20.409662248753424
+test/Timboz - Pony/000055000,Timboz - Pony,test,0.031063963,False,3162.8,-27.008922452655277
+test/Timboz - Pony/000110000,Timboz - Pony,test,4.080856e-05,False,3415.8,-22.787391930124173
+test/Timboz - Pony/000140000,Timboz - Pony,test,3.3748358e-05,False,3224.8,-20.40737098049412
+test/Timboz - Pony/000150000,Timboz - Pony,test,1.6175976e-05,False,2513.0,-23.790808260130234
+test/Tom McKenzie - Directions/000000000,Tom McKenzie - Directions,test,0.036144353,False,351.0,-41.30398095285522
+test/Tom McKenzie - Directions/000005000,Tom McKenzie - Directions,test,0.0005394912,False,296.6,-42.98955446298075
+test/Tom McKenzie - Directions/000045000,Tom McKenzie - Directions,test,4.7948514e-08,False,8423.2,-11.672279224501683
+test/Tom McKenzie - Directions/000065000,Tom McKenzie - Directions,test,2.396044e-08,False,1213.2,-19.45769749602863
+test/Triviul feat. The Fiend - Widow/000010000,Triviul feat. The Fiend - Widow,test,1.9840758e-09,False,2649.0,-21.565371502019254
+test/Triviul feat. The Fiend - Widow/000050000,Triviul feat. The Fiend - Widow,test,5.6675417e-05,False,3743.2000000000003,-22.370349014939652
+test/Triviul feat. The Fiend - Widow/000065000,Triviul feat. The Fiend - Widow,test,4.3675183e-05,False,3373.4,-23.992508945698034
+test/Triviul feat. The Fiend - Widow/000095000,Triviul feat. The Fiend - Widow,test,0.0003947444,False,4053.2000000000003,-18.21859912268804
+test/We Fell From The Sky - Not You/000060000,We Fell From The Sky - Not You,test,2.5122638e-08,False,2975.8,-30.673267916339675
+test/We Fell From The Sky - Not You/000065000,We Fell From The Sky - Not You,test,5.0421218e-06,False,3017.8,-27.691275270110303
+test/We Fell From The Sky - Not You/000165000,We Fell From The Sky - Not You,test,3.2754745e-06,False,2923.6000000000004,-31.27554965969012
+test/We Fell From The Sky - Not You/000200000,We Fell From The Sky - Not You,test,1.451039e-08,False,2207.8,-24.92573226392722
+test/Zeno - Signs/000015000,Zeno - Signs,test,4.170447e-07,False,2184.6,-23.06282433862951
+test/Zeno - Signs/000080000,Zeno - Signs,test,8.3090676e-08,False,2345.4,-24.622715605982094
+test/Zeno - Signs/000170000,Zeno - Signs,test,1.5363174e-05,False,2924.0,-21.57955636968545
+test/Zeno - Signs/000215000,Zeno - Signs,test,3.4590288e-05,False,3057.0,-19.729920924130244

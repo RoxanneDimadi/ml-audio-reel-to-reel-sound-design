@@ -1,0 +1,67 @@
+{
+  "detector": "clap_music",
+  "objective": "mean_p_tape",
+  "best_value": 0.9114305973052979,
+  "best_trial": 187,
+  "n_trials": 300,
+  "chain": {
+    "low_bump": {
+      "on": true,
+      "freq_hz": 66.43605542769174,
+      "gain_db": 4.798701861613157,
+      "q": 1.8314364213273477
+    },
+    "high_shelf": {
+      "on": true,
+      "freq_hz": 5897.907834030631,
+      "gain_db": -3.037533557953447,
+      "q": 0.8116503657714926
+    },
+    "lowpass": {
+      "on": true,
+      "cutoff_hz": 5422.464019347105
+    },
+    "saturation": {
+      "on": true,
+      "drive_db": 23.504233415057634,
+      "asymmetry": 0.07733423418619971,
+      "mix": 0.9529474947748221
+    },
+    "compressor": {
+      "on": true,
+      "threshold_db": -23.953837953954036,
+      "ratio": 5.592277624313762,
+      "attack_ms": 1.9985180094722714,
+      "release_ms": 92.9874907060523
+    },
+    "wow_flutter": {
+      "on": true,
+      "wow_rate_hz": 0.3327272984440374,
+      "wow_depth_ms": 0.2599210084106018,
+      "flutter_rate_hz": 5.0046697457847875,
+      "flutter_depth_ms": 0.061435351505132615
+    },
+    "chorus": {
+      "on": false
+    },
+    "reverb": {
+      "on": false
+    },
+    "hiss": {
+      "on": true,
+      "level_dbfs": -61.071395626918466,
+      "tilt_db_per_oct": 1.6818130293036209
+    }
+  },
+  "train": {
+    "unprocessed": {
+      "mean_p_tape": 0.023677723482251167,
+      "fpr": 0.02564102564102564
+    },
+    "best_chain": {
+      "mean_p_tape": 0.8609988689422607,
+      "fpr": 0.9179487179487179
+    },
+    "n_excerpts": 195
+  }
+}

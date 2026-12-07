@@ -1,0 +1,24 @@
+{
+  "H2b": {
+    "fpr_before": 0.0,
+    "fpr_after": 0.905,
+    "p_holm": [
+      6.392162781744535e-40,
+      8.616878476568114e-34
+    ],
+    "supported": true
+  },
+  "H2c": {
+    "second_fpr_before": 0.15,
+    "second_fpr_after": 1.0,
+    "second_delta_fpr": 0.85,
+    "primary_delta_fpr": 0.905,
+    "supported": true
+  },
+  "generalizes_across_songs": {
+    "test_fool_rate": 0.905,
+    "train_fool_rate": 0.9179487179487179,
+    "supported": true
+  },
+  "unavailable_presets": {}
+}

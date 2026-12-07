@@ -1,0 +1,84 @@
+{
+  "H1a": {
+    "balanced_accuracy": 1.0,
+    "ci": [
+      1.0,
+      1.0
+    ],
+    "supported": true
+  },
+  "H1b": {
+    "supported": false,
+    "note": "the primary detector is the mel baseline"
+  },
+  "lofi_check": {
+    "detector": "clap_music",
+    "n": 395,
+    "n_called_tape": 5,
+    "rolloff_hz": {
+      "spearman_rho": 0.030863708046431557,
+      "spearman_p": 0.5407985993575275,
+      "median_called_tape": 590.4,
+      "median_called_clean": 2173.8,
+      "mannwhitney_p_darker": 0.0031300730614218374
+    },
+    "hf_db": {
+      "spearman_rho": 0.05901701588265876,
+      "spearman_p": 0.24190319933966883,
+      "median_called_tape": -43.51529747597291,
+      "median_called_clean": -23.766754258751284,
+      "mannwhitney_p_darker": 0.0027121438362763973
+    },
+    "top_songs": {
+      "Strand Of Oaks - Spacestation": 0.24500000476837158,
+      "Secret Mountains - High Horse": 0.24500000476837158,
+      "Helado Negro - Mitad Del Mundo": 0.18199999630451202,
+      "Giselle - Moss": 0.1770000010728836,
+      "Snowmine - Curfews": 0.10599999874830246,
+      "Punkdisco - Oral Hygiene": 0.10300000011920929,
+      "Raft Monk - Tiring": 0.09700000286102295,
+      "Lushlife - Toynbee Suite": 0.09200000017881393,
+      "AM Contra - Heart Peripheral": 0.06300000101327896,
+      "Georgia Wonder - Siren": 0.04800000041723251
+    }
+  },
+  "H1c": {
+    "fpr": 0.15,
+    "ci": [
+      0.10713593562241995,
+      0.20605579284166659
+    ],
+    "supported": false
+  },
+  "H1d": {
+    "chowtape": {
+      "tpr_chowtape": 0.0,
+      "tpr_akai": 1.0,
+      "diff_ci": [
+        -1.0,
+        -1.0
+      ],
+      "p_holm": 0.0,
+      "supported": true
+    },
+    "chowtape_wowflutter": {
+      "tpr_chowtape": 0.0,
+      "tpr_akai": 1.0,
+      "diff_ci": [
+        -1.0,
+        -1.0
+      ],
+      "p_holm": 0.0,
+      "supported": true
+    }
+  },
+  "generalizes": {
+    "test_roc_auc": 1.0,
+    "val_roc_auc_ci": [
+      0.9981104462607961,
+      1.0
+    ],
+    "balanced_accuracy_ok": true,
+    "within_val_ci": true
+  }
+}

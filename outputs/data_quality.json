@@ -1,0 +1,1272 @@
+{
+  "blocking": [],
+  "warnings": [
+    "14 file(s) with >0.1% clipped samples",
+    "7 clean input(s) are reused in more than one pair (e.g. across tape speeds); content_group is used as the grouping unit so they never straddle splits",
+    "NEAR-DUPLICATE CONTENT: 56 pair(s) of clean inputs in different splits hold the same music (correlation >= 0.5; splits train/val, val/train). Scores on those splits are not measured on new music. See near_duplicates.csv."
+  ],
+  "aalto": {
+    "files": 44,
+    "unpaired": [],
+    "formats": [
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH",
+        "role": "input",
+        "sample_rates": [
+          44100
+        ],
+        "channels": [
+          2
+        ],
+        "subtypes": [
+          "FLOAT"
+        ]
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH",
+        "role": "target",
+        "sample_rates": [
+          44100
+        ],
+        "channels": [
+          2
+        ],
+        "subtypes": [
+          "FLOAT"
+        ]
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL",
+        "role": "input",
+        "sample_rates": [
+          44100
+        ],
+        "channels": [
+          2
+        ],
+        "subtypes": [
+          "FLOAT"
+        ]
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL",
+        "role": "target",
+        "sample_rates": [
+          44100
+        ],
+        "channels": [
+          2
+        ],
+        "subtypes": [
+          "FLOAT"
+        ]
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "role": "input",
+        "sample_rates": [
+          44100
+        ],
+        "channels": [
+          2
+        ],
+        "subtypes": [
+          "FLOAT"
+        ]
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "role": "target",
+        "sample_rates": [
+          44100
+        ],
+        "channels": [
+          2
+        ],
+        "subtypes": [
+          "FLOAT"
+        ]
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "role": "input",
+        "sample_rates": [
+          44100
+        ],
+        "channels": [
+          2
+        ],
+        "subtypes": [
+          "FLOAT"
+        ]
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "role": "target",
+        "sample_rates": [
+          44100
+        ],
+        "channels": [
+          2
+        ],
+        "subtypes": [
+          "FLOAT"
+        ]
+      }
+    ],
+    "class_balance": [
+      {
+        "kind": "akai",
+        "tape_speed_ips": 3.75,
+        "split": "test",
+        "label": "clean",
+        "files": 1,
+        "minutes": 15.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 3.75,
+        "split": "test",
+        "label": "tape",
+        "files": 1,
+        "minutes": 15.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 3.75,
+        "split": "train",
+        "label": "clean",
+        "files": 2,
+        "minutes": 60.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 3.75,
+        "split": "train",
+        "label": "tape",
+        "files": 2,
+        "minutes": 60.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 3.75,
+        "split": "val",
+        "label": "clean",
+        "files": 1,
+        "minutes": 20.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 3.75,
+        "split": "val",
+        "label": "tape",
+        "files": 1,
+        "minutes": 20.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 7.5,
+        "split": "test",
+        "label": "clean",
+        "files": 1,
+        "minutes": 15.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 7.5,
+        "split": "test",
+        "label": "tape",
+        "files": 1,
+        "minutes": 15.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 7.5,
+        "split": "train",
+        "label": "clean",
+        "files": 2,
+        "minutes": 60.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 7.5,
+        "split": "train",
+        "label": "tape",
+        "files": 2,
+        "minutes": 60.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 7.5,
+        "split": "val",
+        "label": "clean",
+        "files": 1,
+        "minutes": 20.0
+      },
+      {
+        "kind": "akai",
+        "tape_speed_ips": 7.5,
+        "split": "val",
+        "label": "tape",
+        "files": 1,
+        "minutes": 20.0
+      },
+      {
+        "kind": "chowtape",
+        "tape_speed_ips": NaN,
+        "split": "test",
+        "label": "clean",
+        "files": 2,
+        "minutes": 30.0
+      },
+      {
+        "kind": "chowtape",
+        "tape_speed_ips": NaN,
+        "split": "test",
+        "label": "tape",
+        "files": 2,
+        "minutes": 30.0
+      },
+      {
+        "kind": "chowtape",
+        "tape_speed_ips": NaN,
+        "split": "train",
+        "label": "clean",
+        "files": 10,
+        "minutes": 200.0
+      },
+      {
+        "kind": "chowtape",
+        "tape_speed_ips": NaN,
+        "split": "train",
+        "label": "tape",
+        "files": 10,
+        "minutes": 200.0
+      },
+      {
+        "kind": "chowtape",
+        "tape_speed_ips": NaN,
+        "split": "val",
+        "label": "clean",
+        "files": 2,
+        "minutes": 40.0
+      },
+      {
+        "kind": "chowtape",
+        "tape_speed_ips": NaN,
+        "split": "val",
+        "label": "tape",
+        "files": 2,
+        "minutes": 40.0
+      }
+    ],
+    "reused_inputs": 7,
+    "leaked_groups": [],
+    "near_duplicates": [
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/0",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021398571277751202
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/1",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021395743021651828
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.02139531636745443
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/0",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021332551385760117
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/1",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021329077213703418
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.021330170723962663
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/138",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021618587362704902
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/139",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021615739466098884
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/141",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021616453691883097
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/142",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021618647335043432
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/143",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02161648479794266
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.02161576044113442
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/138",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021618587362704902
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/139",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021615739466098884
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/141",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021616453691883097
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/142",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021618647335043432
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/143",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02161648479794266
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.02161576044113442
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999995138105177
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.02111053179273674
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9893142474750963
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020683769782906713
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9549088892460499
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020683769782906713
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9549088892460499
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999996733863002
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.021110382062507097
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.989320290666377
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020682618095788693
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.954899341921603
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020682618095788693
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.954899341921603
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "split_a": "val",
+        "split_b": "test",
+        "corr": 0.02110682444685352
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/0",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9893252739798328
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/1",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9893212398036288
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "split_a": "val",
+        "split_b": "test",
+        "corr": 0.020684110553516225
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/138",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548970930051426
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/139",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548986769290708
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/141",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548999196478891
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/142",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548997706835691
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/143",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548985338323732
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "val",
+        "split_b": "test",
+        "corr": 0.020684110553516225
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/138",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548970930051426
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/139",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548986769290708
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/141",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548999196478891
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/142",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548997706835691
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/143",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9548985338323732
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/0",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021391566775147315
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/1",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02138738854371565
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.021388830298554314
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/138",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02157250959407137
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/139",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02156964952149448
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/141",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021570450979170562
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/142",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021572583982583257
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/143",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021570378068802028
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.021569694541101955
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/138",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02157250959407137
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/139",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02156964952149448
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/141",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021570450979170562
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/142",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021572583982583257
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/143",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.021570378068802028
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/test/3",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.021569694541101955
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999998088500627
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020681208045456027
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9392981681062029
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020681208045456027
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/0",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9392981681062029
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999996444544126
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020682011042143355
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9393097296364036
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020682011042143355
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/train/1",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9393097296364036
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "split_a": "val",
+        "split_b": "test",
+        "corr": 0.0206829335662867
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/138",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393131048759638
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/139",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393104677713265
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/141",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393088852269358
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/142",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393088117188053
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/143",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393101969936168
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "val",
+        "split_b": "test",
+        "corr": 0.0206829335662867
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/138",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393131048759638
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/139",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393104677713265
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/141",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393088852269358
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/142",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393088117188053
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL/val/2",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/143",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9393101969936168
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/138",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02099726759839062
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/139",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.0209948707169535
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/141",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.020994593914181726
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/142",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.020997586395029886
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/143",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.0209968978077136
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.02099448334256133
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/138",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02099726759839062
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/139",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.0209948707169535
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/141",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.020994593914181726
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/142",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.020997586395029886
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/143",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.0209968978077136
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.02099448334256133
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/138",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999995965537334
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/138",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020957981626942245
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/138",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999995965537334
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/139",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999997052604919
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/139",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020955281146598743
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/139",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999997052604919
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/141",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999997350754359
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/141",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020958237772513866
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/141",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999997350754359
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/142",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999998528700458
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/142",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020954221860935342
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/142",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999998528700458
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/143",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999996422020586
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/143",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "train",
+        "split_b": "test",
+        "corr": 0.020954590799603427
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/train/143",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999996422020586
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "split_a": "val",
+        "split_b": "test",
+        "corr": 0.02095588608146147
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/138",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9999995991195675
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/139",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9999996697557958
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/141",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.9999997562743405
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/142",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.999999879638228
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE/val/140",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/143",
+        "split_a": "val",
+        "split_b": "train",
+        "corr": 0.999999796957433
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/138",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.02099726759839062
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/139",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.0209948707169535
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/141",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.020994593914181726
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/142",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.020997586395029886
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/143",
+        "split_a": "test",
+        "split_b": "train",
+        "corr": 0.0209968978077136
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/test/235",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "test",
+        "split_b": "val",
+        "corr": 0.02099448334256133
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/138",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999995965537334
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/139",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999997052604919
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/141",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999997350754359
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/142",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999998528700458
+      },
+      {
+        "a": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/train/143",
+        "b": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER/val/140",
+        "split_a": "train",
+        "split_b": "val",
+        "corr": 0.9999996422020586
+      }
+    ],
+    "clipped_files": [
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "split": "test",
+        "number": "235",
+        "role": "input",
+        "clipped_fraction": 0.0012602796674225246
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "split": "test",
+        "number": "235",
+        "role": "input",
+        "clipped_fraction": 0.0012602796674225246
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "split": "train",
+        "number": "142",
+        "role": "input",
+        "clipped_fraction": 0.0011340230536659108
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "split": "train",
+        "number": "142",
+        "role": "input",
+        "clipped_fraction": 0.0011340230536659108
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "split": "train",
+        "number": "141",
+        "role": "input",
+        "clipped_fraction": 0.0011340230536659108
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "split": "train",
+        "number": "141",
+        "role": "input",
+        "clipped_fraction": 0.0011340230536659108
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "split": "train",
+        "number": "143",
+        "role": "input",
+        "clipped_fraction": 0.0011340136054421768
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "split": "train",
+        "number": "143",
+        "role": "input",
+        "clipped_fraction": 0.0011340136054421768
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "split": "train",
+        "number": "138",
+        "role": "input",
+        "clipped_fraction": 0.0011340136054421768
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "split": "val",
+        "number": "140",
+        "role": "input",
+        "clipped_fraction": 0.0011340136054421768
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "split": "val",
+        "number": "140",
+        "role": "input",
+        "clipped_fraction": 0.0011340136054421768
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "split": "train",
+        "number": "138",
+        "role": "input",
+        "clipped_fraction": 0.0011340136054421768
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "split": "train",
+        "number": "139",
+        "role": "input",
+        "clipped_fraction": 0.001134004157218443
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "split": "train",
+        "number": "139",
+        "role": "input",
+        "clipped_fraction": 0.001134004157218443
+      }
+    ]
+  },
+  "musdb": {
+    "songs": {
+      "train": 100,
+      "test": 50
+    },
+    "missing_files": {},
+    "duplicates": []
+  }
+}

@@ -1,0 +1,612 @@
+{
+  "aalto": {
+    "root": "data\\raw\\aalto",
+    "top_level_entries": [
+      ".extracted_neural-tape-audio_AKAI.tar",
+      ".extracted_neural-tape-audio_CHOWTAPE.tar",
+      "LogSweepsContinuousPulse100_AKAI_IPS[3.75]_SCOTCH",
+      "LogSweepsContinuousPulse100_AKAI_IPS[7.5]_MAXELL",
+      "LogSweepsContinuousPulse100_CHOWTAPE",
+      "LogSweepsContinuousPulse100_CHOWTAPE_WOWFLUTTER",
+      "ReelToReel_Dataset_Mini192kHzPulse100_AKAI_IPS[3.75]_SCOTCH_TRAJECTORIES_SPLIT",
+      "ReelToReel_Dataset_Mini192kHzPulse100_AKAI_IPS[7.5]_MAXELL_TRAJECTORIES_SPLIT",
+      "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH",
+      "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL",
+      "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+      "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_F[0.6]_SL[60]_TRAJECTORIES",
+      "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+      "Silence_AKAI_IPS[3.75]_SCOTCH",
+      "Silence_AKAI_IPS[3.75]_SCOTCH_SPLIT",
+      "Silence_AKAI_IPS[7.5]_MAXELL",
+      "Silence_AKAI_IPS[7.5]_MAXELL_SPLIT",
+      "SinesFadedShortContinuousPulse100CherryPicked_CHOWTAPE",
+      "SinesFadedShortContinuousPulse100CherryPicked_CHOWTAPE_WOWFLUTTER",
+      "SinesFadedShortContinuousPulse100_AKAI_IPS[3.75]_SCOTCH",
+      "SinesFadedShortContinuousPulse100_AKAI_IPS[7.5]_MAXELL",
+      "SinesFadedShortContinuousPulse100_CHOWTAPE",
+      "SinesFadedShortContinuousPulse100_CHOWTAPE_WOWFLUTTER"
+    ],
+    "subsets": [
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH",
+        "kind": "akai",
+        "tape_speed_ips": 3.75,
+        "split": "test",
+        "pairs": 1,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 900.0,
+          "seconds_median": 900.0,
+          "seconds_max": 900.0,
+          "seconds_total": 900.0
+        },
+        "target": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 900.0,
+          "seconds_median": 900.0,
+          "seconds_max": 900.0,
+          "seconds_total": 900.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH",
+        "kind": "akai",
+        "tape_speed_ips": 3.75,
+        "split": "train",
+        "pairs": 2,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 2,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1800.0,
+          "seconds_median": 1800.0,
+          "seconds_max": 1800.0,
+          "seconds_total": 3600.0
+        },
+        "target": {
+          "files": 2,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1800.0,
+          "seconds_median": 1800.0,
+          "seconds_max": 1800.0,
+          "seconds_total": 3600.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[3.75]_SCOTCH",
+        "kind": "akai",
+        "tape_speed_ips": 3.75,
+        "split": "val",
+        "pairs": 1,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 1200.0
+        },
+        "target": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 1200.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL",
+        "kind": "akai",
+        "tape_speed_ips": 7.5,
+        "split": "test",
+        "pairs": 1,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 900.0,
+          "seconds_median": 900.0,
+          "seconds_max": 900.0,
+          "seconds_total": 900.0
+        },
+        "target": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 900.0,
+          "seconds_median": 900.0,
+          "seconds_max": 900.0,
+          "seconds_total": 900.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL",
+        "kind": "akai",
+        "tape_speed_ips": 7.5,
+        "split": "train",
+        "pairs": 2,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 2,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1800.0,
+          "seconds_median": 1800.0,
+          "seconds_max": 1800.0,
+          "seconds_total": 3600.0
+        },
+        "target": {
+          "files": 2,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1800.0,
+          "seconds_median": 1800.0,
+          "seconds_max": 1800.0,
+          "seconds_total": 3600.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL",
+        "kind": "akai",
+        "tape_speed_ips": 7.5,
+        "split": "val",
+        "pairs": 1,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 1200.0
+        },
+        "target": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 1200.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "kind": "chowtape",
+        "tape_speed_ips": null,
+        "split": "test",
+        "pairs": 1,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 900.0,
+          "seconds_median": 900.0,
+          "seconds_max": 900.0,
+          "seconds_total": 900.0
+        },
+        "target": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 900.0,
+          "seconds_median": 900.0,
+          "seconds_max": 900.0,
+          "seconds_total": 900.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "kind": "chowtape",
+        "tape_speed_ips": null,
+        "split": "train",
+        "pairs": 5,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 5,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 6000.0
+        },
+        "target": {
+          "files": 5,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 6000.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE",
+        "kind": "chowtape",
+        "tape_speed_ips": null,
+        "split": "val",
+        "pairs": 1,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 1200.0
+        },
+        "target": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 1200.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "kind": "chowtape",
+        "tape_speed_ips": null,
+        "split": "test",
+        "pairs": 1,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 900.0,
+          "seconds_median": 900.0,
+          "seconds_max": 900.0,
+          "seconds_total": 900.0
+        },
+        "target": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 900.0,
+          "seconds_median": 900.0,
+          "seconds_max": 900.0,
+          "seconds_total": 900.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "kind": "chowtape",
+        "tape_speed_ips": null,
+        "split": "train",
+        "pairs": 5,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 5,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 6000.0
+        },
+        "target": {
+          "files": 5,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 6000.0
+        }
+      },
+      {
+        "subset": "ReelToReel_Dataset_MiniPulse100_CHOWTAPE_WOWFLUTTER",
+        "kind": "chowtape",
+        "tape_speed_ips": null,
+        "split": "val",
+        "pairs": 1,
+        "unpaired_inputs": [],
+        "unpaired_targets": [],
+        "input": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 1200.0
+        },
+        "target": {
+          "files": 1,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "FLOAT"
+          ],
+          "seconds_min": 1200.0,
+          "seconds_median": 1200.0,
+          "seconds_max": 1200.0,
+          "seconds_total": 1200.0
+        }
+      }
+    ],
+    "silence": {
+      "files": 140,
+      "unreadable": 0,
+      "sample_rates": [
+        44100
+      ],
+      "channels": [
+        1
+      ],
+      "subtypes": [
+        "FLOAT"
+      ],
+      "seconds_min": 60.0,
+      "seconds_median": 60.0,
+      "seconds_max": 900.0,
+      "seconds_total": 21600.0
+    }
+  },
+  "musdb": {
+    "root": "data\\raw\\musdb18hq",
+    "splits": {
+      "train": {
+        "songs": 100,
+        "songs_missing_files": {},
+        "mixture": {
+          "files": 100,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "PCM_16"
+          ],
+          "seconds_min": 13.091,
+          "seconds_median": 237.359,
+          "seconds_max": 628.558,
+          "seconds_total": 22888.6
+        }
+      },
+      "test": {
+        "songs": 50,
+        "songs_missing_files": {},
+        "mixture": {
+          "files": 50,
+          "unreadable": 0,
+          "sample_rates": [
+            44100
+          ],
+          "channels": [
+            2
+          ],
+          "subtypes": [
+            "PCM_16"
+          ],
+          "seconds_min": 76.194,
+          "seconds_median": 246.857,
+          "seconds_max": 430.375,
+          "seconds_total": 12471.0
+        }
+      }
+    }
+  }
+}

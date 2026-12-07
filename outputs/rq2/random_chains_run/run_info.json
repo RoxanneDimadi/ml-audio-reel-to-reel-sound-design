@@ -1,0 +1,31 @@
+{
+  "stage": "random-chains",
+  "config_path": "configs\\default.yaml",
+  "config_hash": "fa6523eeac13",
+  "git_commit": "d65b716c5436ce7593752d40a1858fe8d3ee56dc",
+  "timestamp_utc": "2026-12-06T10:28:13.115085+00:00",
+  "seed": 512,
+  "device": "cpu",
+  "python": "3.11.18",
+  "platform": "Windows-10-10.0.22631-SP0",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.2.0",
+    "shap": "0.51.0",
+    "statsmodels": "0.15.0",
+    "optuna": "5.1.0",
+    "pedalboard": "0.9.26",
+    "librosa": "0.11.0",
+    "pyloudnorm": "0.2.0",
+    "torch": "2.15.0",
+    "torchaudio": "2.11.1",
+    "panns-inference": "0.1.1",
+    "laion-clap": "1.1.5",
+    "mlflow": "3.18.0",
+    "pandera": "0.36.0"
+  },
+  "n": 2000
+}
