@@ -204,7 +204,7 @@ def detector_calls(cfg: Config, audio: list[np.ndarray]) -> tuple[str, np.ndarra
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tape or digital</title>
+<title>Tape listening test</title>
 <style>
 body{{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 16px;
 background:#fafafa;color:#222}}
@@ -216,7 +216,7 @@ background:#fafafa;color:#222}}
 button{{font-size:1rem;padding:.6rem 1.2rem;margin-top:1rem}}
 #status{{margin-left:1rem}}
 </style></head><body>
-<h1>Tape or digital?</h1>
+<h1>Real tape, tape-like effects or digital?</h1>
 <p>Play each clip, then choose what it sounds like: <b>real tape</b> (recorded to an analog tape
 machine), <b>tape-like effects</b> (digital audio processed to sound like tape) or <b>digital</b>
 (plain digital audio). Listen at a comfortable, fixed volume, with headphones if you have them.

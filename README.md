@@ -21,7 +21,7 @@ This project trains a classifier on top of frozen pretrained audio models to det
 |---|---|---|
 | RQ1 Detection | How accurately can a pretrained audio model + logistic regression detect real tape recordings, and which pretrained model works best? | The best model reaches ≥ 90% balanced accuracy on never seen Akai clips, beats the average log-mel baseline, keeps the false-positive rate on clean songs under 10%, and catches CHOWTape clips less often than real tape. |
 | RQ2 Effects | Which studio effects, at which settings, make a clean song register as tape, and can the best chain fool a second detector? | High-frequency rolloff and saturation explain most of the rise in P(tape). On 50 unseen songs the optimized chain raises the false-positive rate (the "fool rate") from < 10% to > 70%, and partly transfers to a second detector. |
-| RQ3 Perception | Does it sound the same to the human ear? | By ear, I call the chain's clips tape less often than the detector does. |
+| RQ3 Perception | Does it sound the same to the human ear? | By ear, I call the chain's clips tape less often than the detector does, and I can tell real tape, tape-like effects and digital apart. |
 
 
 ## Background
